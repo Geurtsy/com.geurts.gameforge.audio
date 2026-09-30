@@ -1,4 +1,4 @@
-# Audio runtime API 0.2.2
+# Audio runtime API 0.3.0
 
 All calls run on Unity's main thread. God is the only mandatory Geurts brick. Resolve optional contracts again when the registry/capability changes; do not keep a stopped provider as if it were available. The service's state is independent of God's Running registration state.
 
