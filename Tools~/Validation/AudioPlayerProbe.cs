@@ -80,6 +80,13 @@ public sealed class AudioPlayerProbe : MonoBehaviour
             _audio.TryPause(loop, false); await Task.Delay(100); Native(instances.Single().getPaused(out paused)); Require(paused, "Owner unpause cannot override an active category pause lease.");
         }
         await Task.Delay(100); Native(instances.Single().getPaused(out paused)); Require(!paused, "Returning the last category pause lease resumes the instance.");
+        project.MuteWhenUnfocused = true;
+        Native(RuntimeManager.StudioSystem.getVCA("vca:/GeurtsMaster", out var masterVca)); Native(masterVca.getVolume(out float masterBefore));
+        GameObject.Find("Geurts Audio Runtime").SendMessage("OnApplicationFocus", false);
+        await Task.Delay(300); Native(instances.Single().getVolume(out float focusVolume)); Native(masterVca.getVolume(out float masterAfter));
+        Require(Math.Abs(focusVolume) < .0001f && Math.Abs(masterBefore - masterAfter) < .0001f, "Focus attenuation silences owned instances without changing Settings-controllable VCA gain.");
+        GameObject.Find("Geurts Audio Runtime").SendMessage("OnApplicationFocus", true); await Task.Delay(300);
+        Native(instances.Single().getVolume(out focusVolume)); Require(focusVolume > .99f, "Focus restoration restores the instance envelope."); project.MuteWhenUnfocused = false;
         _audio.ReleaseOwner(owner); Require(!_audio.IsActive(loop), "Owner release stops only owned instances immediately.");
         var limits = new List<AudioHandle>(); for (int i = 0; i < 4; i++) { Require(_audio.TryPlay(sounds[5], spatialRequest, out var handle).Accepted, "Capacity slot " + i + " starts."); limits.Add(handle); }
         Require(_audio.TryPlay(sounds[5], spatialRequest, out _).Status == FORGE_AUDIO_STATUS.VOICE_LIMIT_REACHED, "Managed capacity rejects excess voices.");

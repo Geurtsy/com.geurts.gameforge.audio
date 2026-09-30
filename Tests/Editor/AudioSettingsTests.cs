@@ -44,6 +44,33 @@ namespace Geurts.GameForge.Audio.Tests
             }
         }
 
+        /// <summary>Suspends the legacy persistence writer while retaining original standalone bytes.</summary>
+        [Test, Category("AudioHeadless")]
+        public void SettingsOwnershipLeavesStandaloneFilesDormantAndHydrationInert()
+        {
+            var store = new BrickSettingsStore(_root); store.SaveJson(AudioBrick.PackageId, "{\"audioPlayerOverrides\":{\"MUSIC\":{\"volume\":0.6}},\"foreign\":7}");
+            string path = Path.Combine(_root, AudioBrick.PackageId + ".json"); byte[] original = File.ReadAllBytes(path);
+            using (var preferences = new AudioPreferences(store, "{}", () => true, () => 100))
+            {
+                var control = typeof(AudioPreferences).GetMethod("SetExternalControl", BindingFlags.NonPublic | BindingFlags.Instance);
+                var observe = typeof(AudioPreferences).GetMethod("ObserveExternalGain", BindingFlags.NonPublic | BindingFlags.Instance);
+                control.Invoke(preferences, new object[] { true });
+                Assert.That(preferences.SetVolume(FORGE_AUDIO_CATEGORY.MUSIC, .2f).Accepted, Is.False);
+                Assert.That(preferences.SetMuted(FORGE_AUDIO_CATEGORY.MUSIC, true).Accepted, Is.False);
+                Assert.That(preferences.ResetPreferences().Accepted, Is.False);
+                Assert.That(preferences.Flush().Accepted, Is.False);
+                observe.Invoke(preferences, new object[] { FORGE_AUDIO_CATEGORY.MUSIC, .31f });
+                control.Invoke(preferences, new object[] { false });
+                Assert.That(preferences.GetVolume(FORGE_AUDIO_CATEGORY.MUSIC), Is.EqualTo(.31f));
+                Assert.That(File.ReadAllBytes(path), Is.EqualTo(original));
+                Assert.That(preferences.Flush().Accepted, Is.True);
+                Assert.That(File.ReadAllBytes(path), Is.EqualTo(original), "A no-op Flush cannot persist Settings-owned hydration.");
+                Assert.That(preferences.SetVolume(FORGE_AUDIO_CATEGORY.MUSIC, .4f).Accepted, Is.True);
+                Assert.That(preferences.Flush().Accepted, Is.True);
+                Assert.That(File.ReadAllBytes(path), Is.Not.EqualTo(original), "A later explicit standalone edit regains its own persistence.");
+            }
+        }
+
         /// <summary>Exercises the actual native VCA backend without opening a device or the shared RuntimeManager.</summary>
         [Test, Category("AudioNative")]
         public void NativeGainReadApplyRestoreCancellationAndInvalidHandle()

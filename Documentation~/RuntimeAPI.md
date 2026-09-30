@@ -74,7 +74,7 @@ Shared defaults live in the Audio God record's `audioDefaults` object. The Audio
 
 `AudioPreferencesBinding` adapts typed UnityEvents to sliders and toggles without a UI package dependency. Connect CurrentVolume/CurrentMuted to controls' silent setters where available; hydration is also guarded against synchronous callback loops. AvailabilityChanged can disable unavailable controls. UI Foundations can wire its typed channels to these same methods; it is not required by Audio.
 
-Acquire a pause lease with `AcquirePause(categories)` and dispose only that lease on resume. The default pauses Sound Effects, Ambience and Dialogue; Music and Interface continue. Time scale does not pause audio. Focus loss fades only the owned master VCA over 200 ms and retains preferences. `UNITY_SERVER` suppresses native initialization before binding.
+Acquire a pause lease with `AcquirePause(categories)` and dispose only that lease on resume. The default pauses Sound Effects, Ambience and Dialogue; Music and Interface continue. Time scale does not pause audio. Focus loss fades only Audio-owned event instance envelopes over 200 ms and retains the VCA base gains and preferences. `UNITY_SERVER` suppresses native initialization before binding.
 
 For Scene Loading cooperation, prepare the destination's required bank group before allowing gameplay, retain its lease until the owning scene is done, and cancel preparation with the scene operation. Scene unload releases nonpersistent owned instances; Music remains service-owned. Core Audio has no concrete Scene Loading, UI, Settings, Diagnostics, Save or Pooling reference.
 
@@ -83,3 +83,13 @@ For Scene Loading cooperation, prepare the destination's required bank group bef
 Source authoring is disabled during Play for definitions, libraries, projects and bootstrap bindings. Runtime emitter controls are transient. Player preferences are the deliberate persistent exception. Native metadata inspection is silent and explicit; preview owns an independent FMOD system, defaults to 25% gain, allows one audition, times out after 30 seconds and stops on owning surface closure, import, project change, reload or Play transition.
 
 Quantum Console exposes `GeurtsGameForge.Audio.Status`, `ListSounds`, `ListBanks`, `ListActiveSounds`, `Validate` as Developer commands; `SetVolume`, `SetMuted`, `ResetPreferences` as Player commands. Existing God/Diagnostics invocation policy applies; no alternate fallback evaluator or development network port is enabled.
+
+## Optional Settings integration (0.3.0)
+
+Audio publishes six immutable float descriptors through God: `geurts.audio.masterVolume`, `geurts.audio.musicVolume`, `geurts.audio.soundEffectsVolume`, `geurts.audio.ambienceVolume`, `geurts.audio.interfaceVolume` and `geurts.audio.dialogueVolume`. Each ranges from 0 to 1, uses an authored project default and applies after explicit Apply. Generated Settings UI uses sliders. The optional Settings brick owns pending, committed and persisted proposals.
+
+The adapter reads the actual native VCA base gain, the controllable value FMOD `VCA.getVolume(out volume)` returns. It is not an Audio cache and does not report the final snapshot-modulated or focus-attenuated amplitude as a user preference. Apply and Restore validate cancellation, availability, native result and matching readback. Restore uses the actual captured native gain. Stopped services, missing content and invalid native handles remain unavailable.
+
+Construction, registration, Stage, preset selection and hydration never write mixer state. When native startup banks become READY, Audio refreshes its one provider registration so Settings can activate saved desired values through its explicit initialization boundary. Descriptor identities remain stable and Settings retains pending drafts. Audio owns one capability subscription and one disposable registration, releasing the latter before its backend stops.
+
+While the Settings registry is present, legacy Audio preference SetVolume/SetMuted/Reset/Flush calls reject and standalone preference writes are dormant. Existing standalone files remain untouched. Provider arrival and withdrawal preserve the current native mix; withdrawal hydrates compatibility values without writing effects or files. Later standalone edits may explicitly change and persist them. Do not wire both the legacy preference UI and the Settings controls as competing writers. No voice, audio-device switch, speaker-layout or DSP reinitialization capability is implied.
