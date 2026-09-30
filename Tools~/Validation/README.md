@@ -12,4 +12,4 @@ For preservation and grouped-installer acceptance, create legacy FMOD assets thr
 
 Settings' Tests~/Integration/SettingsAudioUi harness uses the real native backend and neutral production Settings/UI contracts. Its injected native test system is labelled NOSOUND_NRT; it does not imply production RuntimeManager or output-device acceptance.
 
-Manual remaining gates: listen to representative Unity clips/FM0D events and category mixing, inspect setup/layout and Undo in the native Editor, confirm real output devices/focus/reconnect, and review authored scene/bootstrap transitions. Tests requiring desktop control are skipped under the user's instruction.
+Manual remaining gates: listen to representative Unity clips/FMOD events and category mixing, inspect setup/layout and Undo in the native Editor, confirm real output devices/focus/reconnect, and review authored scene/bootstrap transitions. Tests requiring desktop control are skipped under the user's instruction.

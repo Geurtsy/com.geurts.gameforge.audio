@@ -7,6 +7,8 @@ using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using Geurts.GameForge.God;
+using Geurts.GameForge.Audio;
+using Geurts.GameForge.ObjectPooling;
 #if GEURTS_AUDIO_FMOD_VALIDATION
 using FMODUnity;
 #endif
@@ -27,7 +29,14 @@ public static class AudioBackendValidationBuild
         FMODUnity.EventManager.RefreshBanks();
 #endif
         Directory.CreateDirectory(Path.Combine(Application.dataPath, "_Project/Testing/Audio"));
-        var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); new GameObject("audio_validation_probe", typeof(AudioBackendProbe));
+        const string folder = "Assets/_Project/Testing/Audio";
+        var prefabSource = new GameObject("audio_pool_validation"); var completion = prefabSource.AddComponent<AudioPoolCompletion>();
+        var prefab = PrefabUtility.SaveAsPrefabAsset(prefabSource, folder + "/audio_pool.prefab"); UnityEngine.Object.DestroyImmediate(prefabSource);
+        var definition = ScriptableObject.CreateInstance<ObjectPoolObject>(); definition.Identifier = "audio_pool_validation"; definition.Prefab = prefab; definition.Initial = 0; definition.Minimum = 0; definition.Maximum = 1; definition.Shrink = false; definition.ReturnOnCompletion = true; definition.CompletionSources = new MonoBehaviour[] { prefab.GetComponent<AudioPoolCompletion>() };
+        var previous = AssetDatabase.LoadAssetAtPath<ObjectPoolObject>(folder + "/audio_pool.asset");
+        if (previous) { EditorUtility.CopySerialized(definition, previous); UnityEngine.Object.DestroyImmediate(definition); definition = previous; EditorUtility.SetDirty(definition); } else AssetDatabase.CreateAsset(definition, folder + "/audio_pool.asset");
+        var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); var probe = new GameObject("audio_validation_probe", typeof(AudioBackendProbe)).GetComponent<AudioBackendProbe>();
+        var probeState = new SerializedObject(probe); probeState.FindProperty("_poolDefinition").objectReferenceValue = definition; probeState.ApplyModifiedPropertiesWithoutUndo();
         EditorSceneManager.SaveScene(scene, "Assets/_Project/Testing/Audio/Validation.unity"); AssetDatabase.SaveAssets();
     }
     /// <summary>Builds Windows Mono using the marked fixture scene.</summary>

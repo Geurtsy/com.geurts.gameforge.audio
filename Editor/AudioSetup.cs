@@ -16,6 +16,8 @@ namespace Geurts.GameForge.Audio.Editor
         public static void InstallFmod()
         {
             if (Type.GetType("FMODUnity.RuntimeManager, FMODUnity") == null) throw new InvalidOperationException("Import licensed FMOD for Unity 2.03.14 explicitly before installing its Audio integration.");
+            var version = Type.GetType("FMOD.VERSION, FMODUnity")?.GetField("number");
+            if (version == null || Convert.ToUInt32(version.GetRawConstantValue()) != 0x00020314) throw new InvalidOperationException("Install the validated FMOD for Unity 2.03.14 vendor, or choose a matching future Audio integration. No vendor files were changed.");
             var job = new PackageJob { id = FmodPackageId, name = "Audio FMOD integration", version = FmodVersion, commit = FmodCommit, source = "https://github.com/Geurtsy/com.geurts.gameforge.audio.git?path=/Integrations~/FMOD#" + FmodCommit };
             if (!PackageOperations.instance.Begin(new[] { job }, true)) throw new InvalidOperationException("God's package queue is busy. Review its operation status and retry.");
         }

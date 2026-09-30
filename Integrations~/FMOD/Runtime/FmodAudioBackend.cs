@@ -47,6 +47,7 @@ namespace Geurts.GameForge.Audio
         internal static SoundDefinition Assignment(AudioSoundDefinition sound) => sound as SoundDefinition ?? sound.BackendAssignments.OfType<SoundDefinition>().FirstOrDefault();
         public string Validate(AudioProjectConfiguration configuration, Component listener)
         {
+            if (FMOD.VERSION.number != 0x00020314) return "This Audio FMOD release is validated with FMOD for Unity 2.03.14. Preserve your vendor/content and select a matching integration release before opting in.";
             string error = configuration.ValidateShared(); if (error != null) return error;
             var project = Configuration(configuration);
             if (!project) return "Assign an FMOD Project Definition in Backend Configurations. Clip configuration cannot supply FMOD banks or VCAs.";
@@ -63,6 +64,9 @@ namespace Geurts.GameForge.Audio
         }
         public async Task Initialize(AudioProjectConfiguration configuration, Component listener, Transform root, CancellationToken cancellation)
         {
+            cancellation.ThrowIfCancellationRequested();
+            FmodNative.Check(RuntimeManager.CoreSystem.getVersion(out uint nativeVersion));
+            if (nativeVersion != FMOD.VERSION.number) throw new InvalidOperationException("FMOD managed/native versions differ. Repair the explicitly installed licensed vendor integration before playback.");
             _project = Configuration(configuration); _listener = listener as StudioListener;
             _banks = new AudioBanks { ContentChanged = _metadata.Clear };
             foreach (var group in _project.StartupGroups)

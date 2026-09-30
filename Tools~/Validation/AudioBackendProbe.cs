@@ -6,6 +6,7 @@ using System.IO;
 using System.Reflection;
 using Geurts.GameForge.Audio;
 using Geurts.GameForge.God;
+using Geurts.GameForge.ObjectPooling;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 #if GEURTS_AUDIO_FMOD_VALIDATION
@@ -25,17 +26,23 @@ public sealed class AudioBackendProbe : MonoBehaviour
     private AudioSoundDefinition _sound;
     private AudioProjectConfiguration _configuration;
     private float _deadline;
+    [SerializeField, Tooltip("Disposable prefab policy for real optional pooling checks.")] private ObjectPoolObject _poolDefinition;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] private static void Reset() { Complete = false; Failure = null; }
     private IEnumerator Start()
     {
         _deadline = Time.realtimeSinceStartup + 60;
-        var run = Run();
-        while (true)
+        var stack = new Stack<IEnumerator>(); stack.Push(Run());
+        while (stack.Count > 0)
         {
-            bool next;
-            try { if (Time.realtimeSinceStartup > _deadline) throw new TimeoutException("Audio backend probe deadline."); next = run.MoveNext(); }
+            object current;
+            try
+            {
+                if (Time.realtimeSinceStartup > _deadline) throw new TimeoutException("Audio backend probe deadline.");
+                var run = stack.Peek(); if (!run.MoveNext()) { stack.Pop(); continue; }
+                current = run.Current; if (current is IEnumerator nested) { stack.Push(nested); continue; }
+            }
             catch (Exception error) { Failure = error.ToString(); break; }
-            if (!next) break; yield return run.Current;
+            yield return current;
         }
         _service?.Dispose(); if (_bootstrap) Destroy(_bootstrap); if (_owner) Destroy(_owner); foreach (var asset in _assets) if (asset) Destroy(asset);
         Complete = true;
@@ -68,6 +75,7 @@ public sealed class AudioBackendProbe : MonoBehaviour
         Check(_service.BackendId == AudioBackends.UnityId && _service.BankCount == 0, "Exactly Unity is selected with no owned native banks");
         Check(_bootstrap.transform.Find("audio_runtime") != null, "Audio runtime is a bootstrap child, not a persistent global object");
         yield return Ownership("Unity");
+        yield return PoolOwnership("Unity");
         _sound.Mode = AUDIO_PLAYBACK_MODE.LOOP_2D;
         Check(_service.TryPlay(_sound, new AudioPlayRequest { Owner = _owner }, out var oldVoice).Accepted, "Unity loop starts before backend-switch test");
         var unavailable = _service.SwitchBackend("unknown_backend");
@@ -95,6 +103,7 @@ public sealed class AudioBackendProbe : MonoBehaviour
         Require(RuntimeManager.CoreSystem.getVersion(out uint version)); Check(version == 0x00020314, "FMOD runtime is exactly 2.03.14");
         Check(_service.BackendId == AudioBackends.FmodId && _sound.Clip && _sound.BackendAssignments[0] == native, "FMOD selection retains separate Unity and FMOD assignments");
         yield return Ownership("FMOD");
+        yield return PoolOwnership("FMOD");
         Check(_service.SwitchBackend(AudioBackends.UnityId).Accepted, "Switch back to Unity retains assignments and uses its explicit listener"); yield return Ready();
         Check(_service.BankCount == 0 && native.Event.Guid.Equals(id) && _sound.Clip, "FMOD cleanup releases owned banks without deleting event or clip assignments");
 #endif
@@ -141,6 +150,21 @@ public sealed class AudioBackendProbe : MonoBehaviour
 #endif
     }
     private T Asset<T>() where T : ScriptableObject { var asset = ScriptableObject.CreateInstance<T>(); _assets.Add(asset); return asset; }
+    private IEnumerator PoolOwnership(string backend)
+    {
+        Check(BrickHost.Current.TryGet<IForgeObjectPooling>(out var poolFacade), backend + " optional Object Pooling provider is present"); var pool = (ObjectPoolingService)poolFacade;
+        _poolDefinition.Prefab.GetComponent<AudioPoolCompletion>().Sound = _sound;
+        var spawn = new ForgePoolSpawnRequest(gameObject.scene, Vector3.zero, Quaternion.identity);
+        Check(pool.TrySpawn(_poolDefinition, spawn, out var lease).Success, backend + " shared Audio completion starts after successful pool activation");
+        Check(pool.TryGetInstance(lease, out var instance).Success, backend + " active pooled generation resolves"); var completion = instance.GetComponent<AudioPoolCompletion>();
+        Check(completion.SetPaused(lease, true), backend + " pooled selected-backend voice pauses"); yield return new WaitForSecondsRealtime(.3f);
+        Check(pool.TryGetInstance(lease, out _).Success && completion.GetCompletion(lease) == FORGE_POOL_COMPLETION_STATE.PAUSED, backend + " pause prevents automatic pool completion");
+        Check(completion.SetPaused(lease, false), backend + " pooled voice resumes");
+        float deadline = Time.realtimeSinceStartup + 5; while (pool.TryGetInstance(lease, out _).Success && Time.realtimeSinceStartup < deadline) yield return null;
+        Check(!pool.TryGetInstance(lease, out _).Success, backend + " natural selected-backend completion returns the lease");
+        for (int i = 0; i < 20; i++) { yield return null; Check(pool.TrySpawn(_poolDefinition, spawn, out lease).Success, backend + " pooled reuse " + i); Check(pool.TryReturn(lease).Success, backend + " explicit pooled return " + i); }
+        Check(_service.ActiveCount == 0, backend + " repeated pooled returns leave no owned voices");
+    }
     private void Check(bool condition, string label) { if (!condition) throw new InvalidOperationException(label); _checks.Add(label); }
 #if GEURTS_AUDIO_FMOD_VALIDATION
     private static void Require(FMOD.RESULT result) { if (result != FMOD.RESULT.OK) throw new InvalidOperationException("FMOD: " + result); }

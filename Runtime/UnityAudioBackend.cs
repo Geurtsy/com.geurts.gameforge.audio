@@ -15,6 +15,7 @@ namespace Geurts.GameForge.Audio
         private Transform _root;
         private AudioListener _listener;
         private AudioListener[] _listeners = Array.Empty<AudioListener>();
+        private float _preparationTimeout;
         private readonly float[] _volumes = { 1, 1, 1, 1, 1, 1 };
         private readonly List<Voice> _voices = new List<Voice>();
         public string Id => AudioBackends.UnityId;
@@ -37,12 +38,19 @@ namespace Geurts.GameForge.Audio
             return null;
         }
         public Task Initialize(AudioProjectConfiguration configuration, Component listener, Transform root, CancellationToken cancellation)
-        { cancellation.ThrowIfCancellationRequested(); _root = root; _listener = listener as AudioListener; RefreshListeners(); UnityEngine.SceneManagement.SceneManager.sceneLoaded += SceneLoaded; UnityEngine.SceneManagement.SceneManager.sceneUnloaded += SceneUnloaded; return Task.CompletedTask; }
+        { cancellation.ThrowIfCancellationRequested(); _root = root; _preparationTimeout = configuration.PreparationTimeout; _listener = listener as AudioListener; RefreshListeners(); UnityEngine.SceneManagement.SceneManager.sceneLoaded += SceneLoaded; UnityEngine.SceneManagement.SceneManager.sceneUnloaded += SceneUnloaded; return Task.CompletedTask; }
         private void RefreshListeners() => _listeners = UnityEngine.Object.FindObjectsByType<AudioListener>(FindObjectsInactive.Exclude);
         private void SceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode) => RefreshListeners();
         private void SceneUnloaded(UnityEngine.SceneManagement.Scene scene) => RefreshListeners();
-        public Task<IDisposable> PrepareSound(AudioSoundDefinition sound, CancellationToken cancellation)
-        { cancellation.ThrowIfCancellationRequested(); if (!sound || !sound.Clip) throw new InvalidOperationException("Assign the Unity clip before playback."); return Task.FromResult<IDisposable>(new NoResources()); }
+        public async Task<IDisposable> PrepareSound(AudioSoundDefinition sound, CancellationToken cancellation)
+        {
+            cancellation.ThrowIfCancellationRequested(); if (!sound || !sound.Clip) throw new InvalidOperationException("Assign the Unity clip before playback.");
+            if (sound.Clip.loadState == AudioDataLoadState.Unloaded && !sound.Clip.LoadAudioData()) throw new InvalidOperationException("Unity rejected audio data preparation for '" + sound.Id + "'.");
+            double deadline = Time.realtimeSinceStartupAsDouble + _preparationTimeout;
+            while (sound.Clip.loadState == AudioDataLoadState.Loading) { cancellation.ThrowIfCancellationRequested(); if (Time.realtimeSinceStartupAsDouble > deadline) throw new TimeoutException("Unity clip preparation timed out: " + sound.Id); await Task.Yield(); }
+            cancellation.ThrowIfCancellationRequested(); if (sound.Clip.loadState != AudioDataLoadState.Loaded) throw new InvalidOperationException("Unity audio data failed to prepare: " + sound.Id);
+            return new NoResources();
+        }
         private sealed class NoResources : IDisposable { public void Dispose() { } }
         public ForgeAudioResult Play(AudioSoundDefinition sound, AudioPlayRequest request, float gain, bool paused, out IAudioVoice voice)
         {
@@ -50,6 +58,7 @@ namespace Geurts.GameForge.Audio
             if (!sound.Clip) return new ForgeAudioResult(FORGE_AUDIO_STATUS.INVALID_CONFIGURATION, "This sound has no Unity clip assignment.");
             if (request.Parameters == null || request.Parameters.Length != 0 || sound.Parameters.Length != 0) return new ForgeAudioResult(FORGE_AUDIO_STATUS.INVALID_PARAMETER, "Unity clips do not expose FMOD event parameters.");
             if (sound.Clip.loadState == AudioDataLoadState.Failed) return new ForgeAudioResult(FORGE_AUDIO_STATUS.NATIVE_FAILURE, "Unity could not load this clip's audio data.");
+            if (sound.Clip.loadState != AudioDataLoadState.Loaded) return new ForgeAudioResult(FORGE_AUDIO_STATUS.AUDIO_NOT_READY, "PrepareSoundAsync must finish loading this Unity clip before playback.");
             GameObject host = null;
             try
             {

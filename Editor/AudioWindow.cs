@@ -27,6 +27,7 @@ namespace Geurts.GameForge.Audio.Editor
         private Label _status, _result, _mixOwnership;
         private VisualElement _editable, _mix;
         private readonly Slider[] _sliders = new Slider[6];
+        private readonly Toggle[] _mutes = new Toggle[6];
         private IVisualElementScheduledItem _refresh;
         public static string BankFolder { get => EditorPrefs.GetString("Geurts.Audio.BankFolder." + Application.dataPath, string.Empty); set => EditorPrefs.SetString("Geurts.Audio.BankFolder." + Application.dataPath, value); }
         /// <summary>Opens the single Audio catalogue workspace without starting audio or changing content.</summary>
@@ -88,7 +89,7 @@ namespace Geurts.GameForge.Audio.Editor
                 var category = (FORGE_AUDIO_CATEGORY)i;
                 var slider = new Slider(category.ToString().Replace('_', ' '), 0, 1) { showInputField = true };
                 slider.RegisterValueChangedCallback(e => Act(() => Require(AudioService.Current.Preferences.SetVolume(category, e.newValue)))); _sliders[i] = slider; _mix.Add(slider);
-                var mute = new Toggle("Mute " + category); mute.RegisterValueChangedCallback(e => Act(() => Require(AudioService.Current.Preferences.SetMuted(category, e.newValue)))); _mix.Add(mute);
+                var mute = new Toggle("Mute " + category); mute.RegisterValueChangedCallback(e => Act(() => Require(AudioService.Current.Preferences.SetMuted(category, e.newValue)))); _mutes[i] = mute; _mix.Add(mute);
             }
             Button(_mix, "Save player mix", () => Require(AudioService.Current.Preferences.Flush()));
             Button(scroll, "Inspect owned playback", () => _result.text = AudioService.Current?.DescribeActive() ?? "Audio is unavailable.");
@@ -119,7 +120,7 @@ namespace Geurts.GameForge.Audio.Editor
             bool settings = BrickHost.Current != null && BrickHost.Current.TryGet<IForgeSettingsProviderRegistry>(out _);
             _mixOwnership.text = settings ? "The Settings System controls sound levels. Use its Sound settings and Apply." : "Player mix changes apply immediately and save to this player's data.";
             _mix.SetEnabled(Application.isPlaying && service != null && service.State == FORGE_AUDIO_STATE.READY && !settings);
-            if (service != null) for (int i = 0; i < 6; i++) _sliders[i].SetValueWithoutNotify(service.Preferences.GetVolume((FORGE_AUDIO_CATEGORY)i));
+            if (service != null) for (int i = 0; i < 6; i++) { _sliders[i].SetValueWithoutNotify(service.Preferences.GetVolume((FORGE_AUDIO_CATEGORY)i)); _mutes[i].SetValueWithoutNotify(service.Preferences.GetMuted((FORGE_AUDIO_CATEGORY)i)); }
         }
         private void Act(Action action) { try { action(); } catch (Exception error) { if (_result != null) _result.text = error.Message; } }
         private void Button(VisualElement parent, string label, Action action) => parent.Add(new Button(() => Act(action)) { text = label });

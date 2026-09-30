@@ -20,7 +20,7 @@ public static class AudioMigrationAcceptance
     private const string Folder = "Assets/_Project/Testing/AudioMigration";
     private static string Root => Path.GetDirectoryName(Application.dataPath);
     private static string RecordPath => Path.Combine(Root, "Evidence/migration.json");
-    [Serializable] private sealed class Record { public string stage, coreCommit, addonCommit, failure; public string[] assetPaths, hashes, checks; }
+    [Serializable] private sealed class Record { public string stage, coreCommit, addonCommit, failure; public string[] assetPaths, hashes, checks; public long startedUtcTicks; }
     static AudioMigrationAcceptance() { EditorApplication.update += Poll; }
     /// <summary>Creates legacy assets through supported Unity APIs, then queues related installs in God.</summary>
     public static void Begin()
@@ -42,7 +42,7 @@ public static class AudioMigrationAcceptance
         var prefabSource = new GameObject("legacy_fmod_completion"); var componentType = Type.GetType("Geurts.GameForge.ObjectPooling.FMOD.ObjectPoolFmodCompletion, Geurts.GameForge.Audio", true); var component = prefabSource.AddComponent(componentType);
         var serialized = new SerializedObject(component); serialized.FindProperty("_event.Guid.Data1").intValue = 19; serialized.ApplyModifiedPropertiesWithoutUndo(); PrefabUtility.SaveAsPrefabAsset(prefabSource, Folder + "/legacy.prefab"); UnityEngine.Object.DestroyImmediate(prefabSource);
         var settings = new BrickSettingsStore(Path.Combine(Root, "ProjectSettings/GeurtsGameForge")); settings.SaveJson("com.geurts.gameforge.audio", "{\"fmodObjectPoolingEnabled\":true,\"foreign\":{\"keep\":17}}");
-        AssetDatabase.SaveAssets(); request.assetPaths = new[] { Folder + "/bank.asset", Folder + "/sound.asset", Folder + "/library.asset", Folder + "/project.asset", Folder + "/legacy.unity", Folder + "/legacy.prefab", "ProjectSettings/GeurtsGameForge/com.geurts.gameforge.audio.json" }; request.hashes = request.assetPaths.Select(Hash).ToArray(); request.stage = "queued"; File.WriteAllText(RecordPath, JsonUtility.ToJson(request, true));
+        AssetDatabase.SaveAssets(); request.assetPaths = new[] { Folder + "/bank.asset", Folder + "/sound.asset", Folder + "/library.asset", Folder + "/project.asset", Folder + "/legacy.unity", Folder + "/legacy.prefab", "ProjectSettings/GeurtsGameForge/com.geurts.gameforge.audio.json" }; request.hashes = request.assetPaths.Select(Hash).ToArray(); request.startedUtcTicks = DateTime.UtcNow.Ticks; request.stage = "queued"; File.WriteAllText(RecordPath, JsonUtility.ToJson(request, true));
         if (!PackageOperations.instance.BeginTogether(new[] { Job("com.geurts.gameforge.audio", "Audio", "0.6.0", request.coreCommit, string.Empty), Job("com.geurts.gameforge.audio.fmod", "Audio FMOD", "0.1.0", request.addonCommit, "?path=/Integrations~/FMOD") }, true)) throw new InvalidOperationException("Queue rejected migration.");
     }
     private static PackageJob Job(string id, string name, string version, string commit, string path) => new PackageJob { id = id, name = name, version = version, commit = commit, source = "https://github.com/Geurtsy/com.geurts.gameforge.audio.git" + path + "#" + commit };
@@ -58,6 +58,8 @@ public static class AudioMigrationAcceptance
         try
         {
             if (PackageOperations.instance.Record.state != OPERATION_STATE.SUCCEEDED) throw new InvalidOperationException(PackageOperations.instance.Record.message);
+            if (LegacyType("SoundDefinition").Assembly.GetName().Name != "Geurts.GameForge.Audio.FMOD")
+            { if (DateTime.UtcNow.Ticks - record.startedUtcTicks > TimeSpan.FromMinutes(8).Ticks) throw new TimeoutException("UPM resolved, but native Audio assemblies did not import before the deadline."); return; }
             if (!record.hashes.SequenceEqual(record.assetPaths.Select(Hash))) throw new InvalidOperationException("Authored asset or settings bytes changed during migration.");
             var sound = AssetDatabase.LoadMainAssetAtPath(Folder + "/sound.asset"); var project = AssetDatabase.LoadMainAssetAtPath(Folder + "/project.asset"); var group = AssetDatabase.LoadMainAssetAtPath(Folder + "/bank.asset"); var library = AssetDatabase.LoadMainAssetAtPath(Folder + "/library.asset");
             if (!sound || !project || sound.GetType().Assembly.GetName().Name != "Geurts.GameForge.Audio.FMOD") throw new InvalidOperationException("Legacy script identity did not restore in the optional assembly.");
