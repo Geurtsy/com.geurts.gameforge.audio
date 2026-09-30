@@ -78,7 +78,7 @@ namespace Geurts.GameForge.Audio.Editor
             if (mix == null || !JToken.DeepEquals(mix, manifest["mixSnapshot"])) throw new InvalidDataException("The authored dialogue mix snapshot is missing or differs from the built manifest.");
             var native = index["recipes"]?[recipe.Value<string>("recipeId")] as JObject;
             if (native == null || !((JArray)manifest["events"]).Any(entry => entry.Value<string>("eventGuid") == native.Value<string>("eventGuid") && entry.Value<string>("planHash") == native.Value<string>("planHash"))) throw new InvalidDataException("This recipe has not been applied and built.");
-            if (!JToken.DeepEquals(recipe, native["recipe"])) throw new InvalidDataException("Recipe content differs from its validated authoring record. Apply and build it again.");
+            if (!EquivalentRecipe(recipe, native["recipe"])) throw new InvalidDataException("Recipe content differs from its validated authoring record. Apply and build it again.");
             foreach (var source in (JArray)recipe["sourceFiles"])
             {
                 int i = ((JArray)recipe["sourceFiles"]).IndexOf(source);
@@ -91,6 +91,25 @@ namespace Geurts.GameForge.Audio.Editor
             var imported = File.Exists(recordPath) ? JObject.Parse(File.ReadAllText(recordPath)) : new JObject();
             CheckOwned(imported, assetPath); CheckOwned(imported, libraryPath);
             return new Draft { RecipePath = recipePath, RecipeHash = Hash(recipePath), Recipe = recipe, Native = native, Mix = mix, IndexPath = indexPath, IndexHash = Hash(indexPath), RecordPath = recordPath, RecordHash = Hash(recordPath), Imported = imported, Summary = "Import " + recipe.Value<string>("soundId") + " into " + assetPath + ", plus the owned Core group, dialogue snapshot and project/library registrations. Existing unrelated scenes and FMOD settings are not edited." };
+        }
+        // Studio's JavaScript writer emits 1 for source 1.0. Compare numeric values exactly while
+        // retaining type, member and order checks for every nonnumeric field and array.
+        internal static bool EquivalentRecipe(JToken left, JToken right)
+        {
+            if (left == null || right == null) return left == right;
+            bool leftNumeric = left.Type == JTokenType.Integer || left.Type == JTokenType.Float;
+            bool rightNumeric = right.Type == JTokenType.Integer || right.Type == JTokenType.Float;
+            if (leftNumeric && rightNumeric)
+            {
+                try { return left.Value<decimal>() == right.Value<decimal>(); }
+                catch (OverflowException) { return false; }
+            }
+            if (left.Type != right.Type) return false;
+            if (left is JObject first && right is JObject second)
+                return first.Count == second.Count && first.Properties().All(property => second.TryGetValue(property.Name, out var value) && EquivalentRecipe(property.Value, value));
+            if (left is JArray firstArray && right is JArray secondArray)
+                return firstArray.Count == secondArray.Count && firstArray.Zip(secondArray, EquivalentRecipe).All(equal => equal);
+            return JToken.DeepEquals(left, right);
         }
         private static void CheckOwned(JObject ownership, string path)
         {

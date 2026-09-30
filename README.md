@@ -1,16 +1,16 @@
 # Geurts Game Forge Audio
 
-**Version:** 0.2.2 unreleased preview · **Unity:** 6000.3 LTS · **Package:** `com.geurts.gameforge.audio`
+**Version:** 0.3.0 · **Unity:** 6000.3 LTS · **Package:** `com.geurts.gameforge.audio`
 
 FMOD playback ownership, explicit bank preparation, reusable sound definitions, player mixing, music/ambience transitions, dialogue queues and authoring tools. God registration and Audio readiness are separate states. Opening the Audio window or selecting an asset is silent; runtime native work begins only after an explicit bootstrap binding.
 
-This implementation is retained as an **incomplete preview on main** until the remaining Unity and player gates pass. The native FMOD toolchain and file output have been exercised. This is not a complete-release or audible-quality claim. See [Validation](Documentation~/Validation.md) and [Implementation status](Documentation~/ImplementationStatus.md).
+This release adds optional transactional Settings integration with actual FMOD readback and a single persistence owner. See [Validation](Documentation~/Validation.md) for the exact automated evidence and remaining visual/listening checks.
 
 ## Dependencies and installation
 
-Use God **0.18.0**, FMOD Studio/Unity **2.03.14**, Unity **6000.3**, licensed Odin Inspector and Quantum Console. The validated installations are Unity 6000.3.24f1, Odin 4.0.2.4 and Quantum Console 2.6.7. FMOD's real assemblies are `FMODUnity` and `FMODUnityEditor`. Licensed dependencies and native FMOD libraries are supplied separately. God has no FMOD or Audio reference; it is the sole required Geurts peer.
+Use God **0.20.0**, FMOD Studio/Unity **2.03.14**, Unity **6000.3**, licensed Odin Inspector and Quantum Console. The validated installations are Unity 6000.3.24f1, Odin 4.0.2.4 and Quantum Console 2.6.7. FMOD's real assemblies are `FMODUnity` and `FMODUnityEditor`. Licensed dependencies and native FMOD libraries are supplied separately. God has no FMOD or Audio reference; it is the sole required Geurts peer.
 
-For this preview pair, install the isolated God and Audio checkouts from disk. God 0.18.0 and Audio 0.2.2 are merged to main without release tags or catalogue updates; a catalogue entry for older God releases does not provide the new Audio contracts. The existing `UNITY_TEST_GeurtsGameForge` project is linked to these local sources; its unrelated package sources remain separate. Newtonsoft JSON 3.2.2 is an explicit dependency for preserving unknown preference fields and validating authoring records.
+Install God first from its published Git release, then install or update Audio through Game Forge God. Direct UPM installs use `https://github.com/Geurtsy/com.geurts.gameforge.audio.git#v0.3.0`. Source checkouts are authoring workspaces only. Keep the consumer on its old published Git version while developing; validate a pushed Git candidate, merge to remote main, publish a higher immutable version and update the catalogue before consumer updates. Newtonsoft JSON 3.2.2 preserves unknown preference fields and validates authoring records.
 
 ## First sound
 
@@ -35,6 +35,6 @@ The ordinary Quantum Console commands use the existing God invocation policy. De
 
 The fixed PowerShell/Studio scripts, schema and native blank project are in [Tools~/AudioAuthoring](Tools~/AudioAuthoring/README.md). Supported recipes are Interface One Shot, Positional One Shot, Attached Loop, Ambience Bed, Music Cue and Dialogue Line. Randomised no-repeat authoring is explicitly rejected until validated; it is never silently approximated.
 
-The export action writes verified banks, their manifest and a Unity content package to an unused `External/Audio/Exports/...` directory. It does not redistribute FMOD, licensed tools or source recordings. A teammate imports the Unity content package, places the exported folder under `External/Audio`, selects its `Build/Desktop` folder and configures the binding. Studio is needed to author/rebuild, not to consume a verified bundle. A clean bank-only teammate installation is still an outstanding validation gate.
+The export action writes verified banks, their manifest and a Unity content package to an unused `External/Audio/Exports/...` directory. It does not redistribute FMOD, licensed tools or source recordings. A teammate imports the Unity content package, places the exported folder under `External/Audio`, selects its `Build/Desktop` folder and configures the binding. Studio is needed to author/rebuild, not to consume a verified bundle. The isolated acceptance player consumes built banks without an FMOD Studio project; recordings and Studio are not shipped in the player.
 
-Read the consuming project's exact Geurts documentation entry and selected techniques before changing this package. Publishing God, Audio and catalogue pins is a separate ordered operation; no catalogue was updated for this local preview.
+Read the consuming project's exact Geurts documentation entry and selected techniques before changing this package. Publishing code, the immutable release and the authoritative catalogue are separate ordered operations.

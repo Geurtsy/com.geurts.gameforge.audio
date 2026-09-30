@@ -19,6 +19,7 @@ namespace Geurts.GameForge.Audio
         private readonly bool[] _muted = new bool[6];
         private readonly bool[] _volumeOverride = new bool[6], _muteOverride = new bool[6];
         private bool _disposed, _dirty;
+        internal bool ExternallyControlled { get; private set; }
         private double _saveAt;
         public FORGE_AUDIO_SAVE_STATE SaveState { get; private set; } = FORGE_AUDIO_SAVE_STATE.SAVED;
         public event Action<FORGE_AUDIO_CATEGORY> Changed;
@@ -71,7 +72,22 @@ namespace Geurts.GameForge.Audio
             if (muteFlags != null) Array.Copy(candidateMuteFlags, muteFlags, 6);
         }
         private void CheckThread() { if (_thread != Environment.CurrentManagedThreadId) throw new InvalidOperationException("Audio preferences require the Unity main thread."); }
-        private bool Available => !_disposed && _writable();
+        private bool Available => !_disposed && !ExternallyControlled && _writable();
+        internal float AuthoredDefault(FORGE_AUDIO_CATEGORY category) => _defaultMuted[(int)category] ? 0 : _defaults[(int)category];
+        // Taking ownership is inert: retained standalone files are never copied into Settings or rewritten.
+        internal void SetExternalControl(bool controlled)
+        {
+            CheckThread();
+            ExternallyControlled = controlled;
+            _dirty = false;
+            SetSaveState(FORGE_AUDIO_SAVE_STATE.SAVED);
+        }
+        internal void ObserveExternalGain(FORGE_AUDIO_CATEGORY category, float value)
+        {
+            CheckThread();
+            _volumes[(int)category] = value; _muted[(int)category] = false;
+            // Hydration never raises the legacy mutation notification or schedules persistence.
+        }
         /// <summary>Reads the effective normalized player volume for a known category on the main thread.</summary>
         public float GetVolume(FORGE_AUDIO_CATEGORY category) { CheckThread(); if (!AudioValidation.Category(category)) throw new ArgumentOutOfRangeException(nameof(category)); return _volumes[(int)category]; }
         /// <summary>Reads the independent player mute flag for a known category on the main thread.</summary>
