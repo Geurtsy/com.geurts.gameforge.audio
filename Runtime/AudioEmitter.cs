@@ -9,7 +9,7 @@ namespace Geurts.GameForge.Audio
     public sealed class AudioEmitter : MonoBehaviour
     {
         private static readonly System.Collections.Generic.List<AudioEmitter> _registered = new System.Collections.Generic.List<AudioEmitter>();
-        [BoxGroup("Sound"), Required] public SoundDefinition Sound;
+        [BoxGroup("Sound"), Required] public AudioSoundDefinition Sound;
         [BoxGroup("When")] public bool PlayOnEnable;
         [BoxGroup("Where")] public bool AttachToOwner = true;
         [FoldoutGroup("Overrides")] public bool OverrideGain;

@@ -131,15 +131,13 @@ namespace Geurts.GameForge.Audio.Tests
         /// <summary>Verifies duplicate-ID rejection, case-sensitive lookup and finite source validation.</summary>
         [Test] public void LibraryRejectsDuplicateOrdinalIdsButPreservesCase()
         {
-            var bank = ScriptableObject.CreateInstance<AudioBankGroup>();
-            var first = ScriptableObject.CreateInstance<SoundDefinition>();
-            var second = ScriptableObject.CreateInstance<SoundDefinition>();
+            var first = ScriptableObject.CreateInstance<AudioSoundDefinition>();
+            var second = ScriptableObject.CreateInstance<AudioSoundDefinition>();
             var library = ScriptableObject.CreateInstance<SoundLibrary>();
             try
             {
-                bank.Id = "Core"; bank.Banks = new[] { "Master" };
-                first.Id = "Sound"; first.BankGroup = bank; first.Event = new FMODUnity.EventReference { Guid = new FMOD.GUID { Data1 = 1 } };
-                second.Id = "Sound"; second.BankGroup = bank; second.Event = first.Event;
+                first.Id = "Sound";
+                second.Id = "Sound";
                 library.Sounds = new[] { first, second };
                 Assert.That(library.TryBuild(out _, out string error), Is.False); Assert.That(error, Does.Contain("Duplicate"));
                 second.Id = "sound";
@@ -147,7 +145,7 @@ namespace Geurts.GameForge.Audio.Tests
                 first.Gain = float.NaN;
                 Assert.That(library.TryBuild(out _, out _), Is.False);
             }
-            finally { UnityEngine.Object.DestroyImmediate(library); UnityEngine.Object.DestroyImmediate(second); UnityEngine.Object.DestroyImmediate(first); UnityEngine.Object.DestroyImmediate(bank); }
+            finally { UnityEngine.Object.DestroyImmediate(library); UnityEngine.Object.DestroyImmediate(second); UnityEngine.Object.DestroyImmediate(first); }
         }
         private sealed class TestGod : IBrick
         {

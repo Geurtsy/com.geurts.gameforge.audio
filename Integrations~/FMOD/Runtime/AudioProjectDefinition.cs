@@ -14,20 +14,17 @@ namespace Geurts.GameForge.Audio
     }
 
     [CreateAssetMenu(menuName = "Geurts Game Forge/Audio/Project Definition")]
-    public sealed class AudioProjectDefinition : ScriptableObject
+    [UnityEngine.Scripting.APIUpdating.MovedFrom(true, sourceNamespace: "Geurts.GameForge.Audio", sourceAssembly: "Geurts.GameForge.Audio", sourceClassName: "AudioProjectDefinition")]
+    public sealed class AudioProjectDefinition : AudioConfiguration
     {
-        [BoxGroup("Library"), Required, InlineEditor, Tooltip("The validated ordinal sound-ID catalogue used by shared requests.")] public SoundLibrary Library;
         [BoxGroup("Banks"), Tooltip("Prepared in order before Audio becomes ready. Put master/strings metadata first.")] public AudioBankGroup[] StartupGroups = Array.Empty<AudioBankGroup>();
         [BoxGroup("Banks"), Tooltip("Available groups prepared explicitly by owners/controllers before use.")] public AudioBankGroup[] OptionalGroups = Array.Empty<AudioBankGroup>();
-        [BoxGroup("Ambience"), Tooltip("Optional two-dimensional ambience loop used outside listener zones.")] public SoundDefinition DefaultAmbience;
-        [BoxGroup("Dialogue"), Tooltip("Optional authored snapshot: Music -6 dB, Ambience -3 dB, 0.10-second attack and 0.35-second release.")] public SoundDefinition DialogueDuckSnapshot;
         [BoxGroup("Categories and mix"), TableList, Tooltip("Master and all five categories need distinct explicitly owned VCAs.")] public AudioCategoryMapping[] Categories = Array.Empty<AudioCategoryMapping>();
-        [FoldoutGroup("Advanced"), Range(1, 256)] public int ManagedCapacity = 256;
-        [FoldoutGroup("Advanced"), MinValue(0.1f)] public float PreparationTimeout = 15f;
-        [BoxGroup("Categories and mix"), InfoBox("Focus muting affects only the configured Audio-owned VCAs. Time scale never changes audio automatically.")] public bool MuteWhenUnfocused = true;
-
+        protected override string LegacyBackend => AudioBackends.FmodId;
         /// <summary>Returns a source configuration error, or null when valid, without starting native audio.</summary>
-        public string Validate()
+        public override string Validate() => BackendId == AudioBackends.FmodId ? ValidateFmod() : ValidateShared();
+        /// <summary>Checks the authored native bank and VCA configuration without native activation.</summary>
+        public string ValidateFmod()
         {
             if (!Library) return "Select a sound library.";
             if (!Library.TryBuild(out _, out string error)) return error;

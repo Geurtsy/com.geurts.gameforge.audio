@@ -5,8 +5,7 @@
     "Geurts.GameForge.Audio",
     "Geurts.GameForge.Audio.Editor",
     "Geurts.GameForge.God",
-    "Geurts.GameForge.God.Editor",
-    "FMODUnity"
+    "Geurts.GameForge.God.Editor"
   ],
   "includePlatforms": [
     "Editor"
@@ -15,6 +14,9 @@
     "TestAssemblies"
   ],
   "overrideReferences": true,
-  "precompiledReferences": ["nunit.framework.dll", "Newtonsoft.Json.dll"],
+  "precompiledReferences": [
+    "nunit.framework.dll",
+    "Newtonsoft.Json.dll"
+  ],
   "autoReferenced": false
 }

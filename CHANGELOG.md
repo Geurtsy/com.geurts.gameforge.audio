@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0 - 2026-10-01
+
+- Split shared Unity-default playback from the optional Audio-owned FMOD 0.1.0 package; retain legacy FMOD script identities and selection. Add explicit backend setup, listener/assignment retention, bootstrap-scoped ownership and shared pooling completion.
+
 ## 0.5.0
 
 - Own FMOD pooled completion inside Audio and add explicit optional Object Pooling setup, without a peer package or assembly dependency.

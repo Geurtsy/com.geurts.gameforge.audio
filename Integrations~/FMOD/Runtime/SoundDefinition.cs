@@ -9,24 +9,17 @@ namespace Geurts.GameForge.Audio
 {
     /// <summary>Reusable authored identity. Playback never modifies this asset.</summary>
     [CreateAssetMenu(menuName = "Geurts Game Forge/Audio/Sound Definition")]
-    public sealed class SoundDefinition : ScriptableObject
+    [UnityEngine.Scripting.APIUpdating.MovedFrom(true, sourceNamespace: "Geurts.GameForge.Audio", sourceAssembly: "Geurts.GameForge.Audio", sourceClassName: "SoundDefinition")]
+    public sealed class SoundDefinition : AudioSoundDefinition
     {
-        [BoxGroup("Sound"), Required] public string Id;
-        [BoxGroup("Sound")] public string DisplayName;
-        [BoxGroup("Sound"), TextArea] public string Description;
-        [BoxGroup("Sound")] public FORGE_AUDIO_CATEGORY Category = FORGE_AUDIO_CATEGORY.SOUND_EFFECTS;
         [BoxGroup("FMOD content")] public EventReference Event;
         [BoxGroup("FMOD content"), Required] public AudioBankGroup BankGroup;
-        [BoxGroup("FMOD content"), InfoBox("Mode validates built FMOD metadata. Changing it does not change the event's authoring.")] public AUDIO_PLAYBACK_MODE Mode;
-        [FoldoutGroup("Advanced"), Range(0, 2)] public float Gain = 1f;
-        [FoldoutGroup("Advanced"), MinValue(1), MaxValue(256)] public int ConcurrentLimit = 16;
-        [FoldoutGroup("Advanced"), TableList] public AudioParameterValue[] Parameters = Array.Empty<AudioParameterValue>();
-        public bool Spatial => Mode == AUDIO_PLAYBACK_MODE.ONE_SHOT_3D || Mode == AUDIO_PLAYBACK_MODE.LOOP_3D;
-        public bool Loop => Mode == AUDIO_PLAYBACK_MODE.LOOP_2D || Mode == AUDIO_PLAYBACK_MODE.LOOP_3D;
-
         /// <summary>Checks source fields without acquiring a native system or modifying assets.</summary>
-        public string Validate()
+        public override string Validate() => ValidateFmod();
+        /// <summary>Checks only authored FMOD fields and shared identity without acquiring banks.</summary>
+        public string ValidateFmod()
         {
+            if (ValidateShared() is string sharedError) return sharedError;
             if (string.IsNullOrWhiteSpace(Id) || Id != Id.Trim()) return "A stable, nonblank sound ID without surrounding spaces is required.";
             if (Event.Guid.IsNull) return "Select a built FMOD event with a durable GUID.";
             if (!BankGroup || BankGroup.Validate() != null) return "Select a valid bank group.";

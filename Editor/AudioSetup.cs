@@ -1,111 +1,61 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
-using System.IO;
-using FMODUnity;
+using System.Linq;
+using Geurts.GameForge.God.Editor;
 using UnityEditor;
 using UnityEngine;
-
 namespace Geurts.GameForge.Audio.Editor
 {
-    /// <summary>Explicit, targeted setup operations shared by the Audio window and local automation.</summary>
+    /// <summary>Explicit Audio setup. Package installation uses only God's existing operation queue.</summary>
     public static class AudioSetup
     {
-        /// <summary>Checks the installed optional provider without loading banks, installing packages or starting a service.</summary>
+        public const string FmodPackageId = "com.geurts.gameforge.audio.fmod";
+        public const string FmodVersion = "0.1.0";
+        public const string FmodCommit = "0000000000000000000000000000000000000000";
+        /// <summary>Installs the immutable optional package after the licensed vendor is present; it never selects FMOD automatically.</summary>
+        public static void InstallFmod()
+        {
+            if (Type.GetType("FMODUnity.RuntimeManager, FMODUnity") == null) throw new InvalidOperationException("Import licensed FMOD for Unity 2.03.14 explicitly before installing its Audio integration.");
+            var job = new PackageJob { id = FmodPackageId, name = "Audio FMOD integration", version = FmodVersion, commit = FmodCommit, source = "https://github.com/Geurtsy/com.geurts.gameforge.audio.git?path=/Integrations~/FMOD#" + FmodCommit };
+            if (!PackageOperations.instance.Begin(new[] { job }, true)) throw new InvalidOperationException("God's package queue is busy. Review its operation status and retry.");
+        }
+        /// <summary>Creates one Unity configuration and library at an explicitly chosen project path.</summary>
+        public static AudioConfiguration CreateConfiguration()
+        {
+            RequireEdit(); string path = EditorUtility.SaveFilePanelInProject("Create Unity Audio configuration", "audio_configuration", "asset", "Choose a project-owned Audio folder", "Assets/Resources/GeurtsGameForge/Audio"); if (string.IsNullOrEmpty(path)) return null;
+            var configuration = ScriptableObject.CreateInstance<AudioConfiguration>(); var library = ScriptableObject.CreateInstance<SoundLibrary>(); library.name = "sound_library";
+            AssetDatabase.CreateAsset(configuration, path); AssetDatabase.AddObjectToAsset(library, configuration); configuration.Library = library; EditorUtility.SetDirty(configuration); AssetDatabase.SaveAssetIfDirty(configuration); return configuration;
+        }
+        /// <summary>Creates a definition from a selected clip without changing any library or scene.</summary>
+        public static AudioSoundDefinition CreateSound(AudioClip clip)
+        {
+            RequireEdit(); if (!clip) throw new InvalidOperationException("Select an AudioClip first.");
+            string path = EditorUtility.SaveFilePanelInProject("Create Unity sound", "sound_definition", "asset", "Choose a project-owned Audio folder", "Assets/Resources/GeurtsGameForge/Audio"); if (string.IsNullOrEmpty(path)) return null;
+            var sound = ScriptableObject.CreateInstance<AudioSoundDefinition>(); sound.Id = System.Text.RegularExpressions.Regex.Replace(clip.name.ToLowerInvariant(), "[^a-z0-9]+", "_").Trim('_'); if (string.IsNullOrEmpty(sound.Id)) sound.Id = "new_sound"; sound.DisplayName = clip.name; sound.Clip = clip; AssetDatabase.CreateAsset(sound, path); return sound;
+        }
+        /// <summary>Updates only the selected bootstrap binding with Undo and leaves scene saving to its owner.</summary>
+        public static void BindSelected(GameObject owner, AudioConfiguration configuration, Component listener)
+        {
+            RequireEdit(); if (!owner || EditorUtility.IsPersistent(owner) || !configuration) throw new InvalidOperationException("Select a bootstrap scene object and Audio configuration.");
+            using (var backend = AudioBackends.Create(configuration.BackendId)) { string error = backend.Validate(configuration, listener); if (error != null) throw new InvalidOperationException(error); }
+            var binding = owner.GetComponent<AudioBootstrapBinding>() ?? Undo.AddComponent<AudioBootstrapBinding>(owner); Undo.RecordObject(binding, "Configure Audio bootstrap");
+            if (binding.Listener && binding.Listener != listener) binding.BackendListeners = (binding.BackendListeners ?? Array.Empty<Component>()).Concat(new[] { binding.Listener }).Distinct().ToArray();
+            binding.Project = configuration; binding.Listener = listener; PrefabUtility.RecordPrefabInstancePropertyModifications(binding);
+        }
+        /// <summary>Checks optional Object Pooling without loading or initializing it.</summary>
         public static bool PoolingAvailable(out string reason)
         {
-            foreach (var package in UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages())
-            {
-                if (package.name != "com.geurts.gameforge.objectpooling") continue;
-                if (Version.TryParse(package.version, out var version) && version >= new Version(0, 4, 0))
-                { reason = "Object Pooling " + package.version + " supports the shared lifecycle and completion contracts."; return true; }
-                reason = "Update Object Pooling to 0.4.0 or newer through Game Forge God to enable FMOD pooling."; return false;
-            }
-            reason = "Install Object Pooling through Game Forge God to enable FMOD pooling. Audio works independently."; return false;
+            foreach (var package in UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages()) if (package.name == "com.geurts.gameforge.objectpooling")
+            { bool valid = Version.TryParse(package.version, out var version) && version >= new Version(0, 4, 0); reason = valid ? "Object Pooling supports optional Audio completion." : "Update Object Pooling to 0.4.0 or newer."; return valid; }
+            reason = "Install Object Pooling through God to use completion cooperation. Audio remains independent."; return false;
         }
-
-        /// <summary>Adds Audio's completion component to the selected object with Undo; scene and prefab saving remain explicit.</summary>
+        /// <summary>Adds a shared generation-bound completion component with Undo.</summary>
         public static void AddPoolingToSelected()
         {
-            if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Select and edit a prefab in Edit Mode.");
-            if (!PoolingAvailable(out string reason)) throw new InvalidOperationException(reason);
-            if (!AudioProjectDefaults.ReadFmodPoolingEnabled()) throw new InvalidOperationException("Enable FMOD Object Pooling first.");
-            var selected = Selection.activeGameObject;
-            if (!selected) throw new InvalidOperationException("Select the intended pooled object or open its prefab first.");
-            if (EditorUtility.IsPersistent(selected)) throw new InvalidOperationException("Open the prefab in Prefab Mode before adding its FMOD component.");
-            if (selected.GetComponent<Geurts.GameForge.ObjectPooling.FMOD.ObjectPoolFmodCompletion>()) return;
-            var component = Undo.AddComponent<Geurts.GameForge.ObjectPooling.FMOD.ObjectPoolFmodCompletion>(selected);
-            PrefabUtility.RecordPrefabInstancePropertyModifications(component);
-            EditorUtility.SetDirty(component);
+            RequireEdit(); if (!PoolingAvailable(out string reason)) throw new InvalidOperationException(reason); var selected = Selection.activeGameObject;
+            if (!selected || EditorUtility.IsPersistent(selected)) throw new InvalidOperationException("Select a scene object or open the prefab in Prefab Mode.");
+            if (!selected.GetComponent<AudioPoolCompletion>()) Undo.AddComponent<AudioPoolCompletion>(selected);
         }
-        /// <summary>Copies the native-created blank template only into an unused project-owned Audio directory.</summary>
-        public static string CreateStudioProject(string relativeDirectory)
-        {
-            if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Create source content in Edit Mode.");
-            string destination = AudioContentImport.Resolve(relativeDirectory + "/GeurtsAudio.fspro", "External/Audio");
-            string directory = Path.GetDirectoryName(destination);
-            if (Directory.Exists(directory) || File.Exists(directory)) throw new IOException("The Studio project directory must be unused.");
-            string package = UnityEditor.PackageManager.PackageInfo.FindForAssembly(typeof(AudioSetup).Assembly).resolvedPath;
-            string source = Path.Combine(package, "Tools~/AudioAuthoring/Templates/BlankProject");
-            string[] files = Directory.GetFiles(source, "*", SearchOption.AllDirectories);
-            if (!File.Exists(Path.Combine(source, "GeurtsAudio.fspro"))) throw new FileNotFoundException("Native-created template is missing.");
-            foreach (string file in files)
-            {
-                string relative = Path.GetRelativePath(source, file);
-                string output = AudioContentImport.Resolve((relativeDirectory + "/" + relative).Replace('\\', '/'), "External/Audio");
-                Directory.CreateDirectory(Path.GetDirectoryName(output)); File.Copy(file, output, false);
-            }
-            return destination;
-        }
-
-        /// <summary>Exports verified banks and selected Unity content without redistributing FMOD, licensed tools or recordings.</summary>
-        public static string ExportConsumerBundle(AudioProjectDefinition project, string bankDirectory, string relativeDirectory)
-        {
-            if (EditorApplication.isPlayingOrWillChangePlaymode || !project || project.Validate() != null) throw new InvalidOperationException("Select a valid Audio project in Edit Mode.");
-            var manifest = AudioContentImport.VerifyBundle(bankDirectory);
-            string destination = AudioContentImport.Resolve(relativeDirectory + "/AudioContentManifest.json", "External/Audio/Exports");
-            string directory = Path.GetDirectoryName(destination);
-            if (Directory.Exists(directory) || File.Exists(directory)) throw new IOException("Export destination must be unused.");
-            var paths = new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal);
-            Action<UnityEngine.Object> include = asset => { if (!asset) return; string path = AssetDatabase.GetAssetPath(asset); AudioContentImport.Resolve(path, "Assets/_Project/Data/Audio"); if (EditorUtility.IsDirty(asset)) throw new InvalidOperationException("Save pending content edits before exporting: " + path); paths.Add(path); };
-            include(project); include(project.Library);
-            foreach (var group in project.StartupGroups) include(group);
-            foreach (var group in project.OptionalGroups) include(group);
-            foreach (var sound in project.Library.Sounds) { AudioMetadata.Inspect(sound, bankDirectory); include(sound); include(sound.BankGroup); }
-            include(project.DefaultAmbience); include(project.DialogueDuckSnapshot);
-            Directory.CreateDirectory(Path.Combine(directory, "Build/Desktop"));
-            foreach (string file in Directory.GetFiles(bankDirectory, "*.bank")) File.Copy(file, Path.Combine(directory, "Build/Desktop", Path.GetFileName(file)), false);
-            File.WriteAllText(destination, manifest.ToString());
-            AssetDatabase.ExportPackage(new System.Collections.Generic.List<string>(paths).ToArray(), Path.Combine(directory, "AudioContent.unitypackage"), ExportPackageOptions.Default);
-            return directory;
-        }
-
-        /// <summary>Configures a verified bank-only source and explicit bank loading, saving only the FMOD settings asset.</summary>
-        public static void ConfigureBuiltBanks(string bankDirectory)
-        {
-            if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Configure banks in Edit Mode.");
-            AudioContentImport.VerifyBundle(bankDirectory);
-            var settings = Settings.Instance;
-            if (EditorUtility.IsDirty(settings)) throw new InvalidOperationException("FMOD settings contain unsaved edits. Save or undo those edits before configuring Audio.");
-            AudioPreview.Stop(); Undo.RecordObject(settings, "Configure Geurts Audio built banks");
-            settings.HasSourceProject = false; settings.HasPlatforms = false;
-            settings.SourceBankPath = Path.GetRelativePath(Path.GetFullPath(Path.Combine(Application.dataPath, "..")), Path.GetFullPath(bankDirectory)).Replace('\\', '/');
-            settings.ImportType = ImportType.StreamingAssets; settings.BankLoadType = BankLoadType.None;
-            settings.AutomaticEventLoading = false; settings.AutomaticSampleLoading = false;
-            EditorUtility.SetDirty(settings); AssetDatabase.SaveAssetIfDirty(settings);
-            EventManager.RefreshBanks();
-        }
-
-        /// <summary>Adds or updates the selected scene object's binding with Undo; never saves a scene or chooses a listener implicitly.</summary>
-        public static AudioBootstrapBinding BindSelected(GameObject owner, AudioProjectDefinition project, StudioListener listener)
-        {
-            if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Configure the binding in Edit Mode.");
-            if (!owner || !owner.scene.IsValid() || EditorUtility.IsPersistent(owner)) throw new InvalidOperationException("Select the intended bootstrap object in a loaded scene.");
-            if (!project || project.Validate() != null || !listener || !listener.gameObject.scene.IsValid()) throw new InvalidOperationException("Assign a valid Audio project and the intended scene listener.");
-            var binding = owner.GetComponent<AudioBootstrapBinding>();
-            if (!binding) binding = Undo.AddComponent<AudioBootstrapBinding>(owner);
-            Undo.RecordObject(binding, "Configure Audio bootstrap binding"); binding.Project = project; binding.Listener = listener;
-            PrefabUtility.RecordPrefabInstancePropertyModifications(binding);
-            return binding;
-        }
+        private static void RequireEdit() { if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Edit setup outside Play Mode."); }
     }
 }

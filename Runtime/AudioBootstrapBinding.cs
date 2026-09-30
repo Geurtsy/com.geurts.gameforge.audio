@@ -1,6 +1,5 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System.Collections.Generic;
-using FMODUnity;
 using Geurts.GameForge.God;
 using Sirenix.OdinInspector;
 using UnityEngine;
@@ -11,8 +10,9 @@ namespace Geurts.GameForge.Audio
     public sealed class AudioBootstrapBinding : MonoBehaviour
     {
         private static readonly List<AudioBootstrapBinding> _bindings = new List<AudioBootstrapBinding>();
-        [Required] public AudioProjectDefinition Project;
-        [Required, InfoBox("Select the single local FMOD listener. Two-dimensional sounds remain usable without one.")] public StudioListener Listener;
+        [Required] public AudioConfiguration Project;
+        [Required, InfoBox("Select the single local listener for the selected backend. Two-dimensional sounds remain usable without one.")] public Component Listener;
+        [Tooltip("Explicit alternative backend listeners retained when switching. Audio never creates or deletes listeners.")] public Component[] BackendListeners = System.Array.Empty<Component>();
         private void OnEnable()
         {
             if (!_bindings.Contains(this)) _bindings.Add(this);

@@ -1,0 +1,26 @@
+{
+  "name": "Geurts.GameForge.Audio.FMOD.Editor",
+  "rootNamespace": "Geurts.GameForge.Audio.Editor",
+  "references": [
+    "Geurts.GameForge.Audio.FMOD",
+    "Geurts.GameForge.Audio",
+    "Geurts.GameForge.Audio.Editor",
+    "Geurts.GameForge.God",
+    "Geurts.GameForge.God.Editor",
+    "FMODUnity",
+    "FMODUnityEditor",
+    "QFSW.QC"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "autoReferenced": true,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "Newtonsoft.Json.dll",
+    "Sirenix.OdinInspector.Attributes.dll",
+    "Sirenix.OdinInspector.Editor.dll",
+    "Sirenix.Utilities.dll",
+    "Sirenix.Utilities.Editor.dll"
+  ]
+}

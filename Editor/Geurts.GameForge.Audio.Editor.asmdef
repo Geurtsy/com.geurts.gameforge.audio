@@ -5,9 +5,7 @@
     "Geurts.GameForge.Audio",
     "Geurts.GameForge.God",
     "Geurts.GameForge.God.Editor",
-    "QFSW.QC",
-    "FMODUnity",
-    "FMODUnityEditor"
+    "QFSW.QC"
   ],
   "includePlatforms": [
     "Editor"

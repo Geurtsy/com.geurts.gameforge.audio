@@ -13,11 +13,11 @@ namespace Geurts.GameForge.Audio
     {
         private static readonly List<AudioAmbienceZone> _zones = new List<AudioAmbienceZone>();
         private static AudioService _lastService;
-        private static SoundDefinition _desired;
+        private static AudioSoundDefinition _desired;
         private readonly HashSet<Collider> _colliders = new HashSet<Collider>();
         [Required] public string ZoneId;
         public int Priority;
-        [Required] public SoundDefinition Ambience;
+        [Required] public AudioSoundDefinition Ambience;
         [ShowInInspector, ReadOnly] public int ListenerColliderCount { get; private set; }
         private void OnEnable()
         {
@@ -55,7 +55,7 @@ namespace Geurts.GameForge.Audio
             _lastService = service; _desired = next;
             if (next) Observe(service, next); else service.Ambience.Stop();
         }
-        private static async void Observe(AudioService service, SoundDefinition sound)
+        private static async void Observe(AudioService service, AudioSoundDefinition sound)
         {
             var result = await service.Ambience.Play(sound);
             if (!result.Accepted && result.Status != FORGE_AUDIO_STATUS.CANCELLED) ForgeLog.Warning("Ambience: " + result.Status + ". " + result.Explanation, FORGE_AUDIENCE.DEVELOPER, sound, "Audio");

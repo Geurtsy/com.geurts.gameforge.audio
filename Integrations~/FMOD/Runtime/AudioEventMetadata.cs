@@ -17,16 +17,16 @@ namespace Geurts.GameForge.Audio
         internal AudioEventMetadata(EventDescription description)
         {
             Description = description;
-            AudioService.Check(description.is3D(out Spatial)); AudioService.Check(description.isOneshot(out OneShot));
-            AudioService.Check(description.getParameterDescriptionCount(out int count));
+            FmodNative.Check(description.is3D(out Spatial)); FmodNative.Check(description.isOneshot(out OneShot));
+            FmodNative.Check(description.getParameterDescriptionCount(out int count));
             for (int i = 0; i < count; i++)
             {
-                AudioService.Check(description.getParameterDescriptionByIndex(i, out var native));
+                FmodNative.Check(description.getParameterDescriptionByIndex(i, out var native));
                 var parameter = new Parameter { Description = native };
                 if ((native.flags & PARAMETER_FLAGS.LABELED) != 0)
                 {
                     parameter.Labels = new HashSet<string>(StringComparer.Ordinal);
-                    for (int j = 0; j <= native.maximum - native.minimum; j++) { AudioService.Check(description.getParameterLabelByName(native.name, j, out string label)); parameter.Labels.Add(label); }
+                    for (int j = 0; j <= native.maximum - native.minimum; j++) { FmodNative.Check(description.getParameterLabelByName(native.name, j, out string label)); parameter.Labels.Add(label); }
                 }
                 _parameters.Add(native.name, parameter);
             }

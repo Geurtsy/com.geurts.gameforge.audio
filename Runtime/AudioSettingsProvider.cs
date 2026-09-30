@@ -7,7 +7,7 @@ using Geurts.GameForge.God;
 
 namespace Geurts.GameForge.Audio
 {
-    /// <summary>Optional transactional Settings adapters for Audio's six explicitly owned FMOD category VCAs.</summary>
+    /// <summary>Optional transactional Settings adapters for the selected backend's six owned category controls.</summary>
     public sealed class AudioSettingsProvider : IForgeSettingsProvider
     {
         /// <summary>Audio owns effects; the optional Settings service owns pending proposals and persistence.</summary>
@@ -27,7 +27,7 @@ namespace Geurts.GameForge.Audio
             {
                 var category = (FORGE_AUDIO_CATEGORY)i;
                 var definition = new ForgeSettingDescriptor("geurts.audio." + names[i] + "Volume", Owner, labels[i],
-                    "FMOD category VCA gain. Zero is silent. Applies only after Apply; snapshots and focus envelopes remain separate.",
+                    "Selected backend category gain. Zero is silent. Applies only after Apply; temporary voice envelopes remain separate.",
                     ForgeSettingValue.Float(service.Preferences.AuthoredDefault(category)), "Audio", 0, 1,
                     timing: FORGE_SETTING_TIMING.AFTER_APPLY, order: i, uiHint: "slider", categoryLabel: "Sound");
                 registrations[i] = new ForgeSettingRegistration(definition, new VolumeAdapter(service, category));

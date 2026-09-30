@@ -5,56 +5,50 @@ using System.IO;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using FMOD.Studio;
-using FMODUnity;
 using Geurts.GameForge.God;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using STOP_MODE = FMOD.Studio.STOP_MODE;
 
 namespace Geurts.GameForge.Audio
 {
-    /// <summary>Scoped main-thread FMOD ownership. Never creates or disposes the shared vendor system.</summary>
+    /// <summary>Shared main-thread playback ownership with exactly one selected backend.</summary>
     public sealed class AudioService : IForgeAudioPlayback, IDisposable
     {
         private sealed class Slot
         {
             public uint Generation;
             public bool Active, Paused;
-            public EventInstance Instance;
-            public SoundDefinition Sound;
+            public IAudioVoice Voice;
+            public AudioSoundDefinition Sound;
             public UnityEngine.Object Owner;
             public SceneHandle Scene;
             public bool Persistent;
-            public AudioBankLease Banks;
             public Action<AudioHandle, AUDIO_COMPLETION_REASON> Completed;
             public AUDIO_COMPLETION_REASON Reason;
             public float EmitterGain, RequestGain, Envelope = 1;
-            public AudioEventMetadata Metadata;
         }
         private static long _nextGeneration;
         private readonly long _generation = Interlocked.Increment(ref _nextGeneration);
         private readonly int _thread = Environment.CurrentManagedThreadId;
         private readonly Slot[] _slots = new Slot[256];
         private readonly int[] _pauseCounts = new int[6];
-        private readonly Dictionary<SoundDefinition, SnapshotEntry> _snapshots = new Dictionary<SoundDefinition, SnapshotEntry>();
-        private readonly List<AudioBankLease> _startupLeases = new List<AudioBankLease>();
-        private readonly List<Geurts.GameForge.ObjectPooling.FMOD.ObjectPoolFmodCompletion> _poolPlayback = new List<Geurts.GameForge.ObjectPooling.FMOD.ObjectPoolFmodCompletion>();
+        private readonly Dictionary<AudioSoundDefinition, SnapshotEntry> _snapshots = new Dictionary<AudioSoundDefinition, SnapshotEntry>();
+        private readonly Dictionary<object, Action> _externalPlayback = new Dictionary<object, Action>();
         /// <summary>Explicit project setup for optional FMOD pooling; defaults to disabled.</summary>
         public bool FmodObjectPoolingEnabled { get; }
-        private readonly Dictionary<string, SoundDefinition> _empty = new Dictionary<string, SoundDefinition>(StringComparer.Ordinal);
-        private readonly Dictionary<FMOD.GUID, AudioEventMetadata> _metadata = new Dictionary<FMOD.GUID, AudioEventMetadata>();
-        private Dictionary<string, SoundDefinition> _library;
-        private AudioBanks _banks;
+        private readonly Dictionary<string, AudioSoundDefinition> _empty = new Dictionary<string, AudioSoundDefinition>(StringComparer.Ordinal);
+        private Dictionary<string, AudioSoundDefinition> _library;
+        private IAudioBackend _backend;
+        public string BackendId => _backend?.Id ?? _project?.BackendId ?? string.Empty;
+        internal IAudioBackend Backend => _backend;
         private AudioBootstrapBinding _binding;
-        private AudioProjectDefinition _project;
+        private Component _activeListener;
+        private AudioConfiguration _project;
         private CancellationTokenSource _preparation;
         private AudioDriver _driver;
         private double _nextMaintenance;
         private bool _disposed;
-        private readonly VCA[] _mixers = new VCA[6];
-        private readonly float[] _originalMix = new float[6];
-        private bool _mixReady, _focused = true;
+        private bool _focused = true;
         private float _focusGain = 1;
         public AudioPreferences Preferences { get; }
         public MusicController Music { get; private set; }
@@ -67,8 +61,8 @@ namespace Geurts.GameForge.Audio
         public FORGE_AUDIO_STATE State { get; private set; } = FORGE_AUDIO_STATE.UNCONFIGURED;
         public string LastError { get; private set; } = string.Empty;
         public int ActiveCount { get; private set; }
-        public int BankCount => _banks?.Count ?? 0;
-        public AudioProjectDefinition Project => _project;
+        public int BankCount => _backend?.BankCount ?? 0;
+        public AudioConfiguration Project => _project;
         public long BindingRevision { get; private set; }
         public event Action<FORGE_AUDIO_STATE> StateChanged;
         internal bool SettingsControlled { get; private set; }
@@ -93,13 +87,6 @@ namespace Geurts.GameForge.Audio
         {
             CheckThread();
             if (!Application.isPlaying || State == FORGE_AUDIO_STATE.SERVER_SUPPRESSED) return;
-            var host = new GameObject("Geurts Audio Runtime") { hideFlags = HideFlags.DontSave };
-            UnityEngine.Object.DontDestroyOnLoad(host);
-            _driver = host.AddComponent<AudioDriver>();
-            _driver.Service = this;
-            Music = new MusicController(this, _driver);
-            Ambience = new AudioLayerController(this, _driver, FORGE_AUDIO_CATEGORY.AMBIENCE, 1f);
-            Dialogue = new DialogueController(this);
             SceneManager.sceneUnloaded += SceneUnloaded;
             AudioBootstrapBinding.BindRegistered(this);
         }
@@ -116,16 +103,26 @@ namespace Geurts.GameForge.Audio
             if (!Application.isPlaying) return Result(FORGE_AUDIO_STATUS.AUDIO_NOT_READY, "Audio binding requires Play Mode.");
             if (!owner || !owner.Project) return Result(FORGE_AUDIO_STATUS.INVALID_CONFIGURATION, "Assign an Audio Project Definition.");
             if (_binding) return _binding == owner ? Result(FORGE_AUDIO_STATUS.ACCEPTED) : Result(FORGE_AUDIO_STATUS.INVALID_CONFIGURATION, "Audio is already bound by " + _binding.name + "; rejected " + owner.name + ".");
-            string error = owner.Project.Validate();
-            if (error != null) { LastError = error; SetState(FORGE_AUDIO_STATE.FAILED); return Result(FORGE_AUDIO_STATUS.INVALID_CONFIGURATION, error); }
-            _binding = owner;
-            BindingRevision++;
-            _project = owner.Project;
+            IAudioBackend backend;
+            try { backend = AudioBackends.Create(owner.Project.BackendId); }
+            catch (Exception error) { LastError = error.Message; SetState(FORGE_AUDIO_STATE.FAILED); return Result(FORGE_AUDIO_STATUS.INVALID_CONFIGURATION, LastError); }
+            string validation = backend.Validate(owner.Project, backend.ResolveListener(owner.Listener, owner.BackendListeners));
+            if (validation != null) { backend.Dispose(); LastError = validation; SetState(FORGE_AUDIO_STATE.FAILED); return Result(FORGE_AUDIO_STATUS.INVALID_CONFIGURATION, validation); }
+            return BeginBinding(owner, backend);
+        }
+
+        private ForgeAudioResult BeginBinding(AudioBootstrapBinding owner, IAudioBackend backend)
+        {
+            _binding = owner; _project = owner.Project; _backend = backend; _activeListener = backend.ResolveListener(owner.Listener, owner.BackendListeners); BindingRevision++; LastError = string.Empty;
             _project.Library.TryBuild(out _library, out _);
-            _banks = new AudioBanks { ContentChanged = _metadata.Clear };
+            var host = new GameObject("audio_runtime") { hideFlags = HideFlags.DontSave };
+            host.transform.SetParent(owner.transform, false);
+            _driver = host.AddComponent<AudioDriver>(); _driver.Service = this;
+            Music = new MusicController(this, _driver);
+            Ambience = new AudioLayerController(this, _driver, FORGE_AUDIO_CATEGORY.AMBIENCE, 1f);
+            Dialogue = new DialogueController(this);
             _preparation = new CancellationTokenSource();
-            SetState(FORGE_AUDIO_STATE.INITIALISING);
-            _ = Prepare(_preparation.Token);
+            SetState(FORGE_AUDIO_STATE.INITIALISING); _ = Prepare(_preparation.Token);
             return Result(FORGE_AUDIO_STATUS.ACCEPTED);
         }
 
@@ -133,44 +130,38 @@ namespace Geurts.GameForge.Audio
         {
             try
             {
-                foreach (var group in _project.StartupGroups)
-                {
-                    var lease = await _banks.Acquire(group, _project.PreparationTimeout, token);
-                    if (token.IsCancellationRequested) { lease.Dispose(); return; }
-                    _startupLeases.Add(lease);
-                }
-                if (!token.IsCancellationRequested)
-                {
-                    foreach (var mapping in _project.Categories)
-                    {
-                        int i = (int)mapping.Category;
-                        Check(RuntimeManager.StudioSystem.getVCA(mapping.VcaPath, out _mixers[i]));
-                        Check(_mixers[i].getVolume(out _originalMix[i]));
-                    }
-                    _mixReady = true;
-                    ApplyMix();
-                    SetState(FORGE_AUDIO_STATE.READY);
-                    AudioEmitter.ServiceReady(this);
-                    AudioAmbienceZone.RefreshDesired();
-                }
+                await _backend.Initialize(_project, _backend.ResolveListener(_binding.Listener, _binding.BackendListeners), _driver.transform, token);
+                token.ThrowIfCancellationRequested(); ApplyMix(); SetState(FORGE_AUDIO_STATE.READY);
+                AudioEmitter.ServiceReady(this); AudioAmbienceZone.RefreshDesired();
             }
             catch (OperationCanceledException) { }
             catch (Exception error)
             {
                 if (token.IsCancellationRequested) return;
-                LastError = error.Message;
-                ReleaseContent();
-                SetState(FORGE_AUDIO_STATE.FAILED);
-                LogFailure("Startup preparation", error);
+                LastError = error.Message; ReleaseContent(); SetState(FORGE_AUDIO_STATE.FAILED); LogFailure("Backend preparation", error);
             }
         }
 
-        /// <summary>Acquires an explicit preparation lease. Native metadata loading may block this call before its first await.</summary>
-        public Task<AudioBankLease> AcquireBankGroupAsync(AudioBankGroup group, CancellationToken cancellation = default)
+        /// <summary>Validates the new backend before stopping the old one. Selection is runtime-only; assignments and asset selection remain unchanged.</summary>
+        public ForgeAudioResult SwitchBackend(string id)
         {
             CheckThread();
-            if (_disposed || _banks == null || _project == null) throw new InvalidOperationException("Audio is not configured.");
-            return _banks.Acquire(group, _project.PreparationTimeout, cancellation);
+            if (!_binding || State != FORGE_AUDIO_STATE.READY) return Result(FORGE_AUDIO_STATUS.AUDIO_NOT_READY);
+            if (id == BackendId) return Result(FORGE_AUDIO_STATUS.ACCEPTED);
+            IAudioBackend candidate;
+            try { candidate = AudioBackends.Create(id); }
+            catch (Exception error) { return Result(FORGE_AUDIO_STATUS.INVALID_CONFIGURATION, error.Message); }
+            string validation = candidate.Validate(_project, candidate.ResolveListener(_binding.Listener, _binding.BackendListeners));
+            if (validation != null) { candidate.Dispose(); return Result(FORGE_AUDIO_STATUS.INVALID_CONFIGURATION, validation); }
+            var binding = _binding; ReleaseContent();
+            return BeginBinding(binding, candidate);
+        }
+
+        /// <summary>Prepares the selected backend assignment without starting playback. Dispose the returned interest.</summary>
+        public Task<IDisposable> PrepareSoundAsync(AudioSoundDefinition sound, CancellationToken cancellation = default)
+        {
+            CheckThread(); if (_disposed || _backend == null || State != FORGE_AUDIO_STATE.READY) throw new InvalidOperationException("Audio is not ready.");
+            return _backend.PrepareSound(sound, cancellation);
         }
 
         /// <summary>Submits a shared one-shot; accepted instances are service-owned until completion.</summary>
@@ -185,13 +176,13 @@ namespace Geurts.GameForge.Audio
         }
 
         /// <summary>Validates and starts without loading banks. Every partial failure releases its own native instance.</summary>
-        public ForgeAudioResult TryPlay(SoundDefinition sound, AudioPlayRequest request, out AudioHandle handle)
+        public ForgeAudioResult TryPlay(AudioSoundDefinition sound, AudioPlayRequest request, out AudioHandle handle)
         {
             CheckThread();
             handle = default;
             if (_disposed || State == FORGE_AUDIO_STATE.SERVER_SUPPRESSED) return Result(FORGE_AUDIO_STATUS.AUDIO_UNAVAILABLE);
             if (State != FORGE_AUDIO_STATE.READY) return Result(FORGE_AUDIO_STATUS.AUDIO_NOT_READY);
-            if (!sound || sound.Validate() != null || request == null || !request.Owner) return Result(FORGE_AUDIO_STATUS.INVALID_CONFIGURATION, "A valid sound and living owner are required.");
+            if (!sound || sound.ValidateShared() != null || request == null || !request.Owner) return Result(FORGE_AUDIO_STATUS.INVALID_CONFIGURATION, "A valid sound and living owner are required.");
             if (!AudioValidation.Gain(request.Gain) || !AudioValidation.Gain(request.EmitterGain) || !AudioValidation.Finite(request.Position) || request.OwnerLimit < 1 || request.OwnerLimit > 256) return Result(FORGE_AUDIO_STATUS.INVALID_PARAMETER);
             if (sound.Spatial && !ListenerReady()) return Result(FORGE_AUDIO_STATUS.LISTENER_UNAVAILABLE);
             if (sound.Spatial && !request.HasPosition && !request.Attachment) return Result(FORGE_AUDIO_STATUS.INVALID_PARAMETER, "Spatial playback needs a position or attachment.");
@@ -204,63 +195,23 @@ namespace Geurts.GameForge.Audio
                 if (slot.Owner == request.Owner) ownerCount++;
             }
             if (free < 0 || definitionCount >= sound.ConcurrentLimit || ownerCount >= request.OwnerLimit) return Result(FORGE_AUDIO_STATUS.VOICE_LIMIT_REACHED);
-            EventInstance instance = default;
-            AudioBankLease lease = null;
+            IAudioVoice voice = null;
             try
             {
-                if (!_banks.Ready(sound.BankGroup)) return Result(FORGE_AUDIO_STATUS.BANK_NOT_READY);
-                if (!_metadata.TryGetValue(sound.Event.Guid, out var metadata)) { metadata = new AudioEventMetadata(RuntimeManager.GetEventDescription(sound.Event)); _metadata.Add(sound.Event.Guid, metadata); }
-                var description = metadata.Description;
-                if (metadata.Spatial != sound.Spatial || metadata.OneShot == sound.Loop) return Result(FORGE_AUDIO_STATUS.INVALID_CONFIGURATION, "Declared playback mode does not match built FMOD metadata.");
-                var validation = metadata.Validate(sound.Parameters);
-                if (!validation.Accepted) return validation;
-                validation = metadata.Validate(request.Parameters);
-                if (!validation.Accepted) return validation;
-                lease = _banks.Retain(sound.BankGroup);
-                Check(description.createInstance(out instance));
-                Check(instance.setVolume(sound.Gain * request.Gain * request.EmitterGain * request.Envelope * _focusGain));
-                SetParameters(instance, sound.Parameters); SetParameters(instance, request.Parameters);
-                if (sound.Spatial)
-                {
-                    Check(instance.set3DAttributes(RuntimeUtils.To3DAttributes(request.Attachment ? request.Attachment.position : request.Position)));
-                    if (request.Attachment) RuntimeManager.AttachInstanceToGameObject(instance, request.Attachment.gameObject);
-                }
-                Check(instance.setPaused(_pauseCounts[(int)sound.Category] > 0));
-                Check(instance.start());
-                var slot = _slots[free];
-                if (++slot.Generation == 0) slot.Generation++;
-                slot.Active = true; slot.Instance = instance; slot.Sound = sound; slot.Owner = request.Owner;
-                slot.Metadata = metadata;
-                slot.Persistent = request.Persistent; slot.Banks = lease; slot.Completed = request.Completed; slot.Paused = false;
-                slot.Reason = AUDIO_COMPLETION_REASON.NATURAL;
-                slot.EmitterGain = request.EmitterGain; slot.RequestGain = request.Gain; slot.Envelope = request.Envelope;
-                var component = request.Owner as Component;
-                var gameObject = request.Owner as GameObject;
+                var result = _backend.Play(sound, request, sound.Gain * request.Gain * request.EmitterGain * request.Envelope * _focusGain,
+                    _pauseCounts[(int)sound.Category] > 0, out voice);
+                if (!result.Accepted) { voice?.Dispose(); return result; }
+                if (voice == null) return Result(FORGE_AUDIO_STATUS.NATIVE_FAILURE, "Backend accepted playback without an owned voice.");
+                var slot = _slots[free]; if (++slot.Generation == 0) slot.Generation++;
+                slot.Active = true; slot.Voice = voice; slot.Sound = sound; slot.Owner = request.Owner;
+                slot.Persistent = request.Persistent; slot.Completed = request.Completed; slot.Paused = false;
+                slot.Reason = AUDIO_COMPLETION_REASON.NATURAL; slot.EmitterGain = request.EmitterGain; slot.RequestGain = request.Gain; slot.Envelope = request.Envelope;
+                var component = request.Owner as Component; var gameObject = request.Owner as GameObject;
                 slot.Scene = component ? component.gameObject.scene.handle : gameObject ? gameObject.scene.handle : SceneHandle.None;
-                ActiveCount++;
-                handle = new AudioHandle(_generation, free, slot.Generation);
-                return Result(FORGE_AUDIO_STATUS.ACCEPTED);
+                ActiveCount++; handle = new AudioHandle(_generation, free, slot.Generation);
+                return result;
             }
-            catch (EventNotFoundException) { CleanupPartial(instance, lease); return Result(FORGE_AUDIO_STATUS.EVENT_NOT_FOUND); }
-            catch (Exception error) { CleanupPartial(instance, lease); LogFailure("Playback", error); return Result(FORGE_AUDIO_STATUS.NATIVE_FAILURE, error.Message); }
-        }
-
-        private static void SetParameters(EventInstance instance, AudioParameterValue[] values)
-        { foreach (var value in values) Check(value.Kind == AUDIO_PARAMETER_VALUE_KIND.LABEL ? instance.setParameterByNameWithLabel(value.Name, value.Label) : instance.setParameterByName(value.Name, value.Value)); }
-        internal static void Check(FMOD.RESULT result) { if (result != FMOD.RESULT.OK) throw new InvalidOperationException("FMOD: " + result); }
-        private static void CleanupPartial(EventInstance instance, AudioBankLease lease)
-        {
-            try
-            {
-                if (instance.isValid())
-                {
-                    RuntimeManager.DetachInstanceFromGameObject(instance);
-                    var stopped = instance.stop(STOP_MODE.IMMEDIATE);
-                    var released = instance.release();
-                    if (stopped != FMOD.RESULT.OK || released != FMOD.RESULT.OK) LogFailure("Native instance cleanup", new InvalidOperationException("Stop=" + stopped + "; release=" + released));
-                }
-            }
-            finally { lease?.Dispose(); }
+            catch (Exception error) { voice?.Dispose(); LogFailure("Playback", error); return Result(FORGE_AUDIO_STATUS.NATIVE_FAILURE, error.Message); }
         }
 
         private bool TrySlot(AudioHandle handle, out Slot slot)
@@ -279,14 +230,14 @@ namespace Geurts.GameForge.Audio
             if (!TrySlot(handle, out var slot)) return Result(FORGE_AUDIO_STATUS.STALE_HANDLE);
             slot.Reason = AUDIO_COMPLETION_REASON.REQUESTED_STOP;
             if (immediate) { Complete(handle.Slot, slot.Reason); return Result(FORGE_AUDIO_STATUS.ACCEPTED); }
-            return NativeResult(slot.Instance.stop(STOP_MODE.ALLOWFADEOUT));
+            return slot.Voice.Stop(false);
         }
         /// <summary>Changes one instance's pause intent without overriding other pause owners or listener loss.</summary>
         public ForgeAudioResult TryPause(AudioHandle handle, bool paused)
         {
             if (!TrySlot(handle, out var slot)) return Result(FORGE_AUDIO_STATUS.STALE_HANDLE);
             slot.Paused = paused;
-            return NativeResult(slot.Instance.setPaused(paused || _pauseCounts[(int)slot.Sound.Category] > 0 || (slot.Sound.Spatial && !ListenerReady())));
+            return slot.Voice.Pause(paused || _pauseCounts[(int)slot.Sound.Category] > 0 || (slot.Sound.Spatial && !ListenerReady()));
         }
         /// <summary>Changes the request gain factor while preserving definition, emitter and transition-envelope factors.</summary>
         public ForgeAudioResult TrySetVolume(AudioHandle handle, float multiplier)
@@ -294,48 +245,28 @@ namespace Geurts.GameForge.Audio
             if (!TrySlot(handle, out var slot)) return Result(FORGE_AUDIO_STATUS.STALE_HANDLE);
             if (!AudioValidation.Gain(multiplier)) return Result(FORGE_AUDIO_STATUS.INVALID_PARAMETER);
             slot.RequestGain = multiplier;
-            return NativeResult(slot.Instance.setVolume(slot.Sound.Gain * slot.EmitterGain * slot.RequestGain * slot.Envelope * _focusGain));
+            return slot.Voice.SetGain(slot.Sound.Gain * slot.EmitterGain * slot.RequestGain * slot.Envelope * _focusGain);
         }
         internal void SetEnvelope(AudioHandle handle, float envelope)
-        { if (TrySlot(handle, out var slot)) { slot.Envelope = Mathf.Clamp01(envelope); slot.Instance.setVolume(slot.Sound.Gain * slot.EmitterGain * slot.RequestGain * slot.Envelope * _focusGain); } }
+        { if (TrySlot(handle, out var slot)) { slot.Envelope = Mathf.Clamp01(envelope); slot.Voice.SetGain(slot.Sound.Gain * slot.EmitterGain * slot.RequestGain * slot.Envelope * _focusGain); } }
         /// <summary>Validates an exact authored local numeric value or label before updating the owned instance.</summary>
         public ForgeAudioResult TrySetParameter(AudioHandle handle, string name, float value)
         {
             if (!TrySlot(handle, out var slot)) return Result(FORGE_AUDIO_STATUS.STALE_HANDLE);
-            var validation = slot.Metadata.Validate(new[] { new AudioParameterValue { Name = name, Value = value } });
-            return validation.Accepted ? NativeResult(slot.Instance.setParameterByName(name, value)) : validation;
+            return slot.Voice.SetParameter(new AudioParameterValue { Name = name, Value = value });
         }
-        /// <summary>Validates an exact authored local numeric value or label before updating the owned instance.</summary>
+        /// <summary>Applies an exact backend-specific label, or reports an unsupported operation.</summary>
         public ForgeAudioResult TrySetParameter(AudioHandle handle, string name, string label)
         {
             if (!TrySlot(handle, out var slot)) return Result(FORGE_AUDIO_STATUS.STALE_HANDLE);
-            var validation = slot.Metadata.Validate(new[] { new AudioParameterValue { Name = name, Kind = AUDIO_PARAMETER_VALUE_KIND.LABEL, Label = label } });
-            return validation.Accepted ? NativeResult(slot.Instance.setParameterByNameWithLabel(name, label)) : validation;
+            return slot.Voice.SetParameter(new AudioParameterValue { Name = name, Label = label, Kind = AUDIO_PARAMETER_VALUE_KIND.LABEL });
         }
-        /// <summary>Global numeric values are deliberately separate from per-instance parameters.</summary>
+        /// <summary>Applies a backend-specific global numeric parameter.</summary>
         public ForgeAudioResult TrySetGlobalParameter(string name, float value)
-        {
-            CheckThread();
-            if (State != FORGE_AUDIO_STATE.READY) return Result(_disposed ? FORGE_AUDIO_STATUS.AUDIO_UNAVAILABLE : FORGE_AUDIO_STATUS.AUDIO_NOT_READY);
-            if (string.IsNullOrEmpty(name) || !AudioValidation.Finite(value)) return Result(FORGE_AUDIO_STATUS.INVALID_PARAMETER);
-            var system = RuntimeManager.StudioSystem;
-            if (system.getParameterDescriptionByName(name, out var parameter) != FMOD.RESULT.OK || (parameter.flags & PARAMETER_FLAGS.GLOBAL) == 0 || (parameter.flags & (PARAMETER_FLAGS.READONLY | PARAMETER_FLAGS.AUTOMATIC | PARAMETER_FLAGS.LABELED)) != 0 || value < parameter.minimum || value > parameter.maximum || ((parameter.flags & PARAMETER_FLAGS.DISCRETE) != 0 && value != Mathf.Round(value))) return Result(FORGE_AUDIO_STATUS.INVALID_PARAMETER);
-            return NativeResult(system.setParameterByName(name, value));
-        }
-        private ForgeAudioResult NativeResult(FMOD.RESULT result) => Result(result == FMOD.RESULT.OK ? FORGE_AUDIO_STATUS.ACCEPTED : FORGE_AUDIO_STATUS.NATIVE_FAILURE, result.ToString());
-
-        /// <summary>Applies an exact authored label to a writable global parameter on the main thread.</summary>
+        { CheckThread(); return State != FORGE_AUDIO_STATE.READY ? Result(FORGE_AUDIO_STATUS.AUDIO_NOT_READY) : _backend.SetGlobalParameter(new AudioParameterValue { Name = name, Value = value }); }
+        /// <summary>Applies a backend-specific global labeled parameter.</summary>
         public ForgeAudioResult TrySetGlobalParameter(string name, string label)
-        {
-            CheckThread();
-            if (State != FORGE_AUDIO_STATE.READY) return Result(_disposed ? FORGE_AUDIO_STATUS.AUDIO_UNAVAILABLE : FORGE_AUDIO_STATUS.AUDIO_NOT_READY);
-            if (string.IsNullOrEmpty(name) || string.IsNullOrEmpty(label)) return Result(FORGE_AUDIO_STATUS.INVALID_PARAMETER);
-            var system = RuntimeManager.StudioSystem;
-            if (system.getParameterDescriptionByName(name, out var parameter) != FMOD.RESULT.OK || (parameter.flags & (PARAMETER_FLAGS.GLOBAL | PARAMETER_FLAGS.LABELED)) != (PARAMETER_FLAGS.GLOBAL | PARAMETER_FLAGS.LABELED) || (parameter.flags & (PARAMETER_FLAGS.READONLY | PARAMETER_FLAGS.AUTOMATIC)) != 0) return Result(FORGE_AUDIO_STATUS.INVALID_PARAMETER);
-            for (int i = 0; i <= parameter.maximum - parameter.minimum; i++)
-                if (system.getParameterLabelByName(name, i, out string candidate) == FMOD.RESULT.OK && candidate == label) return NativeResult(system.setParameterByNameWithLabel(name, label));
-            return Result(FORGE_AUDIO_STATUS.INVALID_PARAMETER, "Unknown authored global label.");
-        }
+        { CheckThread(); return State != FORGE_AUDIO_STATE.READY ? Result(FORGE_AUDIO_STATUS.AUDIO_NOT_READY) : _backend.SetGlobalParameter(new AudioParameterValue { Name = name, Label = label, Kind = AUDIO_PARAMETER_VALUE_KIND.LABEL }); }
 
         /// <summary>Each owner releases only its category pause interests.</summary>
         public IDisposable AcquirePause(params FORGE_AUDIO_CATEGORY[] categories)
@@ -355,7 +286,7 @@ namespace Geurts.GameForge.Audio
             /// <summary>Releases only this owner's resources; repeated disposal is safe.</summary>
             public void Dispose() { if (_service == null) return; _service.CheckThread(); foreach (var category in _categories) _service._pauseCounts[(int)category]--; _service = null; }
         }
-        private bool ListenerReady() => _binding && _binding.Listener && _binding.Listener.isActiveAndEnabled && StudioListener.ListenerCount == 1;
+        private bool ListenerReady() => _backend != null && _backend.ListenerReady;
 
         internal void Tick()
         {
@@ -370,7 +301,7 @@ namespace Geurts.GameForge.Audio
                 _focusGain = newFocus;
                 // Focus is a temporary instance envelope, never a competing write to a Settings-owned VCA.
                 foreach (var slot in _slots) if (slot.Active)
-                    slot.Instance.setVolume(slot.Sound.Gain * slot.EmitterGain * slot.RequestGain * slot.Envelope * _focusGain);
+                    slot.Voice.SetGain(slot.Sound.Gain * slot.EmitterGain * slot.RequestGain * slot.Envelope * _focusGain);
             }
             if (_disposed || Time.realtimeSinceStartupAsDouble < _nextMaintenance) return;
             _nextMaintenance = Time.realtimeSinceStartupAsDouble + .05;
@@ -380,26 +311,23 @@ namespace Geurts.GameForge.Audio
                 var slot = _slots[i]; if (!slot.Active) continue;
                 bool dead = !slot.Owner || (slot.Owner is Behaviour behaviour && !behaviour.isActiveAndEnabled) || (slot.Owner is GameObject gameObject && !gameObject.activeInHierarchy);
                 if (!slot.Persistent && dead) { Complete(i, AUDIO_COMPLETION_REASON.OWNER_RELEASED); continue; }
-                if (slot.Instance.getPlaybackState(out var state) != FMOD.RESULT.OK) { Complete(i, AUDIO_COMPLETION_REASON.NATIVE_FAILURE); continue; }
-                if (state == PLAYBACK_STATE.STOPPED) { Complete(i, slot.Reason); continue; }
-                slot.Instance.setPaused(slot.Paused || _pauseCounts[(int)slot.Sound.Category] > 0 || (slot.Sound.Spatial && !ListenerReady()));
+                if (!slot.Voice.Poll(out bool completed).Accepted) { Complete(i, AUDIO_COMPLETION_REASON.NATIVE_FAILURE); continue; }
+                if (completed) { Complete(i, slot.Reason); continue; }
+                slot.Voice.Pause(slot.Paused || _pauseCounts[(int)slot.Sound.Category] > 0 || (slot.Sound.Spatial && !ListenerReady()));
             }
         }
 
         internal void Focus(bool hasFocus) { _focused = hasFocus; }
-        internal bool MatchesListener(Transform candidate) => _binding && _binding.Listener && candidate && (candidate == _binding.Listener.transform || candidate.IsChildOf(_binding.Listener.transform));
+        internal bool MatchesListener(Transform candidate) => _activeListener && candidate && (candidate == _activeListener.transform || candidate.IsChildOf(_activeListener.transform));
         /// <summary>Ref-counts a single authored snapshot instance; last release stops only this service's instance.</summary>
-        public ForgeAudioResult AcquireSnapshot(SoundDefinition definition, out IDisposable lease)
+        public ForgeAudioResult AcquireSnapshot(AudioSoundDefinition definition, out IDisposable lease)
         {
             CheckThread(); lease = null;
             if (State != FORGE_AUDIO_STATE.READY) return Result(FORGE_AUDIO_STATUS.AUDIO_NOT_READY);
             if (!definition || !definition.Loop || definition.Spatial) return Result(FORGE_AUDIO_STATUS.INVALID_CONFIGURATION, "A two-dimensional authored snapshot is required.");
             try
             {
-                if (!_banks.Ready(definition.BankGroup)) return Result(FORGE_AUDIO_STATUS.BANK_NOT_READY);
-                var description = RuntimeManager.GetEventDescription(definition.Event);
-                Check(description.isSnapshot(out bool snapshot));
-                if (!snapshot) return Result(FORGE_AUDIO_STATUS.INVALID_CONFIGURATION, "The event is not a snapshot.");
+                var validation = _backend.ValidateSnapshot(definition); if (!validation.Accepted) return validation;
                 if (!_snapshots.TryGetValue(definition, out var entry) || !IsActive(entry.Handle))
                 {
                     var result = TryPlay(definition, new AudioPlayRequest { Owner = _driver, OwnerLimit = 256, Persistent = true }, out var handle);
@@ -414,8 +342,8 @@ namespace Geurts.GameForge.Audio
         private sealed class SnapshotEntry { internal AudioHandle Handle; internal int Interests; }
         private sealed class SnapshotLease : IDisposable
         {
-            private AudioService _service; private readonly SoundDefinition _definition; private readonly SnapshotEntry _entry;
-            internal SnapshotLease(AudioService service, SoundDefinition definition, SnapshotEntry entry) { this._service = service; this._definition = definition; this._entry = entry; }
+            private AudioService _service; private readonly AudioSoundDefinition _definition; private readonly SnapshotEntry _entry;
+            internal SnapshotLease(AudioService service, AudioSoundDefinition definition, SnapshotEntry entry) { this._service = service; this._definition = definition; this._entry = entry; }
             /// <summary>Releases only this owner's resources; repeated disposal is safe.</summary>
             public void Dispose()
             {
@@ -426,53 +354,37 @@ namespace Geurts.GameForge.Audio
         }
         private void ApplyMix()
         {
-            if (!_mixReady || SettingsControlled) return;
-            for (int i = 0; i < _mixers.Length; i++)
+            if (_backend == null || SettingsControlled) return;
+            for (int i = 0; i < 6; i++)
             {
                 var category = (FORGE_AUDIO_CATEGORY)i;
-                float value = Preferences.GetMuted(category) ? 0 : Preferences.GetVolume(category);
-                var result = _mixers[i].setVolume(value);
-                if (result != FMOD.RESULT.OK) { LastError = "Audio mix failed: " + result; }
+                var result = _backend.SetVolume(category, Preferences.GetMuted(category) ? 0 : Preferences.GetVolume(category));
+                if (!result.Accepted) LastError = result.Explanation;
             }
         }
-
         internal void SetSettingsControl(bool controlled)
         {
-            CheckThread();
-            if (SettingsControlled == controlled) return;
-            // Capture the current native mix into the compatibility UI without writing effects or files.
-            if (_mixReady) for (int i = 0; i < _mixers.Length; i++)
-                if (_mixers[i].getVolume(out float volume) == FMOD.RESULT.OK)
-                    Preferences.ObserveExternalGain((FORGE_AUDIO_CATEGORY)i, volume);
-            SettingsControlled = controlled;
-            Preferences.SetExternalControl(controlled);
+            CheckThread(); if (SettingsControlled == controlled) return;
+            if (_backend != null && State == FORGE_AUDIO_STATE.READY) for (int i = 0; i < 6; i++)
+                if (_backend.ReadVolume((FORGE_AUDIO_CATEGORY)i, out float volume).Accepted) Preferences.ObserveExternalGain((FORGE_AUDIO_CATEGORY)i, volume);
+            SettingsControlled = controlled; Preferences.SetExternalControl(controlled);
         }
-
-        /// <summary>Reads the actual FMOD VCA base gain, excluding downstream snapshots and temporary focus envelopes.</summary>
-        /// <param name="category">Explicitly configured category.</param>
-        /// <param name="volume">Native gain when accepted; zero otherwise.</param>
-        /// <returns>Actual native success or an actionable unavailable/failure result.</returns>
+        /// <summary>Reads the selected backend's actual owned category control, excluding temporary voice envelopes.</summary>
         public ForgeAudioResult ReadCategoryVolume(FORGE_AUDIO_CATEGORY category, out float volume)
         {
             CheckThread(); volume = 0;
             if (!AudioValidation.Category(category)) return Result(FORGE_AUDIO_STATUS.INVALID_PARAMETER);
-            if (_disposed || !_mixReady || State != FORGE_AUDIO_STATE.READY)
-                return Result(FORGE_AUDIO_STATUS.AUDIO_NOT_READY, "Prepare Audio startup banks and category VCAs before applying sound settings. State: " + State + ".");
-            var result = _mixers[(int)category].getVolume(out volume);
-            return result == FMOD.RESULT.OK ? Result(FORGE_AUDIO_STATUS.ACCEPTED) : Result(FORGE_AUDIO_STATUS.NATIVE_FAILURE, "FMOD VCA read failed: " + result);
+            if (_disposed || _backend == null || State != FORGE_AUDIO_STATE.READY) return Result(FORGE_AUDIO_STATUS.AUDIO_NOT_READY, "Configure the selected Audio backend and wait for readiness before applying sound settings. State: " + State);
+            return _backend.ReadVolume(category, out volume);
         }
-
         internal void ApplySettingVolume(FORGE_AUDIO_CATEGORY category, float volume)
         {
-            CheckThread();
-            if (!SettingsControlled) throw new InvalidOperationException("The Settings provider is no longer connected.");
+            CheckThread(); if (!SettingsControlled) throw new InvalidOperationException("The Settings provider is no longer connected.");
             if (!AudioValidation.Finite(volume) || volume < 0 || volume > 1) throw new ArgumentOutOfRangeException(nameof(volume));
-            var available = ReadCategoryVolume(category, out _);
-            if (!available.Accepted) throw new InvalidOperationException(available.Explanation);
-            Check(_mixers[(int)category].setVolume(volume));
+            var available = ReadCategoryVolume(category, out _); if (!available.Accepted) throw new InvalidOperationException(available.Explanation);
+            var written = _backend.SetVolume(category, volume); if (!written.Accepted) throw new InvalidOperationException(written.Explanation);
             var read = ReadCategoryVolume(category, out float effective);
-            if (!read.Accepted || Math.Abs(effective - volume) > .0001f)
-                throw new InvalidOperationException(read.Accepted ? "FMOD did not retain the requested VCA gain." : read.Explanation);
+            if (!read.Accepted || Math.Abs(effective - volume) > .0001f) throw new InvalidOperationException("Backend did not retain the requested category gain: " + read.Explanation);
             Preferences.ObserveExternalGain(category, effective);
         }
 
@@ -486,7 +398,7 @@ namespace Geurts.GameForge.Audio
         public int CountOwner(UnityEngine.Object owner)
         { CheckThread(); int count = 0; foreach (var slot in _slots) if (slot.Active && slot.Owner == owner) count++; return count; }
         /// <summary>Inspects this service's metadata, samples and bank interests without acquiring a bank or starting playback.</summary>
-        public string DescribeBankGroup(AudioBankGroup group) { CheckThread(); return _banks?.Describe(group) ?? "Audio is unconfigured; no banks acquired."; }
+        public string DescribeBackend() { CheckThread(); return _backend?.Describe() ?? "Audio is unconfigured; no backend resources acquired."; }
         /// <summary>Requests stop for every active instance owned by the supplied object without affecting other owners.</summary>
         public void StopOwner(UnityEngine.Object owner, bool immediate = false)
         { CheckThread(); for (int i = 0; i < _slots.Length; i++) if (_slots[i].Active && _slots[i].Owner == owner) TryStop(new AudioHandle(_generation, i, _slots[i].Generation), immediate); }
@@ -505,10 +417,9 @@ namespace Geurts.GameForge.Audio
         {
             var slot = _slots[index]; if (!slot.Active) return;
             var handle = new AudioHandle(_generation, index, slot.Generation);
-            var callback = slot.Completed; var instance = slot.Instance; var lease = slot.Banks;
-            slot.Active = false; slot.Completed = null; slot.Banks = null; slot.Owner = null; slot.Sound = null; ActiveCount--;
-            slot.Metadata = null;
-            try { CleanupPartial(instance, lease); } catch (Exception error) { LogFailure("Instance cleanup", error); }
+            var callback = slot.Completed; var voice = slot.Voice;
+            slot.Active = false; slot.Completed = null; slot.Voice = null; slot.Owner = null; slot.Sound = null; ActiveCount--;
+            try { voice?.Dispose(); } catch (Exception error) { LogFailure("Instance cleanup", error); }
             try { callback?.Invoke(handle, reason); } catch (Exception error) { LogFailure("Completion observer", error); }
         }
 
@@ -522,20 +433,16 @@ namespace Geurts.GameForge.Audio
         {
             // Completion observers cannot start replacement work while this binding is being torn down.
             SetState(FORGE_AUDIO_STATE.STOPPING);
-            while (_poolPlayback.Count > 0)
-            {
-                var owner = _poolPlayback[_poolPlayback.Count - 1];
-                _poolPlayback.RemoveAt(_poolPlayback.Count - 1);
-                try { if (owner) owner.AudioStopped(); } catch (Exception error) { LogFailure("Pooled FMOD cleanup", error); }
-            }
+            var external = new List<Action>(_externalPlayback.Values); _externalPlayback.Clear();
+            foreach (var stop in external) try { stop(); } catch (Exception error) { LogFailure("External owned playback cleanup", error); }
             Music?.Reset(); Ambience?.Reset();
             Dialogue?.Reset(); _snapshots.Clear();
             _preparation?.Cancel(); _preparation?.Dispose(); _preparation = null;
             for (int i = 0; i < _slots.Length; i++) if (_slots[i].Active) Complete(i, AUDIO_COMPLETION_REASON.SERVICE_STOPPED);
-            if (_mixReady) for (int i = 0; i < _mixers.Length; i++) _mixers[i].setVolume(_originalMix[i]);
-            _mixReady = false;
-            foreach (var lease in _startupLeases) try { lease.Dispose(); } catch (Exception error) { LogFailure("Startup bank cleanup", error); }
-            _startupLeases.Clear(); _banks?.Dispose(); _banks = null; _binding = null; _project = null; _library = _empty;
+            try { _backend?.Dispose(); } catch (Exception error) { LogFailure("Backend cleanup", error); }
+            _backend = null; _binding = null; _activeListener = null; _project = null; _library = _empty;
+            if (_driver) { _driver.Service = null; UnityEngine.Object.Destroy(_driver.gameObject); } _driver = null;
+            Music = null; Ambience = null; Dialogue = null;
         }
         /// <summary>Releases only this owner's resources; repeated disposal is safe.</summary>
         public void Dispose()
@@ -550,13 +457,11 @@ namespace Geurts.GameForge.Audio
             AudioAmbienceZone.ServiceStopped(this);
         }
         internal static void LogFailure(string action, Exception error) => ForgeLog.Warning(action + ": " + error.Message, FORGE_AUDIENCE.DEVELOPER, null, "Audio");
-        internal void RegisterPoolPlayback(Geurts.GameForge.ObjectPooling.FMOD.ObjectPoolFmodCompletion owner)
+        internal void RegisterExternalPlayback(object owner, Action stop)
         {
-            CheckThread();
-            if (_disposed || State == FORGE_AUDIO_STATE.STOPPING || State == FORGE_AUDIO_STATE.STOPPED || State == FORGE_AUDIO_STATE.SERVER_SUPPRESSED)
-                throw new InvalidOperationException("Audio cannot start pooled playback while stopped or server-suppressed.");
-            if (!_poolPlayback.Contains(owner)) _poolPlayback.Add(owner);
+            CheckThread(); if (_disposed || State != FORGE_AUDIO_STATE.READY) throw new InvalidOperationException("Audio must be ready before external owned playback.");
+            _externalPlayback[owner] = stop;
         }
-        internal void UnregisterPoolPlayback(Geurts.GameForge.ObjectPooling.FMOD.ObjectPoolFmodCompletion owner) { CheckThread(); _poolPlayback.Remove(owner); }
+        internal void UnregisterExternalPlayback(object owner) { CheckThread(); _externalPlayback.Remove(owner); }
     }
 }

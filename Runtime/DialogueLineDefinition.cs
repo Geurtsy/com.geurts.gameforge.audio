@@ -9,7 +9,7 @@ namespace Geurts.GameForge.Audio
     [CreateAssetMenu(menuName = "Geurts Game Forge/Audio/Dialogue Line")]
     public sealed class DialogueLineDefinition : ScriptableObject
     {
-        [BoxGroup("Line"), Required] public SoundDefinition Sound;
+        [BoxGroup("Line"), Required] public AudioSoundDefinition Sound;
         [BoxGroup("Line"), Tooltip("Passed to presentation callbacks; Audio does not render subtitles.")] public string SubtitleKey;
         [BoxGroup("Channel"), Required] public string Channel = "Default";
         [BoxGroup("Channel")] public AUDIO_DIALOGUE_POLICY Policy = AUDIO_DIALOGUE_POLICY.QUEUE;

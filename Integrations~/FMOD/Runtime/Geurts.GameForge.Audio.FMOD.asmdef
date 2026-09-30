@@ -1,0 +1,16 @@
+{
+  "name": "Geurts.GameForge.Audio.FMOD",
+  "rootNamespace": "Geurts.GameForge.Audio",
+  "references": [
+    "Geurts.GameForge.Audio",
+    "Geurts.GameForge.God",
+    "FMODUnity",
+    "QFSW.QC"
+  ],
+  "autoReferenced": true,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "Newtonsoft.Json.dll",
+    "Sirenix.OdinInspector.Attributes.dll"
+  ]
+}

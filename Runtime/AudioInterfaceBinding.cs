@@ -9,9 +9,9 @@ namespace Geurts.GameForge.Audio
     [AddComponentMenu("Geurts Game Forge/Audio/Interface Binding")]
     public sealed class AudioInterfaceBinding : MonoBehaviour
     {
-        public SoundDefinition ClickSound, ConfirmSound, BackSound;
+        public AudioSoundDefinition ClickSound, ConfirmSound, BackSound;
         public bool HoverEnabled;
-        [ShowIf(nameof(HoverEnabled))] public SoundDefinition HoverSound;
+        [ShowIf(nameof(HoverEnabled))] public AudioSoundDefinition HoverSound;
         private readonly double[] _last = { double.NegativeInfinity, double.NegativeInfinity, double.NegativeInfinity, double.NegativeInfinity };
         [ShowInInspector, ReadOnly] public string LastResult { get; private set; } = "Not requested";
         /// <summary>Submits the configured click cue with per-view repeat throttling.</summary>
@@ -22,7 +22,7 @@ namespace Geurts.GameForge.Audio
         public void Back() => Play(BackSound, 2);
         /// <summary>Submits the hover cue only when explicitly enabled; default hover behavior is silent.</summary>
         public void Hover() { if (HoverEnabled) Play(HoverSound, 3); }
-        private void Play(SoundDefinition sound, int cue)
+        private void Play(AudioSoundDefinition sound, int cue)
         {
             if (!sound || sound.Category != FORGE_AUDIO_CATEGORY.INTERFACE || sound.Loop || sound.Spatial) { LastResult = "INVALID_CONFIGURATION"; return; }
             double now = Time.realtimeSinceStartupAsDouble;

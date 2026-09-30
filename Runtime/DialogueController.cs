@@ -13,7 +13,7 @@ namespace Geurts.GameForge.Audio
     {
         public string Channel = "Default";
         public string SubtitleKey;
-        public SoundDefinition Sound;
+        public AudioSoundDefinition Sound;
         public UnityEngine.Object Owner;
         public Transform Attachment;
         public AUDIO_DIALOGUE_POLICY Policy;
@@ -23,7 +23,7 @@ namespace Geurts.GameForge.Audio
     /// <summary>Sixteen channels maximum; each has one active line and eight prepared queued lines.</summary>
     public sealed class DialogueController
     {
-        private sealed class Entry { internal DialogueLine Line; internal AudioBankLease Bank; internal IDisposable Duck; internal AudioHandle Handle; internal bool Finished, Prepared; internal CancellationTokenSource Preparation; }
+        private sealed class Entry { internal DialogueLine Line; internal IDisposable Bank; internal IDisposable Duck; internal AudioHandle Handle; internal bool Finished, Prepared; internal CancellationTokenSource Preparation; }
         private sealed class Channel { internal readonly Queue<Entry> Queue = new Queue<Entry>(8); internal Entry Active; internal int Pending; internal bool PendingInterrupt; }
         private readonly AudioService _service;
         private readonly Dictionary<string, Channel> _channels = new Dictionary<string, Channel>(StringComparer.Ordinal);
@@ -47,7 +47,7 @@ namespace Geurts.GameForge.Audio
             if (channel.Queue.Count + (channel.PendingInterrupt ? 1 : 0) >= 8 || (line.Policy == AUDIO_DIALOGUE_POLICY.INTERRUPT && channel.Pending > 0)) return new ForgeAudioResult(FORGE_AUDIO_STATUS.VOICE_LIMIT_REACHED, "Dialogue queue is full or a replacement is preparing.");
             channel.Pending++;
             if (line.Policy == AUDIO_DIALOGUE_POLICY.INTERRUPT) channel.PendingInterrupt = true;
-            AudioBankLease bank = null;
+            IDisposable bank = null;
             var entry = new Entry { Line = line };
             // Reserve queue order before awaiting; a smaller bank must not overtake an earlier line.
             bool queued = line.Policy != AUDIO_DIALOGUE_POLICY.INTERRUPT;
@@ -57,7 +57,7 @@ namespace Geurts.GameForge.Audio
                 entry.Preparation = linked;
                 try
                 {
-                    bank = await _service.AcquireBankGroupAsync(line.Sound.BankGroup, linked.Token);
+                    bank = await _service.PrepareSoundAsync(line.Sound, linked.Token);
                     linked.Token.ThrowIfCancellationRequested();
                     if (!Alive(line.Owner) || entry.Finished) { bank.Dispose(); entry.Finished = true; return new ForgeAudioResult(FORGE_AUDIO_STATUS.OWNER_RELEASED); }
                     if (line.Policy == AUDIO_DIALOGUE_POLICY.INTERRUPT)

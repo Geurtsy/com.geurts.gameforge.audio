@@ -3,8 +3,7 @@
   "rootNamespace": "Geurts.GameForge.Audio",
   "references": [
     "Geurts.GameForge.God",
-    "QFSW.QC",
-    "FMODUnity"
+    "QFSW.QC"
   ],
   "autoReferenced": true,
   "overrideReferences": true,

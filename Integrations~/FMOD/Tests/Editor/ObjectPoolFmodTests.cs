@@ -39,7 +39,7 @@ namespace Geurts.GameForge.Audio.Tests
                 Assert.That(payload["audioDefaults"]["MUSIC"]["volume"].Value<float>(), Is.EqualTo(.5f));
                 Selection.activeGameObject = owner;
                 Undo.IncrementCurrentGroup(); int group = Undo.GetCurrentGroup();
-                AudioSetup.AddPoolingToSelected(); AudioSetup.AddPoolingToSelected();
+                FmodAudioSetup.AddPoolingToSelected(); FmodAudioSetup.AddPoolingToSelected();
                 Assert.That(owner.GetComponents<ObjectPoolFmodCompletion>().Length, Is.EqualTo(1));
                 Undo.RevertAllDownToGroup(group);
                 Assert.That(owner.GetComponents<ObjectPoolFmodCompletion>().Length, Is.Zero);

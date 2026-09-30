@@ -1,0 +1,25 @@
+{
+  "name": "Geurts.GameForge.Audio.FMOD.Editor.Tests",
+  "rootNamespace": "Geurts.GameForge.Audio.Tests",
+  "references": [
+    "Geurts.GameForge.Audio.FMOD",
+    "Geurts.GameForge.Audio.FMOD.Editor",
+    "Geurts.GameForge.Audio",
+    "Geurts.GameForge.Audio.Editor",
+    "Geurts.GameForge.God",
+    "Geurts.GameForge.God.Editor",
+    "FMODUnity"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll",
+    "Newtonsoft.Json.dll"
+  ],
+  "autoReferenced": false
+}

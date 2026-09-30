@@ -18,7 +18,7 @@ namespace Geurts.GameForge.Audio
         public static string ListSounds() => AudioService.Current?.Project?.Library == null ? "Audio is unconfigured." : string.Join("\n", AudioService.Current.Project.Library.Sounds.Take(256).Select(sound => sound ? sound.Id : "Missing sound"));
         /// <summary>Lists configured startup groups and the number of currently owned banks.</summary>
         [Command("GeurtsGameForge.Audio.ListBanks", "Lists configured groups and current owned bank count."), ForgeCommand(FORGE_AUDIENCE.DEVELOPER), Preserve]
-        public static string ListBanks() => AudioService.Current?.Project == null ? "Audio is unconfigured." : "Owned banks: " + AudioService.Current.BankCount + "\n" + string.Join("\n", AudioService.Current.Project.StartupGroups.Select(group => group ? group.Id : "Missing group"));
+        public static string ListBanks() => AudioService.Current?.Project == null ? "Audio is unconfigured." : AudioService.Current.DescribeBackend();
         /// <summary>Returns the bounded active-instance inventory without exposing native handles.</summary>
         [Command("GeurtsGameForge.Audio.ListActiveSounds", "Lists bounded owned sound instances."), ForgeCommand(FORGE_AUDIENCE.DEVELOPER), Preserve]
         public static string ListActiveSounds() => AudioService.Current?.DescribeActive() ?? "AUDIO_UNAVAILABLE";

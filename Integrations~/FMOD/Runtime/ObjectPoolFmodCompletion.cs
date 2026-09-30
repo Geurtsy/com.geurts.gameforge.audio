@@ -6,11 +6,12 @@ using FMODUnity;
 using Geurts.GameForge.God;
 using Sirenix.OdinInspector;
 using UnityEngine;
+using Geurts.GameForge.Audio;
 
 namespace Geurts.GameForge.ObjectPooling.FMOD
 {
     /// <summary>Owns one FMOD event instance for one pool lease. Core pooling contains no FMOD dependency.</summary>
-    [UnityEngine.Scripting.APIUpdating.MovedFrom(true, sourceNamespace: "Geurts.GameForge.ObjectPooling.FMOD", sourceAssembly: "Geurts.GameForge.ObjectPooling.FMOD", sourceClassName: "ObjectPoolFmodCompletion")]
+    [UnityEngine.Scripting.APIUpdating.MovedFrom(true, sourceNamespace: "Geurts.GameForge.ObjectPooling.FMOD", sourceAssembly: "Geurts.GameForge.Audio", sourceClassName: "ObjectPoolFmodCompletion")]
     public sealed class ObjectPoolFmodCompletion : MonoBehaviour, IForgePoolLifecycle, IForgePoolCompletionSource
     {
         [SerializeField, BoxGroup("Owned Playback"), Tooltip("FMOD event with banks explicitly loaded by the game's existing audio setup.")]
@@ -40,11 +41,11 @@ namespace Geurts.GameForge.ObjectPooling.FMOD
             {
                 if (!Application.isPlaying) throw new InvalidOperationException("Pooled FMOD playback requires Play Mode.");
                 var audio = Geurts.GameForge.Audio.AudioService.Current;
-                if (audio == null || !audio.FmodObjectPoolingEnabled || BrickHost.Current == null || !BrickHost.Current.TryGet<IForgeObjectPooling>(out var pooling))
+                if (audio == null || (!audio.FmodObjectPoolingEnabled || audio.BackendId != AudioBackends.FmodId) || BrickHost.Current == null || !BrickHost.Current.TryGet<IForgeObjectPooling>(out var pooling))
                     throw new InvalidOperationException("Enable FMOD Object Pooling in Audio setup and start the optional Object Pooling brick.");
                 if (!pooling.TryGetInstance(lease, out var instance).Success || !instance || !transform.IsChildOf(instance.transform))
                     throw new InvalidOperationException("Playback requires this object's active pooling generation.");
-                _audioOwner = audio; _poolProvider = pooling; audio.RegisterPoolPlayback(this);
+                _audioOwner = audio; _poolProvider = pooling; audio.RegisterExternalPlayback(this, AudioStopped);
                 if (_event.IsNull) throw new InvalidOperationException("Assign an FMOD event and load its banks before spawning.");
                 _instance = RuntimeManager.CreateInstance(_event); _owned = _instance.isValid();
                 if (!_owned) throw new InvalidOperationException("FMOD returned an invalid event instance.");
@@ -81,7 +82,7 @@ namespace Geurts.GameForge.ObjectPooling.FMOD
         private void OnDestroy() { _prepared = false; ReleaseOwned(); }
         private void ReleaseOwned()
         {
-            _audioOwner?.UnregisterPoolPlayback(this); _audioOwner = null; _poolProvider = null;
+            _audioOwner?.UnregisterExternalPlayback(this); _audioOwner = null; _poolProvider = null;
             if (!_owned) return; _owned = false;
             if (_instance.isValid())
             {

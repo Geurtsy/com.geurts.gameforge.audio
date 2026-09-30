@@ -1,0 +1,149 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
+using Geurts.GameForge.Audio;
+using Geurts.GameForge.God;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+#if GEURTS_AUDIO_FMOD_VALIDATION
+using FMODUnity;
+#endif
+
+/// <summary>Opt-in disposable-project probe of the real service and real selected backends; never listening evidence.</summary>
+public sealed class AudioBackendProbe : MonoBehaviour
+{
+    public static bool Complete { get; private set; }
+    public static string Failure { get; private set; }
+    private readonly List<string> _checks = new List<string>();
+    private readonly List<UnityEngine.Object> _assets = new List<UnityEngine.Object>();
+    private AudioService _service;
+    private GameObject _bootstrap, _owner;
+    private AudioBootstrapBinding _binding;
+    private AudioSoundDefinition _sound;
+    private AudioConfiguration _configuration;
+    private float _deadline;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] private static void Reset() { Complete = false; Failure = null; }
+    private IEnumerator Start()
+    {
+        _deadline = Time.realtimeSinceStartup + 60;
+        var run = Run();
+        while (true)
+        {
+            bool next;
+            try { if (Time.realtimeSinceStartup > _deadline) throw new TimeoutException("Audio backend probe deadline."); next = run.MoveNext(); }
+            catch (Exception error) { Failure = error.ToString(); break; }
+            if (!next) break; yield return run.Current;
+        }
+        _service?.Dispose(); if (_bootstrap) Destroy(_bootstrap); if (_owner) Destroy(_owner); foreach (var asset in _assets) if (asset) Destroy(asset);
+        Complete = true;
+        string report = Environment.GetEnvironmentVariable("GEURTS_AUDIO_PLAYER_EVIDENCE");
+        if (!string.IsNullOrEmpty(report)) File.WriteAllText(report, JsonUtility.ToJson(new Report { unity = Application.unityVersion, failure = Failure, checks = _checks.ToArray(), backend =
+#if GEURTS_AUDIO_FMOD_VALIDATION
+            "Unity and FMOD"
+#else
+            "Unity without FMOD"
+#endif
+        }, true));
+        if (!Application.isEditor) Application.Quit(Failure == null ? 0 : 1);
+    }
+    private IEnumerator Run()
+    {
+        yield return null;
+        _service = AudioService.Current; Check(_service != null, "God owns the running production Audio service");
+        _configuration = Asset<AudioConfiguration>(); _sound = Asset<AudioSoundDefinition>(); var library = Asset<SoundLibrary>();
+        _sound.Id = "validation_clip"; _sound.Category = FORGE_AUDIO_CATEGORY.INTERFACE;
+        _sound.Clip = AudioClip.Create("validation_tone", 44100, 1, 44100, false); _assets.Add(_sound.Clip);
+        var samples = new float[44100]; for (int i = 0; i < samples.Length; i++) samples[i] = .01f * Mathf.Sin(i * 2 * Mathf.PI * 440 / 44100); _sound.Clip.SetData(samples, 0);
+        library.Sounds = new[] { _sound }; _configuration.Library = library;
+        _bootstrap = new GameObject("validation_bootstrap"); _bootstrap.SetActive(false); var listener = _bootstrap.AddComponent<AudioListener>();
+        _binding = _bootstrap.AddComponent<AudioBootstrapBinding>(); _binding.Project = _configuration; _binding.Listener = listener;
+        _bootstrap.SetActive(true);
+        _owner = new GameObject("validation_sound_owner");
+        Check(_configuration.BackendId == AudioBackends.UnityId, "New configuration selects Unity even when FMOD is installed");
+        Check(_service.Bind(_binding).Accepted, "Unity binding accepted without native bank configuration");
+        yield return Ready();
+        Check(_service.BackendId == AudioBackends.UnityId && _service.BankCount == 0, "Exactly Unity is selected with no owned native banks");
+        Check(_bootstrap.transform.Find("audio_runtime") != null, "Audio runtime is a bootstrap child, not a persistent global object");
+        yield return Ownership("Unity");
+        _sound.Mode = AUDIO_PLAYBACK_MODE.LOOP_2D;
+        Check(_service.TryPlay(_sound, new AudioPlayRequest { Owner = _owner }, out var oldVoice).Accepted, "Unity loop starts before backend-switch test");
+        var unavailable = _service.SwitchBackend("unknown_backend");
+        Check(!unavailable.Accepted && _service.IsActive(oldVoice) && _configuration.BackendId == AudioBackends.UnityId && _sound.Clip, "Rejected selection retains existing playback, selection and clip assignment");
+#if GEURTS_AUDIO_FMOD_VALIDATION
+        Check(!RuntimeManager.IsInitialized, "Selecting Unity did not initialize FMOD RuntimeManager");
+        var legacy = Asset<AudioProjectDefinition>(); var native = Asset<SoundDefinition>(); var group = Asset<AudioBankGroup>();
+        group.Id = "validation_banks"; group.Banks = new[] { "Master", "Master.strings", "GeurtsMix", "GeurtsInterface", "GeurtsMusic", "GeurtsSoundEffects", "GeurtsDialogue", "GeurtsAmbience" };
+        legacy.Library = library; legacy.StartupGroups = new[] { group };
+        string[] names = { "Master", "Music", "SoundEffects", "Ambience", "Interface", "Dialogue" }; legacy.Categories = new AudioCategoryMapping[6];
+        for (int i = 0; i < 6; i++) legacy.Categories[i] = new AudioCategoryMapping { Category = (FORGE_AUDIO_CATEGORY)i, VcaPath = "vca:/Geurts" + names[i] };
+        native.Id = "native_validation_tone"; native.Category = _sound.Category; native.Mode = AUDIO_PLAYBACK_MODE.ONE_SHOT_2D; native.BankGroup = group;
+        // Explicit native lookup happens only as part of choosing/preparing the FMOD test, after Unity independence was checked.
+        var studio = _bootstrap.AddComponent<StudioListener>(); _binding.BackendListeners = new Component[] { studio };
+        foreach (string file in Directory.GetFiles(Application.streamingAssetsPath, "*.bank"))
+            Require(RuntimeManager.StudioSystem.loadBankFile(file, FMOD.Studio.LOAD_BANK_FLAGS.NORMAL, out _));
+        Require(RuntimeManager.StudioSystem.getEvent("event:/Geurts/Interface/ValidationTone", out var description)); Require(description.getID(out var id)); native.Event = new EventReference { Guid = id };
+        // Release the temporary lookup system's external bank interests; selected backend owns its own subsequent acquisitions.
+        Require(RuntimeManager.StudioSystem.unloadAll()); Require(RuntimeManager.StudioSystem.flushCommands());
+        _sound.Mode = AUDIO_PLAYBACK_MODE.ONE_SHOT_2D; _sound.BackendAssignments = new ScriptableObject[] { native }; _configuration.BackendConfigurations = new ScriptableObject[] { legacy };
+        Check(legacy.BackendId == AudioBackends.FmodId, "Legacy FMOD configuration retains FMOD without a new serialized selection");
+        Check(_service.SwitchBackend(AudioBackends.FmodId).Accepted, "Explicit switch accepts separate FMOD assignment and configuration");
+        Check(!_service.IsActive(oldVoice) && _service.ActiveCount == 0, "Switch releases every old Unity voice before FMOD preparation");
+        yield return Ready();
+        Require(RuntimeManager.CoreSystem.getVersion(out uint version)); Check(version == 0x00020314, "FMOD runtime is exactly 2.03.14");
+        Check(_service.BackendId == AudioBackends.FmodId && _sound.Clip && _sound.BackendAssignments[0] == native, "FMOD selection retains separate Unity and FMOD assignments");
+        yield return Ownership("FMOD");
+        Check(_service.SwitchBackend(AudioBackends.UnityId).Accepted, "Switch back to Unity retains assignments and uses its explicit listener"); yield return Ready();
+        Check(_service.BankCount == 0 && native.Event.Guid.Equals(id) && _sound.Clip, "FMOD cleanup releases owned banks without deleting event or clip assignments");
+#endif
+        _sound.Mode = AUDIO_PLAYBACK_MODE.LOOP_2D;
+        Check(_service.TryPlay(_sound, new AudioPlayRequest { Owner = _owner }, out var stopHandle).Accepted, "Shutdown loop starts");
+        _service.Dispose(); Check(!_service.IsActive(stopHandle) && _service.ActiveCount == 0 && _service.State == FORGE_AUDIO_STATE.STOPPED, "Service shutdown releases voices and invalidates handles");
+        yield return null; Check(_bootstrap.transform.childCount == 0, "Bootstrap runtime child is destroyed on shutdown");
+    }
+    private IEnumerator Ready() { while (_service.State == FORGE_AUDIO_STATE.INITIALISING) yield return null; Check(_service.State == FORGE_AUDIO_STATE.READY, "Selected backend reaches readiness: " + _service.LastError); }
+    private IEnumerator Ownership(string backend)
+    {
+        _sound.Mode = AUDIO_PLAYBACK_MODE.ONE_SHOT_2D;
+        int completions = 0; AUDIO_COMPLETION_REASON reason = default;
+        Check(_service.TryPlay(_sound, new AudioPlayRequest { Owner = _owner, Completed = (_, why) => { completions++; reason = why; } }, out var handle).Accepted, backend + " owned one-shot starts");
+        Check(_service.TryPause(handle, true).Accepted, backend + " pause accepted"); yield return new WaitForSecondsRealtime(.2f);
+        Check(_service.IsActive(handle) && completions == 0, backend + " paused one-shot is not completed");
+        Check(_service.TrySetVolume(handle, .35f).Accepted && _service.TryPause(handle, false).Accepted, backend + " local gain and resume accepted");
+        float deadline = Time.realtimeSinceStartup + 5; while (_service.IsActive(handle) && Time.realtimeSinceStartup < deadline) yield return null;
+        Check(completions == 1 && reason == AUDIO_COMPLETION_REASON.NATURAL && !_service.IsActive(handle), backend + " natural completion fires once and invalidates its handle");
+        Check(!_service.TryStop(handle).Accepted, backend + " stale stop is rejected");
+        _sound.Mode = AUDIO_PLAYBACK_MODE.LOOP_2D;
+#if GEURTS_AUDIO_FMOD_VALIDATION
+        var assignment = _sound.BackendAssignments.Length > 0 ? _sound.BackendAssignments[0] as SoundDefinition : null;
+        if (backend == "FMOD")
+        {
+            // The synthetic fixture has a separate authored loop; changing mode cannot turn a one-shot event into a loop.
+            Require(RuntimeManager.StudioSystem.getEvent("event:/Geurts/Music/ValidationMusicA", out var loop)); Require(loop.getID(out var loopId)); assignment.Event = new EventReference { Guid = loopId }; assignment.Mode = AUDIO_PLAYBACK_MODE.LOOP_2D; _sound.Category = FORGE_AUDIO_CATEGORY.MUSIC; assignment.Category = _sound.Category;
+        }
+#endif
+        Check(_service.TryPlay(_sound, new AudioPlayRequest { Owner = _owner }, out var owned).Accepted, backend + " explicitly authored loop starts");
+        _service.Preferences.SetVolume(FORGE_AUDIO_CATEGORY.MUSIC, .31f);
+        Check(_service.ReadCategoryVolume(FORGE_AUDIO_CATEGORY.MUSIC, out float volume).Accepted && Math.Abs(volume - .31f) < .0001f, backend + " category gain reads back actual owned control");
+        _service.Preferences.SetMuted(FORGE_AUDIO_CATEGORY.MUSIC, true); Check(_service.ReadCategoryVolume(FORGE_AUDIO_CATEGORY.MUSIC, out volume).Accepted && volume == 0, backend + " mute retains chosen volume while output control is zero");
+        _service.Preferences.SetMuted(FORGE_AUDIO_CATEGORY.MUSIC, false); Check(_service.Preferences.GetVolume(FORGE_AUDIO_CATEGORY.MUSIC) == .31f, backend + " unmute restores chosen volume");
+        Check(_service.TryStop(owned, true).Accepted && !_service.IsActive(owned), backend + " immediate stop releases only owned voice");
+        Check(_service.TryPlay(_sound, new AudioPlayRequest { Owner = _owner }, out owned).Accepted, backend + " replacement voice starts");
+        _service.ReleaseOwner(_owner); Check(!_service.IsActive(owned), backend + " owner release cleans its voice");
+        var scene = SceneManager.CreateScene("audio_owner_scene"); var sceneOwner = new GameObject("scene_sound_owner"); SceneManager.MoveGameObjectToScene(sceneOwner, scene);
+        Check(_service.TryPlay(_sound, new AudioPlayRequest { Owner = sceneOwner }, out var sceneVoice).Accepted, backend + " scene-owned voice starts");
+        yield return SceneManager.UnloadSceneAsync(scene); Check(!_service.IsActive(sceneVoice), backend + " scene unload releases scene-owned voice");
+        _sound.Mode = AUDIO_PLAYBACK_MODE.ONE_SHOT_2D;
+#if GEURTS_AUDIO_FMOD_VALIDATION
+        if (backend == "FMOD") { Require(RuntimeManager.StudioSystem.getEvent("event:/Geurts/Interface/ValidationTone", out var tone)); Require(tone.getID(out var toneId)); assignment.Event = new EventReference { Guid = toneId }; assignment.Mode = _sound.Mode; assignment.Category = _sound.Category = FORGE_AUDIO_CATEGORY.INTERFACE; }
+#endif
+    }
+    private T Asset<T>() where T : ScriptableObject { var asset = ScriptableObject.CreateInstance<T>(); _assets.Add(asset); return asset; }
+    private void Check(bool condition, string label) { if (!condition) throw new InvalidOperationException(label); _checks.Add(label); }
+#if GEURTS_AUDIO_FMOD_VALIDATION
+    private static void Require(FMOD.RESULT result) { if (result != FMOD.RESULT.OK) throw new InvalidOperationException("FMOD: " + result); }
+#endif
+    [Serializable] private sealed class Report { public string unity, backend, failure; public string[] checks; }
+}
