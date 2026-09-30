@@ -1,9 +1,13 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
+using System.IO;
 using System.Reflection;
 using Geurts.GameForge.God;
+using Geurts.GameForge.Audio.Editor;
+using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Geurts.GameForge.ObjectPooling.FMOD;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.TestTools;
 
@@ -13,6 +17,53 @@ namespace Geurts.GameForge.Audio.Tests
     [Category("AudioHeadless")]
     public sealed class ObjectPoolFmodTests
     {
+        /// <summary>Explicit setup preserves foreign defaults and enable state, adds once and supports Undo in a marked background fixture.</summary>
+        [Test] public void OptionalSetupPreservesSettingsAndComponentUndo()
+        {
+            string root = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            if (!File.Exists(Path.Combine(root, "OBJECT_POOLING_VALIDATION_ONLY.txt"))) Assert.Ignore("Requires an explicitly marked background fixture.");
+            string directory = Path.Combine(root, "ProjectSettings/GeurtsGameForge"), path = Path.Combine(directory, AudioBrick.PackageId + ".json");
+            byte[] original = File.Exists(path) ? File.ReadAllBytes(path) : null;
+            var selected = Selection.activeObject; var owner = new GameObject("Audio pooling setup fixture");
+            try
+            {
+                var store = new BrickSettingsStore(directory);
+                store.SaveJson(AudioBrick.PackageId, "{\"foreign\":{\"keep\":42},\"audioDefaults\":{\"MUSIC\":{\"volume\":0.5}}}");
+                store.SetEnabled(AudioBrick.PackageId, false);
+                AudioProjectDefaults.SetFmodPoolingEnabled(true);
+                Assert.That(AudioProjectDefaults.ReadFmodPoolingEnabled(), Is.True);
+                var snapshot = store.Read(AudioBrick.PackageId);
+                Assert.That(snapshot.enabled, Is.False);
+                var payload = JObject.Parse(snapshot.json);
+                Assert.That(payload["foreign"]["keep"].Value<int>(), Is.EqualTo(42));
+                Assert.That(payload["audioDefaults"]["MUSIC"]["volume"].Value<float>(), Is.EqualTo(.5f));
+                Selection.activeGameObject = owner;
+                Undo.IncrementCurrentGroup(); int group = Undo.GetCurrentGroup();
+                AudioSetup.AddPoolingToSelected(); AudioSetup.AddPoolingToSelected();
+                Assert.That(owner.GetComponents<ObjectPoolFmodCompletion>().Length, Is.EqualTo(1));
+                Undo.RevertAllDownToGroup(group);
+                Assert.That(owner.GetComponents<ObjectPoolFmodCompletion>().Length, Is.Zero);
+                AudioProjectDefaults.SetFmodPoolingEnabled(false);
+                Assert.That(AudioProjectDefaults.ReadFmodPoolingEnabled(), Is.False);
+            }
+            finally
+            {
+                Selection.activeObject = selected; UnityEngine.Object.DestroyImmediate(owner);
+                if (original != null) File.WriteAllBytes(path, original); else if (File.Exists(path)) File.Delete(path);
+            }
+        }
+        /// <summary>A prefab authored against the removed assembly retains its component and serialized fields by script identity.</summary>
+        [Test] public void ExistingStandaloneAdapterPrefabResolvesToAudio()
+        {
+            if (!File.Exists(Path.Combine(Path.GetFullPath(Path.Combine(Application.dataPath, "..")), "OBJECT_POOLING_VALIDATION_ONLY.txt"))) Assert.Ignore("Requires the explicit legacy prefab fixture.");
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Testing/ObjectPooling/LegacyFmodEffect.prefab");
+            Assert.That(prefab, Is.Not.Null);
+            var adapter = prefab.GetComponent<ObjectPoolFmodCompletion>();
+            Assert.That(adapter, Is.Not.Null);
+            Assert.That(adapter.GetType().Assembly.GetName().Name, Is.EqualTo("Geurts.GameForge.Audio"));
+            Assert.That(AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(MonoScript.FromMonoBehaviour(adapter))), Is.EqualTo("a82308d329886c74c949fd52a591ed25"));
+            Assert.That(new SerializedObject(adapter).FindProperty("_playOnSpawn").boolValue, Is.True);
+        }
         /// <summary>Returned and disposed generations cannot restart the adapter while it waits in the pool.</summary>
         [TestCase(false)] [TestCase(true)] public void FinishedGenerationRejectsEveryPlaybackEntry(bool dispose)
         {

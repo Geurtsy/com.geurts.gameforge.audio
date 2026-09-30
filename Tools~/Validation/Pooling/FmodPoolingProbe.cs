@@ -80,6 +80,13 @@ public sealed class FmodPoolingProbe : MonoBehaviour
         }
         Require(system.flushCommands()); Require(tone.getInstanceCount(out remaining)); Check(remaining == 0, "100 real Unity pool cycles leave no FMOD event instances");
         Require(unrelated.getPlaybackState(out var unrelatedState)); Check(unrelatedState != PLAYBACK_STATE.STOPPED, "Unrelated FMOD event remains playing");
+        Check(provider.TrySpawn(_definition, request, out var stopping).Success, "Audio shutdown fixture spawns");
+        provider.TryGetInstance(stopping, out var stoppingObject); var stoppingAdapter = stoppingObject.GetComponent<ObjectPoolFmodCompletion>();
+        Check(stoppingAdapter.SetPaused(stopping, true), "Audio shutdown fixture owns an active paused event");
+        BrickHost.Current.SetEnabled(Geurts.GameForge.Audio.AudioBrick.PackageId, false); yield return null; yield return null; Require(system.flushCommands());
+        Require(tone.getInstanceCount(out remaining)); Check(remaining == 0 && !stoppingAdapter.Play(stopping), "Audio shutdown releases pooled FMOD playback and rejects restart");
+        Require(unrelated.getPlaybackState(out unrelatedState)); Check(unrelatedState != PLAYBACK_STATE.STOPPED, "Audio shutdown preserves unrelated FMOD playback");
+        BrickHost.Current.SetEnabled(Geurts.GameForge.Audio.AudioBrick.PackageId, true); yield return null;
         Require(unrelated.stop(global::FMOD.Studio.STOP_MODE.IMMEDIATE)); Require(unrelated.release());
         BrickHost.Current.SetEnabled(ObjectPoolingBrick.PackageId, false); yield return null; Require(system.flushCommands());
         Require(tone.getInstanceCount(out remaining)); Check(remaining == 0, "Service shutdown releases adapter resources");

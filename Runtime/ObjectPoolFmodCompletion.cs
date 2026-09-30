@@ -42,7 +42,7 @@ namespace Geurts.GameForge.ObjectPooling.FMOD
                 var audio = Geurts.GameForge.Audio.AudioService.Current;
                 if (audio == null || !audio.FmodObjectPoolingEnabled || BrickHost.Current == null || !BrickHost.Current.TryGet<IForgeObjectPooling>(out var pooling))
                     throw new InvalidOperationException("Enable FMOD Object Pooling in Audio setup and start the optional Object Pooling brick.");
-                if (!pooling.TryGetInstance(lease, out var instance).Success || instance != gameObject)
+                if (!pooling.TryGetInstance(lease, out var instance).Success || !instance || !transform.IsChildOf(instance.transform))
                     throw new InvalidOperationException("Playback requires this object's active pooling generation.");
                 _audioOwner = audio; _poolProvider = pooling; audio.RegisterPoolPlayback(this);
                 if (_event.IsNull) throw new InvalidOperationException("Assign an FMOD event and load its banks before spawning.");

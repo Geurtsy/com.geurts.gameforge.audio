@@ -208,9 +208,11 @@ namespace Geurts.GameForge.Audio.Editor
                 bool enabled = AudioProjectDefaults.ReadFmodPoolingEnabled();
                 _poolingToggle.SetValueWithoutNotify(enabled);
                 _poolingToggle.SetEnabled(editing && (available || enabled));
-                _poolingAdd.SetEnabled(editing && available && enabled);
+                var selected = Selection.activeGameObject;
+                bool editableSelection = selected && !EditorUtility.IsPersistent(selected);
+                _poolingAdd.SetEnabled(editing && available && enabled && editableSelection);
                 bool running = BrickHost.Current != null && BrickHost.Current.TryGet<IForgeObjectPooling>(out _);
-                _poolingState.text = (available ? "✓" : "□") + " 1. " + reason + "\n" + (enabled ? "✓" : "□") + " 2. Audio pooling setup " + (enabled ? "enabled" : "disabled") + ".\n" + (running ? "✓" : "□") + " 3. Runtime provider " + (running ? "available" : "unavailable; start or enable Object Pooling before spawning") + ".\n" + (!editing ? "Setup editing requires Edit Mode." : !enabled ? "Enable setup to add a component." : "Select the intended object to add its FMOD completion component.");
+                _poolingState.text = (available ? "✓" : "□") + " 1. " + reason + "\n" + (enabled ? "✓" : "□") + " 2. Audio pooling setup " + (enabled ? "enabled" : "disabled") + ".\n" + (running ? "✓" : "□") + " 3. Runtime provider " + (running ? "available" : "unavailable; start or enable Object Pooling before spawning") + ".\n" + (!editing ? "Setup editing requires Edit Mode." : !enabled ? "Enable setup to add a component." : !editableSelection ? "Select an object in a scene or open the prefab in Prefab Mode." : "The selected object can receive an FMOD completion component.");
             }
             catch (Exception error)
             { _poolingToggle.SetEnabled(false); _poolingAdd.SetEnabled(false); _poolingState.text = "Failed: " + error.Message; }
