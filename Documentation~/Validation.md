@@ -1,4 +1,19 @@
-# Audio 0.3.0 validation
+# Audio 0.5.0 validation
+
+**Record version:** 1.2.0 · **Date:** 1 October 2026
+
+The Audio-owned FMOD pooling migration was validated with Unity 6000.6.3f1, FMOD Unity/native 2.03.14 and externally licensed Odin Inspector/Quantum Console. The marked background project resolved God 0.24.0 `c379785cc90797eb52c638d45f9cc8041644ef5b`, Object Pooling 0.4.0 `7114c0725e6361ef7e8c6dc0519167dc8f512bfc` and Audio 0.5.0 `a67c0caae9ea4c69655a7a64611c8ac10c3f1bcd` from Git. Subsequent release edits are documentation only.
+
+- The combined Editor/Play suite passed **98 tests, zero failures/skips**, covering neutral and legacy participants, setup settings preservation and Undo, legacy prefab script identity, Audio contracts, native Settings VCA behavior and existing God layout regressions.
+- The real FMOD probe passed **121 checks** in both an Editor Play session and a Windows x64 IL2CPP player with High stripping. It exercises a child completion component, finite particles waiting for paused FMOD, resume/natural completion, stale leases, 100 reuse cycles, forced return, Audio shutdown and preservation of unrelated event instances.
+- The IL2CPP build succeeded with zero errors and 601 build warnings. The muted player exited successfully. This is ownership/playback-state evidence, without a listening or physical device claim.
+- An atomic `Client.AddAndRemove` migration from the former three releases plus standalone FMOD integration to the new Git candidates passed, including exact Git/version readback, removed integration identity, unchanged open scene state and unchanged brick settings.
+
+Raw evidence is retained in the integration workspace at `.local/AudioPooling/Evidence`: `FinalTests.xml`, `FinalEditorProbe.txt`, `FinalIL2CPPProbe.txt`, `BuildIL2CPP.txt` and `Migration.json`, with their logs. Reproduction utilities are in `Tools~/Validation`. An initial no-graphics window test was rerun with background graphics; an initial player failure exposed disabled fixture defaults and was corrected by explicit marked-fixture enablement and a fresh fixture product identity.
+
+Desktop input, rendered Audio setup acceptance, listening and physical device-loss tests were excluded as requested. The optional setup is disabled by default and does not install or enable Object Pooling automatically. Audio/God assemblies do not reference Object Pooling; God retains the neutral contracts and remains the only mandatory Geurts peer.
+
+## Historical Audio 0.3.0 validation
 
 **Record version:** 1.1.0 · **Date:** 30 September 2026
 
