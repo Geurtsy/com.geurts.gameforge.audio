@@ -21,6 +21,24 @@ namespace Geurts.GameForge.Audio.Editor
             if (value != null && !(value is JObject)) throw new InvalidDataException("Shared audioDefaults must be an object.");
             return (JObject)(value?.DeepClone() ?? new JObject());
         }
+        /// <summary>Reads the explicit optional pooling setup without writing or initialising FMOD.</summary>
+        public static bool ReadFmodPoolingEnabled()
+        {
+            var value = Payload()["fmodObjectPoolingEnabled"];
+            if (value != null && value.Type != JTokenType.Boolean) throw new InvalidDataException("FMOD Object Pooling setup must be a boolean.");
+            return value != null && (bool)value;
+        }
+        /// <summary>Changes only the owned setup flag for the next Audio start, preserving other defaults and the current enabled state.</summary>
+        public static void SetFmodPoolingEnabled(bool enabled)
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Pooling setup is edited only in Edit Mode.");
+            if (enabled && !AudioSetup.PoolingAvailable(out string reason)) throw new InvalidOperationException(reason);
+            var payload = Payload();
+            var current = payload["fmodObjectPoolingEnabled"];
+            if (current != null && current.Type != JTokenType.Boolean) throw new InvalidDataException("Malformed pooling setup was retained.");
+            payload["fmodObjectPoolingEnabled"] = enabled;
+            Store.SaveJson(AudioBrick.PackageId, payload.ToString(Formatting.None));
+        }
         /// <summary>Replaces only six owned default volume/mute fields if their snapshot is still current, preserving foreign data.</summary>
         public static void Save(JObject expected, float[] volumes, bool[] muted)
         {

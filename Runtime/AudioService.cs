@@ -39,6 +39,9 @@ namespace Geurts.GameForge.Audio
         private readonly int[] _pauseCounts = new int[6];
         private readonly Dictionary<SoundDefinition, SnapshotEntry> _snapshots = new Dictionary<SoundDefinition, SnapshotEntry>();
         private readonly List<AudioBankLease> _startupLeases = new List<AudioBankLease>();
+        private readonly List<Geurts.GameForge.ObjectPooling.FMOD.ObjectPoolFmodCompletion> _poolPlayback = new List<Geurts.GameForge.ObjectPooling.FMOD.ObjectPoolFmodCompletion>();
+        /// <summary>Explicit project setup for optional FMOD pooling; defaults to disabled.</summary>
+        public bool FmodObjectPoolingEnabled { get; }
         private readonly Dictionary<string, SoundDefinition> _empty = new Dictionary<string, SoundDefinition>(StringComparer.Ordinal);
         private readonly Dictionary<FMOD.GUID, AudioEventMetadata> _metadata = new Dictionary<FMOD.GUID, AudioEventMetadata>();
         private Dictionary<string, SoundDefinition> _library;
@@ -72,6 +75,10 @@ namespace Geurts.GameForge.Audio
 
         internal AudioService(string defaultPayload = "{}")
         {
+            var pooling = Newtonsoft.Json.Linq.JObject.Parse(defaultPayload)["fmodObjectPoolingEnabled"];
+            if (pooling != null && pooling.Type != Newtonsoft.Json.Linq.JTokenType.Boolean)
+                throw new ArgumentException("FMOD Object Pooling setup must be a boolean.", nameof(defaultPayload));
+            FmodObjectPoolingEnabled = pooling != null && (bool)pooling;
             for (int i = 0; i < _slots.Length; i++) _slots[i] = new Slot();
             _library = _empty;
             Preferences = new AudioPreferences(new BrickSettingsStore(Path.Combine(Application.persistentDataPath, "GeurtsGameForge")), defaultPayload,
@@ -515,6 +522,12 @@ namespace Geurts.GameForge.Audio
         {
             // Completion observers cannot start replacement work while this binding is being torn down.
             SetState(FORGE_AUDIO_STATE.STOPPING);
+            while (_poolPlayback.Count > 0)
+            {
+                var owner = _poolPlayback[_poolPlayback.Count - 1];
+                _poolPlayback.RemoveAt(_poolPlayback.Count - 1);
+                try { if (owner) owner.AudioStopped(); } catch (Exception error) { LogFailure("Pooled FMOD cleanup", error); }
+            }
             Music?.Reset(); Ambience?.Reset();
             Dialogue?.Reset(); _snapshots.Clear();
             _preparation?.Cancel(); _preparation?.Dispose(); _preparation = null;
@@ -537,5 +550,13 @@ namespace Geurts.GameForge.Audio
             AudioAmbienceZone.ServiceStopped(this);
         }
         internal static void LogFailure(string action, Exception error) => ForgeLog.Warning(action + ": " + error.Message, FORGE_AUDIENCE.DEVELOPER, null, "Audio");
+        internal void RegisterPoolPlayback(Geurts.GameForge.ObjectPooling.FMOD.ObjectPoolFmodCompletion owner)
+        {
+            CheckThread();
+            if (_disposed || State == FORGE_AUDIO_STATE.STOPPING || State == FORGE_AUDIO_STATE.STOPPED || State == FORGE_AUDIO_STATE.SERVER_SUPPRESSED)
+                throw new InvalidOperationException("Audio cannot start pooled playback while stopped or server-suppressed.");
+            if (!_poolPlayback.Contains(owner)) _poolPlayback.Add(owner);
+        }
+        internal void UnregisterPoolPlayback(Geurts.GameForge.ObjectPooling.FMOD.ObjectPoolFmodCompletion owner) { CheckThread(); _poolPlayback.Remove(owner); }
     }
 }

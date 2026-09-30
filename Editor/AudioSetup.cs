@@ -10,6 +10,33 @@ namespace Geurts.GameForge.Audio.Editor
     /// <summary>Explicit, targeted setup operations shared by the Audio window and local automation.</summary>
     public static class AudioSetup
     {
+        /// <summary>Checks the installed optional provider without loading banks, installing packages or starting a service.</summary>
+        public static bool PoolingAvailable(out string reason)
+        {
+            foreach (var package in UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages())
+            {
+                if (package.name != "com.geurts.gameforge.objectpooling") continue;
+                if (Version.TryParse(package.version, out var version) && version >= new Version(0, 4, 0))
+                { reason = "Object Pooling " + package.version + " supports the shared lifecycle and completion contracts."; return true; }
+                reason = "Update Object Pooling to 0.4.0 or newer through Game Forge God to enable FMOD pooling."; return false;
+            }
+            reason = "Install Object Pooling through Game Forge God to enable FMOD pooling. Audio works independently."; return false;
+        }
+
+        /// <summary>Adds Audio's completion component to the selected object with Undo; scene and prefab saving remain explicit.</summary>
+        public static void AddPoolingToSelected()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Select and edit a prefab in Edit Mode.");
+            if (!PoolingAvailable(out string reason)) throw new InvalidOperationException(reason);
+            if (!AudioProjectDefaults.ReadFmodPoolingEnabled()) throw new InvalidOperationException("Enable FMOD Object Pooling first.");
+            var selected = Selection.activeGameObject;
+            if (!selected) throw new InvalidOperationException("Select the intended pooled object or open its prefab first.");
+            if (EditorUtility.IsPersistent(selected)) throw new InvalidOperationException("Open the prefab in Prefab Mode before adding its FMOD component.");
+            if (selected.GetComponent<Geurts.GameForge.ObjectPooling.FMOD.ObjectPoolFmodCompletion>()) return;
+            var component = Undo.AddComponent<Geurts.GameForge.ObjectPooling.FMOD.ObjectPoolFmodCompletion>(selected);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(component);
+            EditorUtility.SetDirty(component);
+        }
         /// <summary>Copies the native-created blank template only into an unused project-owned Audio directory.</summary>
         public static string CreateStudioProject(string relativeDirectory)
         {

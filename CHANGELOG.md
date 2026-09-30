@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0
+
+- Own FMOD pooled completion inside Audio and add explicit optional Object Pooling setup, without a peer package or assembly dependency.
+- Preserve the existing component GUID and namespace; move its assembly to Audio with MovedFrom metadata. Its completion API now returns the God-owned FORGE_POOL_COMPLETION_STATE.
+- Release owned pooled FMOD playback on Audio shutdown, provider withdrawal, return, disable and destruction; reject stale generations.
+- Require God 0.23.0; optional Object Pooling cooperation requires 0.4.0.
+
 ## 0.4.0
 
 - Target Unity 6000.6.3f1, use SceneHandle directly for scene-owned voices, and remove deprecated object search and identity APIs.

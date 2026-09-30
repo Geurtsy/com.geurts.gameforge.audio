@@ -33,6 +33,9 @@ namespace Geurts.GameForge.Audio.Editor
         private AudioRecipeDraft _creation = new AudioRecipeDraft();
         private VisualElement _defaultsPanel;
         private string _verifiedBankStamp;
+        private Label _poolingState;
+        private Toggle _poolingToggle;
+        private Button _poolingAdd;
         public static string BankFolder
         {
             get => EditorPrefs.GetString("Geurts.Audio.BankFolder." + Application.dataPath, LocalTool("bankDirectory"));
@@ -67,6 +70,20 @@ namespace Geurts.GameForge.Audio.Editor
             var exportDestination = new TextField("New consumer bundle") { value = "External/Audio/Exports/AudioContent" }; setup.Add(exportDestination);
             setup.Add(Action("Export bank-only consumer bundle", () => ShowResult("Exported " + AudioSetup.ExportConsumerBundle(_project, _bankFolder.value, exportDestination.value))));
             setup.Add(new Button(BrickManagerWindow.Open) { text = "Open Game Forge God", name = "open-game-forge-god" });
+            var pooling = Panel(scroll, "FMOD OBJECT POOLING", "Optional Object Pooling cooperation · applied on the next Audio start");
+            _poolingState = Text("Checking optional Object Pooling…", "audio-pooling-state"); pooling.Add(_poolingState);
+            _poolingToggle = new Toggle("Enable FMOD Object Pooling") { name = "audio-pooling-enabled" };
+            _poolingToggle.RegisterValueChangedCallback(e =>
+            {
+                try { AudioProjectDefaults.SetFmodPoolingEnabled(e.newValue); ShowResult("FMOD pooling setup saved for the next Audio start."); }
+                catch (Exception error) { ShowResult(error.Message); }
+                RefreshPoolingSetup();
+            });
+            pooling.Add(_poolingToggle);
+            _poolingAdd = Action("Add FMOD completion to selected object", () => { AudioSetup.AddPoolingToSelected(); ShowResult("Audio FMOD component added with Undo. Assign its event, save the intended prefab, then select it in the pool definition's Completion Sources and enable Return On Completion."); });
+            _poolingAdd.name = "audio-pooling-add"; pooling.Add(_poolingAdd);
+            pooling.Add(Text("Open the intended pooled prefab in Prefab Mode. Add the component, assign its FMOD event and load the event banks through your Audio setup. Select the component in Object Pooling's Completion Sources and enable Return On Completion. Waiting, paused and failed playback never count as natural completion. Use lifetime or explicit return for loops."));
+            pooling.Add(new Button(BrickManagerWindow.Open) { text = "Open Game Forge God" });
             var catalogue = Panel(scroll, "LIBRARY", "Reusable sound definitions");
             var libraryField = new ObjectField("Sound library") { objectType = typeof(SoundLibrary), allowSceneObjects = false, value = _library };
             libraryField.RegisterValueChangedCallback(e => { _library = e.newValue as SoundLibrary; DrawLibrary(); }); catalogue.Add(libraryField);
@@ -170,6 +187,7 @@ namespace Geurts.GameForge.Audio.Editor
         }
         private void RefreshSetup()
         {
+            RefreshPoolingSetup();
             bool banks = !string.IsNullOrEmpty(_verifiedBankStamp) && _verifiedBankStamp == BankStamp();
             bool project = _project && _project.Validate() == null;
             bool listener = _listener && _listener.isActiveAndEnabled;
@@ -179,6 +197,23 @@ namespace Geurts.GameForge.Audio.Editor
             Color border = banks && bound ? ForgeEditorTheme.Green : ForgeEditorTheme.Border;
             _setup.style.borderLeftColor = _setup.style.borderRightColor = _setup.style.borderTopColor = _setup.style.borderBottomColor = border;
             _setup.style.borderLeftWidth = _setup.style.borderRightWidth = _setup.style.borderTopWidth = _setup.style.borderBottomWidth = 1;
+        }
+        private void RefreshPoolingSetup()
+        {
+            if (_poolingState == null) return;
+            bool available = AudioSetup.PoolingAvailable(out string reason);
+            bool editing = !EditorApplication.isPlayingOrWillChangePlaymode;
+            try
+            {
+                bool enabled = AudioProjectDefaults.ReadFmodPoolingEnabled();
+                _poolingToggle.SetValueWithoutNotify(enabled);
+                _poolingToggle.SetEnabled(editing && (available || enabled));
+                _poolingAdd.SetEnabled(editing && available && enabled);
+                bool running = BrickHost.Current != null && BrickHost.Current.TryGet<IForgeObjectPooling>(out _);
+                _poolingState.text = (available ? "✓" : "□") + " 1. " + reason + "\n" + (enabled ? "✓" : "□") + " 2. Audio pooling setup " + (enabled ? "enabled" : "disabled") + ".\n" + (running ? "✓" : "□") + " 3. Runtime provider " + (running ? "available" : "unavailable; start or enable Object Pooling before spawning") + ".\n" + (!editing ? "Setup editing requires Edit Mode." : !enabled ? "Enable setup to add a component." : "Select the intended object to add its FMOD completion component.");
+            }
+            catch (Exception error)
+            { _poolingToggle.SetEnabled(false); _poolingAdd.SetEnabled(false); _poolingState.text = "Failed: " + error.Message; }
         }
         private string BankStamp()
         {

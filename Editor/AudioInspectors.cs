@@ -4,6 +4,8 @@ using UnityEditor;
 using UnityEngine;
 namespace Geurts.GameForge.Audio.Editor
 {
+    [CustomEditor(typeof(Geurts.GameForge.ObjectPooling.FMOD.ObjectPoolFmodCompletion)), CanEditMultipleObjects]
+    internal sealed class FmodPoolingEditor : AudioSourceEditor { }
     internal abstract class AudioSourceEditor : ForgeThemedEditor
     {
         /// <summary>Preserves Odin multi-edit and Undo while preventing source changes during Play Mode.</summary>

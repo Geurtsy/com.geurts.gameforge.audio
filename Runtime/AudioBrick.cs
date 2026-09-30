@@ -12,7 +12,7 @@ namespace Geurts.GameForge.Audio
         /// <summary>The stable Unity Package Manager identity.</summary>
         public const string PackageId = "com.geurts.gameforge.audio";
         /// <summary>The version shared by the package manifest and God registration.</summary>
-        public const string PackageVersion = "0.4.0";
+        public const string PackageVersion = "0.5.0";
         /// <summary>The full name displayed in Game Forge God.</summary>
         public const string PackageName = "Geurts Game Forge Audio";
 
@@ -34,7 +34,7 @@ namespace Geurts.GameForge.Audio
         public void Start(BrickContext context)
         {
             Stop();
-            ForgeLog.RegisterTopics("Audio", "Audio.Banks", "Audio.Authoring");
+            ForgeLog.RegisterTopics("Audio", "Audio.Banks", "Audio.Authoring", "Audio.FMODPooling");
             _service = new AudioService(context.Settings.Read(PackageId).json);
             _context = context;
             _settingsProvider = new AudioSettingsProvider(_service);

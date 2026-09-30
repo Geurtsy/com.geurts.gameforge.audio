@@ -1,6 +1,6 @@
 # Geurts Game Forge Audio
 
-**Version:** 0.4.0 · **Unity:** 6000.6.3f1 · **Package:** `com.geurts.gameforge.audio`
+**Version:** 0.5.0 · **Unity:** 6000.6.3f1 · **Package:** `com.geurts.gameforge.audio`
 
 FMOD playback ownership, explicit bank preparation, reusable sound definitions, player mixing, music/ambience transitions, dialogue queues and authoring tools. God registration and Audio readiness are separate states. Opening the Audio window or selecting an asset is silent; runtime native work begins only after an explicit bootstrap binding.
 
@@ -8,7 +8,7 @@ This release adds optional transactional Settings integration with actual FMOD r
 
 ## Dependencies and installation
 
-Use God **0.22.0** or newer, FMOD Studio/Unity **2.03.14**, Unity **6000.6.3f1**, licensed Odin Inspector and Quantum Console. Earlier validation used Unity 6000.3.24f1, Odin 4.0.2.4 and Quantum Console 2.6.7. FMOD's real assemblies are `FMODUnity` and `FMODUnityEditor`. Licensed dependencies and native FMOD libraries are supplied separately. God has no FMOD or Audio reference; it is the sole required Geurts peer.
+Use God **0.23.0** or newer, FMOD Studio/Unity **2.03.14**, Unity **6000.6.3f1**, licensed Odin Inspector and Quantum Console. Earlier validation used Unity 6000.3.24f1, Odin 4.0.2.4 and Quantum Console 2.6.7. FMOD's real assemblies are `FMODUnity` and `FMODUnityEditor`. Licensed dependencies and native FMOD libraries are supplied separately. God has no FMOD or Audio reference; it is the sole required Geurts peer.
 
 Install God first from its published Git release, then install or update Audio through Game Forge God. Direct UPM installs use `https://github.com/Geurtsy/com.geurts.gameforge.audio.git#v0.3.0`. Source checkouts are authoring workspaces only. Keep the consumer on its old published Git version while developing; validate a pushed Git candidate, merge to remote main, publish a higher immutable version and update the catalogue before consumer updates. Newtonsoft JSON 3.2.2 preserves unknown preference fields and validates authoring records.
 
@@ -38,3 +38,11 @@ The fixed PowerShell/Studio scripts, schema and native blank project are in [Too
 The export action writes verified banks, their manifest and a Unity content package to an unused `External/Audio/Exports/...` directory. It does not redistribute FMOD, licensed tools or source recordings. A teammate imports the Unity content package, places the exported folder under `External/Audio`, selects its `Build/Desktop` folder and configures the binding. Studio is needed to author/rebuild, not to consume a verified bundle. The isolated acceptance player consumes built banks without an FMOD Studio project; recordings and Studio are not shipped in the player.
 
 Read the consuming project's exact Geurts documentation entry and selected techniques before changing this package. Publishing code, the immutable release and the authoritative catalogue are separate ordered operations.
+
+## Optional FMOD Object Pooling
+
+Audio 0.5.0 contains the former Object Pooling FMOD component. In the Audio window, the FMOD OBJECT POOLING setup checks for Object Pooling 0.4.0 or newer. Enable it explicitly; the project-owned flag applies on the next Audio start. Audio remains independent when Object Pooling is missing, disabled or removed.
+
+Open the intended pooled prefab, add its FMOD completion component through setup, assign its event and prepare its banks. Select the component in the pool definition's Completion Sources and enable Return On Completion. The setup supports Undo and leaves scene/prefab saving explicit. Looping events need lifetime or explicit return.
+
+The component retains its original script GUID and Geurts.GameForge.ObjectPooling.FMOD namespace; Unity MovedFrom identifies the old assembly. Remove com.geurts.gameforge.objectpooling.fmod as part of the package update to prevent duplicate component identities. The new GetCompletion API returns FORGE_POOL_COMPLETION_STATE from God. Existing pool-local IPoolLifecycle and IPoolCompletionSource implementations remain supported.
