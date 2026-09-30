@@ -1,5 +1,6 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using Geurts.GameForge.God;
+using System;
 using UnityEngine.Scripting;
 
 namespace Geurts.GameForge.Audio
@@ -25,7 +26,9 @@ namespace Geurts.GameForge.Audio
         public string[] Dependencies => new[] { BrickHost.GodId };
 
         private AudioService _service;
-        private ForgeSettingsProviderConnection _settingsConnection;
+        private IDisposable _settingsRegistration;
+        private BrickContext _context;
+        private AudioSettingsProvider _settingsProvider;
         /// <summary>Publishes scoped Audio capabilities; native preparation waits for an explicit runtime binding.</summary>
         /// <param name="context">The God-owned lifecycle context that owns these capability registrations.</param>
         public void Start(BrickContext context)
@@ -33,13 +36,14 @@ namespace Geurts.GameForge.Audio
             Stop();
             ForgeLog.RegisterTopics("Audio", "Audio.Banks", "Audio.Authoring");
             _service = new AudioService(context.Settings.Read(PackageId).json);
-            var settingsService = _service;
+            _context = context;
+            _settingsProvider = new AudioSettingsProvider(_service);
             context.Subscribe<CapabilityChanged>(change =>
             {
-                if (change.Contract == typeof(IForgeSettingsProviderRegistry)) settingsService.SetSettingsControl(change.Available);
+                if (change.Contract == typeof(IForgeSettingsProviderRegistry)) RefreshSettingsRegistration();
             });
-            _service.SetSettingsControl(context.TryGet<IForgeSettingsProviderRegistry>(out _));
-            _settingsConnection = new ForgeSettingsProviderConnection(context, new AudioSettingsProvider(_service));
+            RefreshSettingsRegistration();
+            _service.StateChanged += OnAudioStateChanged;
             context.Provide<IForgeAudioPlayback>(_service);
             context.Provide<IForgeAudioPreferences>(_service.Preferences);
             var owned = _service;
@@ -52,6 +56,26 @@ namespace Geurts.GameForge.Audio
         }
 
         /// <summary>Releases this brick's playback, banks and preferences safely, including repeated shutdown.</summary>
-        public void Stop() { _settingsConnection?.Dispose(); _settingsConnection = null; _service?.Dispose(); _service = null; }
+        public void Stop()
+        {
+            if (_service != null) _service.StateChanged -= OnAudioStateChanged;
+            _settingsRegistration?.Dispose(); _settingsRegistration = null;
+            _context = null; _settingsProvider = null;
+            _service?.Dispose(); _service = null;
+        }
+
+        private void OnAudioStateChanged(FORGE_AUDIO_STATE state)
+        {
+            // One scoped token is refreshed when real banks become ready, so Settings can activate saved values.
+            if (state == FORGE_AUDIO_STATE.READY) RefreshSettingsRegistration();
+        }
+        private void RefreshSettingsRegistration()
+        {
+            if (_service == null || _context == null) return;
+            _settingsRegistration?.Dispose(); _settingsRegistration = null;
+            bool available = _context.TryGet<IForgeSettingsProviderRegistry>(out var registry);
+            _service.SetSettingsControl(available);
+            if (available) _settingsRegistration = registry.Register(_settingsProvider);
+        }
     }
 }

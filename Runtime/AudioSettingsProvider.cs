@@ -29,7 +29,7 @@ namespace Geurts.GameForge.Audio
                 var definition = new ForgeSettingDescriptor("geurts.audio." + names[i] + "Volume", Owner, labels[i],
                     "FMOD category VCA gain. Zero is silent. Applies only after Apply; snapshots and focus envelopes remain separate.",
                     ForgeSettingValue.Float(service.Preferences.AuthoredDefault(category)), "Audio", 0, 1,
-                    timing: FORGE_SETTING_TIMING.AFTER_APPLY, order: i, uiHint: "Slider", categoryLabel: "Sound");
+                    timing: FORGE_SETTING_TIMING.AFTER_APPLY, order: i, uiHint: "slider", categoryLabel: "Sound");
                 registrations[i] = new ForgeSettingRegistration(definition, new VolumeAdapter(service, category));
             }
             Settings = Array.AsReadOnly(registrations);

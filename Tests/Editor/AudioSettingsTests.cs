@@ -30,6 +30,7 @@ namespace Geurts.GameForge.Audio.Tests
                 registry.Register(new AudioBrick());
                 if (!settingsFirst) registry.Register(peer);
                 Assert.That(peer.Provider.Settings.Count, Is.EqualTo(6));
+                Assert.That(peer.Provider.Settings.All(s => s.Definition.UiHint == "slider"), Is.True);
                 Assert.That(peer.Provider.Settings.Select(s => s.Definition.Id).Distinct().Count(), Is.EqualTo(6));
                 Assert.That(peer.Provider.Settings.All(s => s.Adapter.Read() == null), Is.True);
                 Assert.That(peer.Provider.Settings.All(s => s.Adapter.UnavailableReason(s.Definition).Contains("Prepare Audio")), Is.True);
@@ -90,7 +91,7 @@ namespace Geurts.GameForge.Audio.Tests
         private static void Check(FMOD.RESULT result) => Assert.That(result, Is.EqualTo(FMOD.RESULT.OK));
         private sealed class SettingsPeer : IBrick, IForgeSettingsProviderRegistry
         {
-            public string Id => "test.settings"; public string DisplayName => "Test Settings registry"; public string Version => "1.0.0"; public string[] Dependencies => new[] { BrickHost.GodId };
+            public string Id => "com.geurts.gameforge.audio.testsettings"; public string DisplayName => "Test Settings registry"; public string Version => "1.0.0"; public string[] Dependencies => new[] { BrickHost.GodId };
             public IForgeSettingsProvider Provider; public bool WithdrawnWhileAlive;
             public void Start(BrickContext context) { context.Provide<IForgeSettingsProviderRegistry>(this); }
             public void Stop() { }
