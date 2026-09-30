@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0
+
+- Target Unity 6000.6.3f1, use SceneHandle directly for scene-owned voices, and remove deprecated object search and identity APIs.
+
 ## 0.3.0
 
 - Fix Unity import rejecting Studio-normalized numeric JSON (1 versus 1.0), while preserving actual recipe-drift rejection.

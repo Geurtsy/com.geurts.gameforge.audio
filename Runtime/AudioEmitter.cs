@@ -33,7 +33,7 @@ namespace Geurts.GameForge.Audio
         { _registered.RemoveAll(item => !item); foreach (var emitter in _registered.ToArray()) if (emitter && emitter.isActiveAndEnabled) emitter.TryAuto(service); }
         internal static void RestoreRegistry(AudioService service)
         {
-            foreach (var emitter in UnityEngine.Object.FindObjectsByType<AudioEmitter>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            foreach (var emitter in UnityEngine.Object.FindObjectsByType<AudioEmitter>(FindObjectsInactive.Exclude))
                 if (emitter.isActiveAndEnabled && !_registered.Contains(emitter)) _registered.Add(emitter);
             ServiceReady(service);
         }

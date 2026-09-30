@@ -1,6 +1,6 @@
 # Geurts Game Forge Audio
 
-**Version:** 0.3.0 · **Unity:** 6000.3 LTS · **Package:** `com.geurts.gameforge.audio`
+**Version:** 0.4.0 · **Unity:** 6000.6.3f1 · **Package:** `com.geurts.gameforge.audio`
 
 FMOD playback ownership, explicit bank preparation, reusable sound definitions, player mixing, music/ambience transitions, dialogue queues and authoring tools. God registration and Audio readiness are separate states. Opening the Audio window or selecting an asset is silent; runtime native work begins only after an explicit bootstrap binding.
 
@@ -8,7 +8,7 @@ This release adds optional transactional Settings integration with actual FMOD r
 
 ## Dependencies and installation
 
-Use God **0.20.0**, FMOD Studio/Unity **2.03.14**, Unity **6000.3**, licensed Odin Inspector and Quantum Console. The validated installations are Unity 6000.3.24f1, Odin 4.0.2.4 and Quantum Console 2.6.7. FMOD's real assemblies are `FMODUnity` and `FMODUnityEditor`. Licensed dependencies and native FMOD libraries are supplied separately. God has no FMOD or Audio reference; it is the sole required Geurts peer.
+Use God **0.20.0** or newer, FMOD Studio/Unity **2.03.14**, Unity **6000.6.3f1**, licensed Odin Inspector and Quantum Console. Earlier validation used Unity 6000.3.24f1, Odin 4.0.2.4 and Quantum Console 2.6.7. FMOD's real assemblies are `FMODUnity` and `FMODUnityEditor`. Licensed dependencies and native FMOD libraries are supplied separately. God has no FMOD or Audio reference; it is the sole required Geurts peer.
 
 Install God first from its published Git release, then install or update Audio through Game Forge God. Direct UPM installs use `https://github.com/Geurtsy/com.geurts.gameforge.audio.git#v0.3.0`. Source checkouts are authoring workspaces only. Keep the consumer on its old published Git version while developing; validate a pushed Git candidate, merge to remote main, publish a higher immutable version and update the catalogue before consumer updates. Newtonsoft JSON 3.2.2 preserves unknown preference fields and validates authoring records.
 

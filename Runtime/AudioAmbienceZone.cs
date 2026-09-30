@@ -33,7 +33,7 @@ namespace Geurts.GameForge.Audio
         internal static void RestoreRegistry()
         {
             _zones.RemoveAll(zone => !zone || !zone.isActiveAndEnabled);
-            foreach (var zone in UnityEngine.Object.FindObjectsByType<AudioAmbienceZone>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            foreach (var zone in UnityEngine.Object.FindObjectsByType<AudioAmbienceZone>(FindObjectsInactive.Exclude))
                 if (zone.isActiveAndEnabled && !_zones.Contains(zone)) zone.OnEnable();
             _lastService = null; _desired = null; RefreshDesired();
         }

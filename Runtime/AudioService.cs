@@ -24,7 +24,7 @@ namespace Geurts.GameForge.Audio
             public EventInstance Instance;
             public SoundDefinition Sound;
             public UnityEngine.Object Owner;
-            public int Scene;
+            public SceneHandle Scene;
             public bool Persistent;
             public AudioBankLease Banks;
             public Action<AudioHandle, AUDIO_COMPLETION_REASON> Completed;
@@ -229,7 +229,7 @@ namespace Geurts.GameForge.Audio
                 slot.EmitterGain = request.EmitterGain; slot.RequestGain = request.Gain; slot.Envelope = request.Envelope;
                 var component = request.Owner as Component;
                 var gameObject = request.Owner as GameObject;
-                slot.Scene = component ? component.gameObject.scene.handle : gameObject ? gameObject.scene.handle : 0;
+                slot.Scene = component ? component.gameObject.scene.handle : gameObject ? gameObject.scene.handle : SceneHandle.None;
                 ActiveCount++;
                 handle = new AudioHandle(_generation, free, slot.Generation);
                 return Result(FORGE_AUDIO_STATUS.ACCEPTED);

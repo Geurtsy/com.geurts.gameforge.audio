@@ -23,7 +23,7 @@ namespace Geurts.GameForge.Audio
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void RestoreRegistry()
         {
-            foreach (var binding in UnityEngine.Object.FindObjectsByType<AudioBootstrapBinding>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            foreach (var binding in UnityEngine.Object.FindObjectsByType<AudioBootstrapBinding>(FindObjectsInactive.Exclude))
                 if (binding.isActiveAndEnabled && !_bindings.Contains(binding)) _bindings.Add(binding);
             var service = AudioService.Current;
             if (service != null) BindRegistered(service);
