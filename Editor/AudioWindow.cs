@@ -18,7 +18,7 @@ namespace Geurts.GameForge.Audio.Editor
         private SoundDefinition _selected;
         private string _search = string.Empty;
         private AudioContentImport.Draft _draft;
-        private Label _status, _result, _previewResult;
+        private Label _status, _result, _previewResult, _mixOwnership;
         private VisualElement _libraryRows, _authoring, _mix;
         private IVisualElementScheduledItem _refresh;
         private readonly Slider[] _volumes = new Slider[6];
@@ -123,7 +123,8 @@ namespace Geurts.GameForge.Audio.Editor
                 _defaultsPanel.Add(Action("Save project defaults", () => { AudioProjectDefaults.Save(defaults, volumes, mutes); defaults = AudioProjectDefaults.Read(); ShowResult("Shared Audio defaults saved. Existing player overrides were retained."); }));
             }
             catch (Exception error) { _defaultsPanel.Add(new HelpBox(error.Message, HelpBoxMessageType.Error)); }
-            _mix = Panel(scroll, "PLAYER MIX", "Immediate preferences · saved to this player's data");
+            _mixOwnership = Text(string.Empty); scroll.Add(_mixOwnership);
+            _mix = Panel(scroll, "PLAYER MIX", "Standalone player preferences");
             for (int i = 0; i < 6; i++)
             {
                 var category = (FORGE_AUDIO_CATEGORY)i;
@@ -158,7 +159,9 @@ namespace Geurts.GameForge.Audio.Editor
             var service = AudioService.Current;
             _status.text = service == null ? "Audio unavailable" : service.State + " / " + service.ActiveCount + " owned instances / " + service.BankCount + " owned banks / preferences " + service.Preferences.SaveState;
             _authoring.SetEnabled(!EditorApplication.isPlayingOrWillChangePlaymode && (_job == null || _job.Finished));
-            _mix.SetEnabled(Application.isPlaying && service != null);
+            bool settingsOwnMix = BrickHost.Current != null && BrickHost.Current.TryGet<IForgeSettingsProviderRegistry>(out _);
+            _mixOwnership.text = settingsOwnMix ? "The Settings System controls sound levels. Use its Sound settings and Apply." : "Player mix changes apply immediately and save to this player's data.";
+            _mix.SetEnabled(Application.isPlaying && service != null && !settingsOwnMix);
             _defaultsPanel.SetEnabled(!EditorApplication.isPlayingOrWillChangePlaymode);
             _previewResult.text = AudioPreview.LastResult;
             if (service != null) for (int i = 0; i < 6; i++) { _volumes[i].SetValueWithoutNotify(service.Preferences.GetVolume((FORGE_AUDIO_CATEGORY)i)); _mutes[i].SetValueWithoutNotify(service.Preferences.GetMuted((FORGE_AUDIO_CATEGORY)i)); }

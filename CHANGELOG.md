@@ -3,10 +3,10 @@
 ## 0.3.0
 
 - Fix Unity import rejecting Studio-normalized numeric JSON (1 versus 1.0), while preserving actual recipe-drift rejection.
-
 - Add optional transactional Settings provider for six native FMOD category VCA gains, with real backend readback, checked Apply/Restore and cancellation.
 - Keep standalone Audio preference files dormant while Settings owns the mix; provider arrival and withdrawal never rewrite native gains or saved files.
 - Move focus attenuation to Audio-owned instance envelopes so it cannot compete with Settings VCA ownership.
+- Disable the standalone Player Mix editor controls and explain where to apply sound settings while the Settings System owns the mix.
 - Require God 0.20.0 neutral Settings contracts.
 - Extend native-backed and isolated Windows acceptance coverage.
 
