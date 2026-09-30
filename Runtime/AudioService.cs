@@ -43,7 +43,7 @@ namespace Geurts.GameForge.Audio
         internal IAudioBackend Backend => _backend;
         private AudioBootstrapBinding _binding;
         private Component _activeListener;
-        private AudioConfiguration _project;
+        private AudioProjectConfiguration _project;
         private CancellationTokenSource _preparation;
         private AudioDriver _driver;
         private double _nextMaintenance;
@@ -62,7 +62,7 @@ namespace Geurts.GameForge.Audio
         public string LastError { get; private set; } = string.Empty;
         public int ActiveCount { get; private set; }
         public int BankCount => _backend?.BankCount ?? 0;
-        public AudioConfiguration Project => _project;
+        public AudioProjectConfiguration Project => _project;
         public long BindingRevision { get; private set; }
         public event Action<FORGE_AUDIO_STATE> StateChanged;
         internal bool SettingsControlled { get; private set; }

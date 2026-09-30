@@ -14,7 +14,7 @@ namespace Geurts.GameForge.Audio.Tests
         public void CoreHasNoFmodAssemblyReferenceAndNewConfigurationDefaultsToUnity()
         {
             Assert.That(typeof(AudioService).Assembly.GetReferencedAssemblies().Select(item => item.Name), Has.None.StartsWith("FMOD"));
-            var configuration = ScriptableObject.CreateInstance<AudioConfiguration>();
+            var configuration = ScriptableObject.CreateInstance<AudioProjectConfiguration>();
             try { Assert.That(configuration.BackendId, Is.EqualTo(AudioBackends.UnityId)); }
             finally { UnityEngine.Object.DestroyImmediate(configuration); }
         }
@@ -22,7 +22,7 @@ namespace Geurts.GameForge.Audio.Tests
         [Test, Category("AudioHeadless")]
         public void UnityRejectsMissingClipAndSnapshotWithoutDiscardingReferences()
         {
-            var configuration = ScriptableObject.CreateInstance<AudioConfiguration>(); var library = ScriptableObject.CreateInstance<SoundLibrary>();
+            var configuration = ScriptableObject.CreateInstance<AudioProjectConfiguration>(); var library = ScriptableObject.CreateInstance<SoundLibrary>();
             var sound = ScriptableObject.CreateInstance<AudioSoundDefinition>();
             var listenerObject = new GameObject("audio_validation_listener"); var listener = listenerObject.AddComponent<AudioListener>();
             try

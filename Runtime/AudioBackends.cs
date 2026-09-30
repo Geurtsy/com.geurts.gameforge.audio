@@ -20,9 +20,9 @@ namespace Geurts.GameForge.Audio
         /// <summary>Chooses an explicitly assigned listener of this backend's supported type without creating one.</summary>
         Component ResolveListener(Component preferred, Component[] additional);
         /// <summary>Checks selected backend assignments without starting playback or mutating assets.</summary>
-        string Validate(AudioConfiguration configuration, Component listener);
+        string Validate(AudioProjectConfiguration configuration, Component listener);
         /// <summary>Acquires only backend-owned resources, under the explicit bootstrap runtime root.</summary>
-        Task Initialize(AudioConfiguration configuration, Component listener, Transform root, CancellationToken cancellation);
+        Task Initialize(AudioProjectConfiguration configuration, Component listener, Transform root, CancellationToken cancellation);
         /// <summary>Acquires a scoped preparation interest without starting a sound.</summary>
         Task<IDisposable> PrepareSound(AudioSoundDefinition sound, CancellationToken cancellation);
         /// <summary>Creates one owned voice; partial failures must release their resources.</summary>
@@ -70,7 +70,7 @@ namespace Geurts.GameForge.Audio
         public static IAudioBackend Create(string id)
         {
             if (id == UnityId) return new UnityAudioBackend();
-            foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies().Where(item => item.GetName().Name.StartsWith("Geurts.GameForge.Audio.", StringComparison.Ordinal)))
+            foreach (var assembly in UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies().Where(item => item.GetName().Name.StartsWith("Geurts.GameForge.Audio.", StringComparison.Ordinal)))
             {
                 Type[] types;
                 try { types = assembly.GetTypes(); }

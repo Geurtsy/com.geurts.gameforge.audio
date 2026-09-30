@@ -22,7 +22,7 @@ namespace Geurts.GameForge.Audio
         public int BankCount => 0;
         public bool ListenerReady => _listener && _listener.isActiveAndEnabled && _listeners.Count(item => item && item.isActiveAndEnabled) == 1;
         public Component ResolveListener(Component preferred, Component[] additional) => preferred as AudioListener ?? additional?.OfType<AudioListener>().FirstOrDefault();
-        public string Validate(AudioConfiguration configuration, Component listener)
+        public string Validate(AudioProjectConfiguration configuration, Component listener)
         {
             string error = configuration.ValidateShared(); if (error != null) return error;
             if (!(listener is AudioListener unityListener) || !unityListener.isActiveAndEnabled) return "Assign an enabled Unity AudioListener to this backend's bootstrap binding.";
@@ -36,7 +36,7 @@ namespace Geurts.GameForge.Audio
             }
             return null;
         }
-        public Task Initialize(AudioConfiguration configuration, Component listener, Transform root, CancellationToken cancellation)
+        public Task Initialize(AudioProjectConfiguration configuration, Component listener, Transform root, CancellationToken cancellation)
         { cancellation.ThrowIfCancellationRequested(); _root = root; _listener = listener as AudioListener; RefreshListeners(); UnityEngine.SceneManagement.SceneManager.sceneLoaded += SceneLoaded; UnityEngine.SceneManagement.SceneManager.sceneUnloaded += SceneUnloaded; return Task.CompletedTask; }
         private void RefreshListeners() => _listeners = UnityEngine.Object.FindObjectsByType<AudioListener>(FindObjectsInactive.Exclude);
         private void SceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode) => RefreshListeners();

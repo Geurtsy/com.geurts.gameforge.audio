@@ -43,9 +43,9 @@ namespace Geurts.GameForge.Audio
         public bool ListenerReady => _listener && _listener.isActiveAndEnabled && StudioListener.ListenerCount == 1;
         public Component ResolveListener(Component preferred, Component[] additional) => preferred as StudioListener ?? additional?.OfType<StudioListener>().FirstOrDefault();
         public string Limitations => "FMOD requires licensed Unity integration 2.03.14 and authored Studio banks/events/VCAs. AudioClips are separate assignments. The vendor RuntimeManager uses DontDestroyOnLoad internally; Audio does not create, patch or dispose that shared vendor lifetime. Snapshot readback excludes downstream snapshot modulation.";
-        internal static AudioProjectDefinition Configuration(AudioConfiguration configuration) => configuration as AudioProjectDefinition ?? configuration.BackendConfigurations.OfType<AudioProjectDefinition>().FirstOrDefault();
+        internal static AudioProjectDefinition Configuration(AudioProjectConfiguration configuration) => configuration as AudioProjectDefinition ?? configuration.BackendConfigurations.OfType<AudioProjectDefinition>().FirstOrDefault();
         internal static SoundDefinition Assignment(AudioSoundDefinition sound) => sound as SoundDefinition ?? sound.BackendAssignments.OfType<SoundDefinition>().FirstOrDefault();
-        public string Validate(AudioConfiguration configuration, Component listener)
+        public string Validate(AudioProjectConfiguration configuration, Component listener)
         {
             string error = configuration.ValidateShared(); if (error != null) return error;
             var project = Configuration(configuration);
@@ -61,7 +61,7 @@ namespace Geurts.GameForge.Audio
             }
             return null;
         }
-        public async Task Initialize(AudioConfiguration configuration, Component listener, Transform root, CancellationToken cancellation)
+        public async Task Initialize(AudioProjectConfiguration configuration, Component listener, Transform root, CancellationToken cancellation)
         {
             _project = Configuration(configuration); _listener = listener as StudioListener;
             _banks = new AudioBanks { ContentChanged = _metadata.Clear };

@@ -21,7 +21,7 @@ namespace Geurts.GameForge.Audio.Editor
     /// <summary>Shared setup, backend selection and actual owned volume inspection.</summary>
     public sealed class AudioWindow : EditorWindow
     {
-        private AudioConfiguration _configuration;
+        private AudioProjectConfiguration _configuration;
         private Component _listener;
         private IAudioEditorPanel _panel;
         private Label _status, _result, _mixOwnership;
@@ -41,8 +41,8 @@ namespace Geurts.GameForge.Audio.Editor
             _status = Text(scroll, "Audio " + AudioBrick.PackageVersion, "audio_status");
             Text(scroll, "New configurations use Unity AudioClips. Existing FMOD definitions retain FMOD. Backend assignments are separate and retained when switching.");
             _editable = new VisualElement(); scroll.Add(_editable);
-            var configuration = new ObjectField("Audio configuration") { objectType = typeof(AudioConfiguration), value = _configuration, allowSceneObjects = false, name = "audio_configuration" };
-            configuration.RegisterValueChangedCallback(e => { _configuration = e.newValue as AudioConfiguration; CreateGUI(); }); _editable.Add(configuration);
+            var configuration = new ObjectField("Audio configuration") { objectType = typeof(AudioProjectConfiguration), value = _configuration, allowSceneObjects = false, name = "audio_configuration" };
+            configuration.RegisterValueChangedCallback(e => { _configuration = e.newValue as AudioProjectConfiguration; CreateGUI(); }); _editable.Add(configuration);
             var listener = new ObjectField("Bootstrap listener") { objectType = typeof(Component), value = _listener, allowSceneObjects = true, name = "audio_listener" };
             listener.RegisterValueChangedCallback(e => _listener = e.newValue as Component); _editable.Add(listener);
             var backend = new DropdownField("Backend", new System.Collections.Generic.List<string> { "Unity audio", "FMOD" }, _configuration && _configuration.BackendId == AudioBackends.FmodId ? 1 : 0) { name = "audio_backend" };
@@ -76,7 +76,7 @@ namespace Geurts.GameForge.Audio.Editor
             });
             Button(_editable, "Install optional FMOD integration", () => AudioSetup.InstallFmod());
             var installedPanel = TypeCache.GetTypesDerivedFrom<IAudioEditorPanel>().FirstOrDefault(type => !type.IsAbstract && type.GetConstructor(Type.EmptyTypes) != null);
-            if (installedPanel != null) { _panel = (IAudioEditorPanel)Activator.CreateInstance(installedPanel); var panelRoot = new VisualElement { name = "audio_fmod_setup" }; scroll.Add(panelRoot); _panel.Build(panelRoot, this); }
+            if (installedPanel != null) { _panel = (IAudioEditorPanel)Activator.CreateInstance(installedPanel); var panelRoot = new VisualElement { name = "audio_fmod_setup" }; _editable.Add(panelRoot); _panel.Build(panelRoot, this); }
             else Text(scroll, "FMOD authoring and native validation controls appear here after the optional integration is installed.");
             Button(_editable, "Add shared Audio completion to selected pooled object", () => AudioSetup.AddPoolingToSelected());
             Text(_editable, "Object Pooling is optional. The shared completion component plays the selected Audio backend and returns natural completion separately from pause, stop and failure. FMOD's legacy native completion component remains in its integration panel.");

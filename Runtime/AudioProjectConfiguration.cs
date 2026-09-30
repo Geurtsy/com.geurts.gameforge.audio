@@ -6,7 +6,7 @@ namespace Geurts.GameForge.Audio
 {
     /// <summary>Shared configuration. Empty new configurations select Unity; legacy FMOD subclasses retain FMOD.</summary>
     [CreateAssetMenu(menuName = "Geurts Game Forge/Audio/Unity Configuration")]
-    public class AudioConfiguration : ScriptableObject
+    public class AudioProjectConfiguration : ScriptableObject
     {
         [SerializeField, ReadOnly, Tooltip("Explicit backend selection. Empty legacy FMOD assets retain FMOD.")] private string backendId;
         [Required, Tooltip("Shared sound identities and separate backend assignments.")] public SoundLibrary Library;

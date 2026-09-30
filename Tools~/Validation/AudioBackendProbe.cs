@@ -23,7 +23,7 @@ public sealed class AudioBackendProbe : MonoBehaviour
     private GameObject _bootstrap, _owner;
     private AudioBootstrapBinding _binding;
     private AudioSoundDefinition _sound;
-    private AudioConfiguration _configuration;
+    private AudioProjectConfiguration _configuration;
     private float _deadline;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] private static void Reset() { Complete = false; Failure = null; }
     private IEnumerator Start()
@@ -53,7 +53,7 @@ public sealed class AudioBackendProbe : MonoBehaviour
     {
         yield return null;
         _service = AudioService.Current; Check(_service != null, "God owns the running production Audio service");
-        _configuration = Asset<AudioConfiguration>(); _sound = Asset<AudioSoundDefinition>(); var library = Asset<SoundLibrary>();
+        _configuration = Asset<AudioProjectConfiguration>(); _sound = Asset<AudioSoundDefinition>(); var library = Asset<SoundLibrary>();
         _sound.Id = "validation_clip"; _sound.Category = FORGE_AUDIO_CATEGORY.INTERFACE;
         _sound.Clip = AudioClip.Create("validation_tone", 44100, 1, 44100, false); _assets.Add(_sound.Clip);
         var samples = new float[44100]; for (int i = 0; i < samples.Length; i++) samples[i] = .01f * Mathf.Sin(i * 2 * Mathf.PI * 440 / 44100); _sound.Clip.SetData(samples, 0);

@@ -15,7 +15,7 @@ namespace Geurts.GameForge.Audio
 
     [CreateAssetMenu(menuName = "Geurts Game Forge/Audio/Project Definition")]
     [UnityEngine.Scripting.APIUpdating.MovedFrom(true, sourceNamespace: "Geurts.GameForge.Audio", sourceAssembly: "Geurts.GameForge.Audio", sourceClassName: "AudioProjectDefinition")]
-    public sealed class AudioProjectDefinition : AudioConfiguration
+    public sealed class AudioProjectDefinition : AudioProjectConfiguration
     {
         [BoxGroup("Banks"), Tooltip("Prepared in order before Audio becomes ready. Put master/strings metadata first.")] public AudioBankGroup[] StartupGroups = Array.Empty<AudioBankGroup>();
         [BoxGroup("Banks"), Tooltip("Available groups prepared explicitly by owners/controllers before use.")] public AudioBankGroup[] OptionalGroups = Array.Empty<AudioBankGroup>();

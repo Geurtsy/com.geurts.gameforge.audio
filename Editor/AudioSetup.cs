@@ -20,10 +20,10 @@ namespace Geurts.GameForge.Audio.Editor
             if (!PackageOperations.instance.Begin(new[] { job }, true)) throw new InvalidOperationException("God's package queue is busy. Review its operation status and retry.");
         }
         /// <summary>Creates one Unity configuration and library at an explicitly chosen project path.</summary>
-        public static AudioConfiguration CreateConfiguration()
+        public static AudioProjectConfiguration CreateConfiguration()
         {
             RequireEdit(); string path = EditorUtility.SaveFilePanelInProject("Create Unity Audio configuration", "audio_configuration", "asset", "Choose a project-owned Audio folder", "Assets/Resources/GeurtsGameForge/Audio"); if (string.IsNullOrEmpty(path)) return null;
-            var configuration = ScriptableObject.CreateInstance<AudioConfiguration>(); var library = ScriptableObject.CreateInstance<SoundLibrary>(); library.name = "sound_library";
+            var configuration = ScriptableObject.CreateInstance<AudioProjectConfiguration>(); var library = ScriptableObject.CreateInstance<SoundLibrary>(); library.name = "sound_library";
             AssetDatabase.CreateAsset(configuration, path); AssetDatabase.AddObjectToAsset(library, configuration); configuration.Library = library; EditorUtility.SetDirty(configuration); AssetDatabase.SaveAssetIfDirty(configuration); return configuration;
         }
         /// <summary>Creates a definition from a selected clip without changing any library or scene.</summary>
@@ -34,7 +34,7 @@ namespace Geurts.GameForge.Audio.Editor
             var sound = ScriptableObject.CreateInstance<AudioSoundDefinition>(); sound.Id = System.Text.RegularExpressions.Regex.Replace(clip.name.ToLowerInvariant(), "[^a-z0-9]+", "_").Trim('_'); if (string.IsNullOrEmpty(sound.Id)) sound.Id = "new_sound"; sound.DisplayName = clip.name; sound.Clip = clip; AssetDatabase.CreateAsset(sound, path); return sound;
         }
         /// <summary>Updates only the selected bootstrap binding with Undo and leaves scene saving to its owner.</summary>
-        public static void BindSelected(GameObject owner, AudioConfiguration configuration, Component listener)
+        public static void BindSelected(GameObject owner, AudioProjectConfiguration configuration, Component listener)
         {
             RequireEdit(); if (!owner || EditorUtility.IsPersistent(owner) || !configuration) throw new InvalidOperationException("Select a bootstrap scene object and Audio configuration.");
             using (var backend = AudioBackends.Create(configuration.BackendId)) { string error = backend.Validate(configuration, listener); if (error != null) throw new InvalidOperationException(error); }
