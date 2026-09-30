@@ -1,0 +1,35 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using Geurts.GameForge.God;
+using Sirenix.OdinInspector;
+using UnityEngine;
+
+namespace Geurts.GameForge.Audio
+{
+    /// <summary>Explicit menu events, no EventSystem or input bindings. Accepted one-shots survive view closure.</summary>
+    [AddComponentMenu("Geurts Game Forge/Audio/Interface Binding")]
+    public sealed class AudioInterfaceBinding : MonoBehaviour
+    {
+        public SoundDefinition ClickSound, ConfirmSound, BackSound;
+        public bool HoverEnabled;
+        [ShowIf(nameof(HoverEnabled))] public SoundDefinition HoverSound;
+        private readonly double[] _last = { double.NegativeInfinity, double.NegativeInfinity, double.NegativeInfinity, double.NegativeInfinity };
+        [ShowInInspector, ReadOnly] public string LastResult { get; private set; } = "Not requested";
+        /// <summary>Submits the configured click cue with per-view repeat throttling.</summary>
+        public void Click() => Play(ClickSound, 0);
+        /// <summary>Submits the configured confirmation cue with per-view repeat throttling.</summary>
+        public void Confirm() => Play(ConfirmSound, 1);
+        /// <summary>Submits the configured back cue with per-view repeat throttling.</summary>
+        public void Back() => Play(BackSound, 2);
+        /// <summary>Submits the hover cue only when explicitly enabled; default hover behavior is silent.</summary>
+        public void Hover() { if (HoverEnabled) Play(HoverSound, 3); }
+        private void Play(SoundDefinition sound, int cue)
+        {
+            if (!sound || sound.Category != FORGE_AUDIO_CATEGORY.INTERFACE || sound.Loop || sound.Spatial) { LastResult = "INVALID_CONFIGURATION"; return; }
+            double now = Time.realtimeSinceStartupAsDouble;
+            if (now - _last[cue] < .05) { LastResult = "Repeat throttled"; return; }
+            var result = AudioService.Current?.PlayOneShot(new ForgeAudioRequest(sound.Id)) ?? new ForgeAudioResult(FORGE_AUDIO_STATUS.AUDIO_UNAVAILABLE);
+            if (result.Accepted) _last[cue] = now;
+            LastResult = result.Status.ToString();
+        }
+    }
+}

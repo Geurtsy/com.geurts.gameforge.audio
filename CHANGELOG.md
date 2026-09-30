@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.2.2 - Unreleased
+
+- Reference Newtonsoft JSON explicitly from the Editor test assembly so Unity can compile the preference contract tests.
+- Require God 0.18.0 to retain newer main changes alongside the neutral Audio contracts.
+- Merge the implementation as an incomplete preview at the user's request; player and runtime acceptance gates remain open.
+
+## 0.2.1 - Unreleased
+
+- Fix Unity's duplicate test-runner assembly references by retaining the TestAssemblies designation and removing its redundant explicit UnityEditor.TestRunner and UnityEngine.TestRunner entries.
+- Keep this local Audio implementation an incomplete, unpublished preview.
+
+## 0.2.0 - Unreleased
+
+- Implement FMOD-owned playback, explicit bank leases, generation-safe handles, content validation and bootstrap/emitter authoring.
+- Require God 0.18.0 neutral Audio contracts and FMOD Unity 2.03.14.
+- Add player preference persistence, independent mute/volume, nested pause leases, focus fading, bounded Music/Ambience controllers and ordered Dialogue queues with optional authored snapshot ducking.
+- Add themed inspectors, an Audio workspace, silent metadata validation, isolated explicit preview, editable recipe drafts, targeted setup, stable-GUID Unity imports and bank-only bundle export.
+- Add six native Studio authoring templates with a 100 ms release envelope, source/target ownership checks, complete build hashes, a native-created blank project and a JSON schema. Randomised no-repeat authoring remains explicitly unsupported.
+- Add classified Quantum Console commands and optional God health/inspection registrations.
+- Record real FMOD CLI/file-output checks separately from pending Unity tests, unrun player/performance checks and user-excluded desktop interaction. This update remains an incomplete preview and has not been published.
+
 ## 0.1.0 — 2026-09-29
 
 - Establish the standalone Audio starter package.

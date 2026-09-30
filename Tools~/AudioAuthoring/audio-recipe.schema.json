@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Geurts Audio recipe 1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "recipeId", "template", "templateVersion", "studioProject", "sourceFiles", "soundId", "displayName", "category", "eventPath", "bankName", "playback", "soundDefinitionPath", "libraryPath", "mutationPolicy", "buildPlatform"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "recipeId": { "$ref": "#/$defs/id" },
+    "soundId": { "$ref": "#/$defs/id" },
+    "displayName": { "type": "string" },
+    "templateVersion": { "const": "1.0.0" },
+    "template": { "enum": ["InterfaceOneShot", "PositionalOneShot", "AttachedLoop", "AmbienceBed", "MusicCue", "DialogueLine"] },
+    "studioProject": { "type": "string", "pattern": "^External/Audio/.+\\.fspro$" },
+    "sourceFiles": { "type": "array", "minItems": 1, "maxItems": 1, "items": { "type": "string", "pattern": "^External/Audio/" } },
+    "category": { "enum": ["Music", "SoundEffects", "Ambience", "Interface", "Dialogue"] },
+    "eventPath": { "type": "string", "pattern": "^event:/Geurts(/[A-Za-z0-9_.-]+)+$" },
+    "bankName": { "type": "string", "pattern": "^Geurts[A-Za-z0-9_-]+$" },
+    "spatial": { "oneOf": [{ "type": "null" }, { "type": "object", "additionalProperties": false, "required": ["minimumDistanceMetres", "maximumDistanceMetres"], "properties": { "minimumDistanceMetres": { "type": "number", "exclusiveMinimum": 0 }, "maximumDistanceMetres": { "type": "number", "exclusiveMinimum": 0 } } }] },
+    "playback": { "type": "object", "additionalProperties": false, "required": ["loop", "gain", "stopOnOwnerDisable"], "properties": { "loop": { "type": "boolean" }, "gain": { "type": "number", "minimum": 0, "maximum": 2 }, "stopOnOwnerDisable": { "const": true } } },
+    "soundDefinitionPath": { "type": "string", "pattern": "^Assets/_Project/Data/Audio/.+\\.asset$" },
+    "libraryPath": { "type": "string", "pattern": "^Assets/_Project/Data/Audio/.+\\.asset$" },
+    "mutationPolicy": { "const": "CreateOrUpdateOwnedFields" },
+    "buildPlatform": { "const": "Desktop" }
+  },
+  "$defs": { "id": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,127}$" } },
+  "allOf": [
+    { "if": { "properties": { "template": { "enum": ["AttachedLoop", "AmbienceBed", "MusicCue"] } } }, "then": { "properties": { "playback": { "properties": { "loop": { "const": true } } } } }, "else": { "properties": { "playback": { "properties": { "loop": { "const": false } } } } } },
+    { "if": { "properties": { "template": { "enum": ["AttachedLoop", "PositionalOneShot"] } } }, "then": { "required": ["spatial"], "properties": { "spatial": { "type": "object" } } }, "else": { "properties": { "spatial": { "type": "null" } } } }
+  ]
+}

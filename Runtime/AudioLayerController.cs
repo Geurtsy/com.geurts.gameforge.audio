@@ -1,0 +1,95 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using Geurts.GameForge.God;
+using UnityEngine;
+
+namespace Geurts.GameForge.Audio
+{
+    /// <summary>Bounded two-instance transition. Only the most recent unstarted replacement remains pending.</summary>
+    public sealed class AudioLayerController
+    {
+        private readonly AudioService _service;
+        private readonly UnityEngine.Object _owner;
+        private readonly FORGE_AUDIO_CATEGORY _category;
+        private readonly float _duration;
+        private CancellationTokenSource _pending;
+        private AudioHandle _current, _outgoing;
+        private SoundDefinition _cue;
+        private float _progress = 1;
+        private float _outgoingGain = 1;
+        public SoundDefinition CurrentCue => _cue;
+        public bool Transitioning => _progress < 1;
+        internal AudioLayerController(AudioService service, UnityEngine.Object owner, FORGE_AUDIO_CATEGORY category, float duration)
+        { this._service = service; this._owner = owner; this._category = category; this._duration = duration; }
+
+        /// <summary>Prepares before replacement. Failure keeps the current valid cue; identical cues do not restart.</summary>
+        public async Task<ForgeAudioResult> Play(SoundDefinition sound, CancellationToken cancellation = default, bool authoredTransition = false)
+        {
+            _service.CheckThread();
+            if (!sound || sound.Category != _category || sound.Spatial) return new ForgeAudioResult(FORGE_AUDIO_STATUS.INVALID_CONFIGURATION, "Choose a two-dimensional cue in this controller's category.");
+            _pending?.Cancel();
+            if (_cue == sound && _service.IsActive(_current)) return new ForgeAudioResult(FORGE_AUDIO_STATUS.ACCEPTED);
+            var request = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
+            _pending = request;
+            AudioBankLease preparation = null;
+            try
+            {
+                while (Transitioning || _service.IsActive(_outgoing)) { request.Token.ThrowIfCancellationRequested(); await Task.Yield(); }
+                preparation = await _service.AcquireBankGroupAsync(sound.BankGroup, request.Token);
+                request.Token.ThrowIfCancellationRequested();
+                var result = _service.TryPlay(sound, new AudioPlayRequest { Owner = _owner, OwnerLimit = 256, Persistent = true, Envelope = authoredTransition ? 1 : 0 }, out var next);
+                if (!result.Accepted) return result;
+                _outgoing = _current; _current = next; _cue = sound; _progress = 0; _outgoingGain = 1;
+                if (authoredTransition) { _progress = 1; _service.TryStop(_outgoing); }
+                return result;
+            }
+            catch (OperationCanceledException) { return new ForgeAudioResult(FORGE_AUDIO_STATUS.CANCELLED); }
+            catch (Exception error) { return new ForgeAudioResult(FORGE_AUDIO_STATUS.BANK_LOAD_FAILED, error.Message); }
+            finally { preparation?.Dispose(); if (_pending == request) _pending = null; request.Dispose(); }
+        }
+        internal void Tick(float deltaTime)
+        {
+            if (_progress >= 1) return;
+            _progress = Mathf.Min(1, _progress + deltaTime / _duration);
+            _service.SetEnvelope(_current, Mathf.Sin(_progress * Mathf.PI * .5f));
+            _service.SetEnvelope(_outgoing, _outgoingGain * Mathf.Cos(_progress * Mathf.PI * .5f));
+            if (_progress >= 1) { _service.TryStop(_outgoing, true); _outgoing = default; }
+        }
+        /// <summary>Requests this owner's sounds to stop, retaining authored fades where supported.</summary>
+        public void Stop()
+        {
+            _service.CheckThread(); _pending?.Cancel(); _pending = null;
+            if (!_service.IsActive(_current)) { _current = default; _cue = null; return; }
+            _outgoingGain = _progress < 1 ? Mathf.Sin(_progress * Mathf.PI * .5f) : 1;
+            _service.TryStop(_outgoing, true); _outgoing = _current; _current = default; _cue = null; _progress = 0;
+        }
+        internal void Reset()
+        {
+            _pending?.Cancel(); _pending = null;
+            _service.TryStop(_current, true); _service.TryStop(_outgoing, true);
+            _current = default; _outgoing = default; _cue = null; _progress = 1;
+        }
+        /// <summary>Updates a validated local parameter on the current cue and reports stale or invalid requests.</summary>
+        public ForgeAudioResult SetParameter(string name, float value) => _service.TrySetParameter(_current, name, value);
+    }
+
+    /// <summary>Persistent music presentation owned by Audio, independent of gameplay scene lifetime.</summary>
+    public sealed class MusicController
+    {
+        private readonly AudioLayerController _layers;
+        public SoundDefinition CurrentCue => _layers.CurrentCue;
+        internal MusicController(AudioService service, UnityEngine.Object owner) { _layers = new AudioLayerController(service, owner, FORGE_AUDIO_CATEGORY.MUSIC, 1.5f); }
+        /// <summary>Prepares a music cue before replacing the current cue; repeating the current cue does not restart it.</summary>
+        public Task<ForgeAudioResult> PlayCue(SoundDefinition cue, CancellationToken cancellation = default) => _layers.Play(cue, cancellation);
+        /// <summary>Opt out of wrapper fades when FMOD owns the event transition envelopes.</summary>
+        public Task<ForgeAudioResult> PlayCue(SoundDefinition cue, bool authoredTransition, CancellationToken cancellation = default) => _layers.Play(cue, cancellation, authoredTransition);
+        /// <summary>Updates an explicitly named authored intensity parameter rather than inventing a parameter.</summary>
+        public ForgeAudioResult SetIntensity(string parameter, float value) => _layers.SetParameter(parameter, value);
+        /// <summary>Requests this owner's sounds to stop, retaining authored fades where supported.</summary>
+        public void Stop() => _layers.Stop();
+        internal void Tick(float deltaTime) => _layers.Tick(deltaTime);
+        internal void Reset() => _layers.Reset();
+    }
+}

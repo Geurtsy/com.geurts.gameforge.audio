@@ -4,14 +4,14 @@ using UnityEngine.Scripting;
 
 namespace Geurts.GameForge.Audio
 {
-    /// <summary>Registers the informational starter package without creating gameplay services or changing project content.</summary>
+    /// <summary>Publishes scoped audio capabilities; native work requires an explicit runtime binding.</summary>
     [Brick, Preserve]
     public sealed class AudioBrick : IBrick
     {
         /// <summary>The stable Unity Package Manager identity.</summary>
         public const string PackageId = "com.geurts.gameforge.audio";
         /// <summary>The version shared by the package manifest and God registration.</summary>
-        public const string PackageVersion = "0.1.0";
+        public const string PackageVersion = "0.2.2";
         /// <summary>The full name displayed in Game Forge God.</summary>
         public const string PackageName = "Geurts Game Forge Audio";
 
@@ -19,16 +19,31 @@ namespace Geurts.GameForge.Audio
         public string Id => PackageId;
         /// <summary>The package's full display name.</summary>
         public string DisplayName => PackageName;
-        /// <summary>The installed starter release version.</summary>
+        /// <summary>The installed Audio implementation version.</summary>
         public string Version => PackageVersion;
-        /// <summary>God is the sole mandatory Geurts brick; planned peer integrations remain optional.</summary>
+        /// <summary>God is the sole mandatory Geurts brick; peer integrations remain optional.</summary>
         public string[] Dependencies => new[] { BrickHost.GodId };
 
-        /// <summary>Participates in God's lifecycle without starting the planned functionality or acquiring resources.</summary>
-        /// <param name="context">The God-owned lifecycle context; this informational release does not retain or use it.</param>
-        public void Start(BrickContext context) { }
+        private AudioService _service;
+        /// <summary>Publishes scoped Audio capabilities; native preparation waits for an explicit runtime binding.</summary>
+        /// <param name="context">The God-owned lifecycle context that owns these capability registrations.</param>
+        public void Start(BrickContext context)
+        {
+            Stop();
+            ForgeLog.RegisterTopics("Audio", "Audio.Banks", "Audio.Authoring");
+            _service = new AudioService(context.Settings.Read(PackageId).json);
+            context.Provide<IForgeAudioPlayback>(_service);
+            context.Provide<IForgeAudioPreferences>(_service.Preferences);
+            var owned = _service;
+            if (ReferenceEquals(AudioService.Current, _service))
+            {
+                context.Own(ForgeDiagnostics.Register(new ForgeHealthCheck { Owner = PackageId, Id = "Audio.Readiness", Description = "Explicit Audio configuration and readiness", Run = () => new ForgeCheckResult("Audio.Readiness", owned.State == FORGE_AUDIO_STATE.READY ? FORGE_CHECK_STATUS.PASS : FORGE_CHECK_STATUS.SKIPPED, owned.State + ": " + owned.LastError, "Bind valid content and prepare startup banks before playback.") }));
+                context.Own(ForgeDiagnostics.Register(new ForgeInspection { Owner = PackageId, Id = "Audio.Resources", Label = "Audio owned resources", Audience = FORGE_AUDIENCE.DEVELOPER, Read = () => "Instances=" + owned.ActiveCount + "; banks=" + owned.BankCount }));
+            }
+            _service.Activate();
+        }
 
-        /// <summary>Completes shutdown safely, including repeated calls and shutdown before startup; no resources are owned.</summary>
-        public void Stop() { }
+        /// <summary>Releases this brick's playback, banks and preferences safely, including repeated shutdown.</summary>
+        public void Stop() { _service?.Dispose(); _service = null; }
     }
 }

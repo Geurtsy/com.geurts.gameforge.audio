@@ -1,30 +1,40 @@
 # Geurts Game Forge Audio
 
-**Version:** 0.1.0 · **Package:** com.geurts.gameforge.audio · **Unity:** 6.3 LTS (6000.3)
+**Version:** 0.2.2 unreleased preview · **Unity:** 6000.3 LTS · **Package:** `com.geurts.gameforge.audio`
 
-## Starter package
+FMOD playback ownership, explicit bank preparation, reusable sound definitions, player mixing, music/ambience transitions, dialogue queues and authoring tools. God registration and Audio readiness are separate states. Opening the Audio window or selecting an asset is silent; runtime native work begins only after an explicit bootstrap binding.
 
-This brick will provide shared audio support for music, sound effects and ambience, with reusable playback and configuration entry points. Future work will let games choose their own audio content and behavior, while keeping settings and other brick integrations optional.
+This implementation is retained as an **incomplete preview on main** until the remaining Unity and player gates pass. The native FMOD toolchain and file output have been exercised. This is not a complete-release or audible-quality claim. See [Validation](Documentation~/Validation.md) and [Implementation status](Documentation~/ImplementationStatus.md).
 
-This release provides an informational Editor menu, a standalone UPM package and God lifecycle registration. **The planned functionality is not implemented yet.** A Running lifecycle status in God means registration is active; it does not indicate that a gameplay service exists. There are no gameplay APIs, authored settings, automatic scene changes, console commands or background tasks in this release.
+## Dependencies and installation
 
-## Install and update
+Use God **0.18.0**, FMOD Studio/Unity **2.03.14**, Unity **6000.3**, licensed Odin Inspector and Quantum Console. The validated installations are Unity 6000.3.24f1, Odin 4.0.2.4 and Quantum Console 2.6.7. FMOD's real assemblies are `FMODUnity` and `FMODUnityEditor`. Licensed dependencies and native FMOD libraries are supplied separately. God has no FMOD or Audio reference; it is the sole required Geurts peer.
 
-Install **Geurts Game Forge God 0.14.2 or later** first from its published source. Import licensed **Odin Inspector** and **Quantum Console** separately through their supported distributions. This package references their actual installed assemblies and does not redistribute their assets. God is the only required Geurts brick; all peer-brick integrations remain optional.
+For this preview pair, install the isolated God and Audio checkouts from disk. God 0.18.0 and Audio 0.2.2 are merged to main without release tags or catalogue updates; a catalogue entry for older God releases does not provide the new Audio contracts. The existing `UNITY_TEST_GeurtsGameForge` project is linked to these local sources; its unrelated package sources remain separate. Newtonsoft JSON 3.2.2 is an explicit dependency for preserving unknown preference fields and validating authoring records.
 
-After this release is published and catalogued, open **Tools > Geurts Game Forge > Game Forge God**, refresh the catalogue and install this brick. To update an installed copy, check for updates and use God's explicit Update action. A catalogue refresh alone does not update installed packages. For a development checkout, use Unity Package Manager's **Install package from disk** and select this repository's root package.json. Private repository access requires an authenticated Git client.
+## First sound
 
-Open **Tools > Geurts Game Forge > Audio** or its entry in God's **Installed Brick Menus**. The menu is available while the installed brick is disabled. **Open Game Forge God** opens existing package management; **Open repository** opens this package's GitHub page. Opening the menu never installs anything or edits scenes, settings or game data.
+1. Open **Tools > Geurts Game Forge > Audio**. Create a native blank Studio project at an unused `External/Audio/FMOD/...` directory, or select an existing explicitly owned project. The package includes a Studio-created blank template, with no vendor recordings.
+2. Supply your recording under `External/Audio/Incoming`. Edit the **Create sound** draft, review exact paths, then create the recipe. Cancel creates nothing. Choose installed Studio and PowerShell executables in **Authoring**; existing execution policy is respected.
+3. Run **Validate**, **Apply**, **Build** and **Verify** separately. Build emits a complete Desktop bank inventory and hashes, including master/strings banks. A failed predecessor does not imply later success.
+4. **Prepare Unity import**, review the summary, then **Apply**. Unity creates the Sound Definition, bank group, library and project configuration through its own APIs. Repeat imports retain GUIDs; changed tool-owned fields cause a conflict.
+5. Assign the imported Audio project. Explicitly configure the verified built-bank source, assign the intended single FMOD listener, select the bootstrap object and bind it. Binding uses Undo and does not save the scene. Review and save your intended scene changes yourself.
+6. Prepare optional bank groups before playback, or let a music/ambience/dialogue controller acquire them. A generic emitter defaults to silent on enable; enable **Play On Enable** deliberately for a persistent loop. Owner disable/destroy releases its nonpersistent sounds.
 
-## Source and extension points
+**Configure built banks** changes only the intended FMOD source/loading fields, refuses unsaved FMOD settings, saves that settings asset and invokes the vendor bank refresh. It does not replace a Build Profile or save scenes. Use it deliberately if the project also has existing FMOD content.
 
-- Runtime/AudioBrick.cs declares the identity, version and empty God lifecycle. Future runtime services belong here, with resources acquired during Start and released during Stop.
-- Editor/AudioWindow.cs is the primary UI Toolkit menu, registered with BrickEditorMenu and styled by God's shared ForgeEditorTheme.
-- Tests/Editor/AudioStarterTests.cs verifies package metadata, discovery/preservation, dependency waiting, restart safety and read-only menu behavior.
-- Runtime/link.xml preserves the discovered brick type for stripped builds.
+## Runtime use
 
-Read the consuming project's active Geurts documentation entry and manifest before extending this package. Use God's per-brick settings and optional capability contracts when real features are designed; do not add mandatory peer-brick dependencies or treat these planned features as supported APIs.
+Resolve `IForgeAudioPlayback` and `IForgeAudioPreferences` through God for optional integration. Use `AudioService` for Audio-specific owners, handles, banks and category controllers. All service operations run on the Unity main thread. `TryPlay` never loads a missing bank. A returned accepted result is not evidence of audibility.
 
-## Validation
+See [API and examples](Documentation~/RuntimeAPI.md) for bank leases, exact parameter labels, player storage, callback timing, nested pause leases and optional UI/scene integration. Runtime does not modify source definitions. Player preferences use the per-player God envelope; unknown payload fields and the freshly read enabled flag are preserved.
 
-See [Validation](Documentation~/Validation.md) for the repeatable checks and the distinction between static review, Unity tests and rendered UI evidence. Independently publish each new version with matching package.json, runtime version and changelog, then pin its published immutable commit in the authoritative catalogue.
+The ordinary Quantum Console commands use the existing God invocation policy. Developer commands inspect readiness, sounds, banks and active resources; Player commands change volume, mute and reset player overrides. Diagnostics remains optional and has no mandatory assembly dependency.
+
+## Authoring and bank-only consumption
+
+The fixed PowerShell/Studio scripts, schema and native blank project are in [Tools~/AudioAuthoring](Tools~/AudioAuthoring/README.md). Supported recipes are Interface One Shot, Positional One Shot, Attached Loop, Ambience Bed, Music Cue and Dialogue Line. Randomised no-repeat authoring is explicitly rejected until validated; it is never silently approximated.
+
+The export action writes verified banks, their manifest and a Unity content package to an unused `External/Audio/Exports/...` directory. It does not redistribute FMOD, licensed tools or source recordings. A teammate imports the Unity content package, places the exported folder under `External/Audio`, selects its `Build/Desktop` folder and configures the binding. Studio is needed to author/rebuild, not to consume a verified bundle. A clean bank-only teammate installation is still an outstanding validation gate.
+
+Read the consuming project's exact Geurts documentation entry and selected techniques before changing this package. Publishing God, Audio and catalogue pins is a separate ordered operation; no catalogue was updated for this local preview.

@@ -1,5 +1,6 @@
 <linker>
   <assembly fullname="Geurts.GameForge.Audio">
     <type fullname="Geurts.GameForge.Audio.AudioBrick" preserve="all" />
+    <type fullname="Geurts.GameForge.Audio.AudioCommands" preserve="all" />
   </assembly>
 </linker>

@@ -1,0 +1,28 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using Sirenix.OdinInspector;
+using UnityEngine;
+
+namespace Geurts.GameForge.Audio
+{
+    [CreateAssetMenu(menuName = "Geurts Game Forge/Audio/Sound Library")]
+    public sealed class SoundLibrary : ScriptableObject
+    {
+        [Searchable, ListDrawerSettings(ShowIndexLabels = false)] public SoundDefinition[] Sounds = Array.Empty<SoundDefinition>();
+        /// <summary>Builds one ordinal lookup per binding. Invalid content never silently wins.</summary>
+        public bool TryBuild(out Dictionary<string, SoundDefinition> lookup, out string error)
+        {
+            lookup = new Dictionary<string, SoundDefinition>(StringComparer.Ordinal);
+            error = null;
+            if (Sounds == null) { error = "Sound list is null."; return false; }
+            foreach (var sound in Sounds)
+            {
+                error = sound ? sound.Validate() : "Library contains a missing sound.";
+                if (error != null) return false;
+                if (!lookup.TryAdd(sound.Id, sound)) { error = "Duplicate sound ID: " + sound.Id; return false; }
+            }
+            return true;
+        }
+    }
+}

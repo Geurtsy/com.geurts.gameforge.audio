@@ -1,0 +1,41 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System.Collections.Generic;
+using FMODUnity;
+using Geurts.GameForge.God;
+using Sirenix.OdinInspector;
+using UnityEngine;
+
+namespace Geurts.GameForge.Audio
+{
+    [DisallowMultipleComponent, AddComponentMenu("Geurts Game Forge/Audio/Bootstrap Binding")]
+    public sealed class AudioBootstrapBinding : MonoBehaviour
+    {
+        private static readonly List<AudioBootstrapBinding> _bindings = new List<AudioBootstrapBinding>();
+        [Required] public AudioProjectDefinition Project;
+        [Required, InfoBox("Select the single local FMOD listener. Two-dimensional sounds remain usable without one.")] public StudioListener Listener;
+        private void OnEnable()
+        {
+            if (!_bindings.Contains(this)) _bindings.Add(this);
+            if (Application.isPlaying && AudioService.Current != null) Report(AudioService.Current.Bind(this));
+        }
+        private void OnDisable() { _bindings.Remove(this); AudioService.Current?.Unbind(this); }
+        // One startup discovery covers disabled domain/scene reload; normal changes use the explicit registry.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void RestoreRegistry()
+        {
+            foreach (var binding in UnityEngine.Object.FindObjectsByType<AudioBootstrapBinding>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+                if (binding.isActiveAndEnabled && !_bindings.Contains(binding)) _bindings.Add(binding);
+            var service = AudioService.Current;
+            if (service != null) BindRegistered(service);
+            AudioEmitter.RestoreRegistry(service);
+            AudioAmbienceZone.RestoreRegistry();
+        }
+        internal static void BindRegistered(AudioService service)
+        {
+            _bindings.RemoveAll(item => !item);
+            foreach (var binding in _bindings) if (binding.isActiveAndEnabled) binding.Report(service.Bind(binding));
+        }
+        private void Report(ForgeAudioResult result)
+        { if (!result.Accepted) ForgeLog.Warning(result.Status + ": " + result.Explanation, FORGE_AUDIENCE.DEVELOPER, this, "Audio"); }
+    }
+}

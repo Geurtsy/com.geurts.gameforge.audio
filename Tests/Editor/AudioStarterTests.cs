@@ -15,11 +15,12 @@ using UnityEngine.UIElements;
 
 namespace Geurts.GameForge.Audio.Tests
 {
-    /// <summary>Checks starter discovery, lifecycle safety, and read-only menu behavior.</summary>
+    /// <summary>Checks package discovery, lifecycle safety, and silent menu opening.</summary>
     public sealed class AudioStarterTests
     {
         /// <summary>Checks the installed package identity, version, mandatory dependency, and stripping declarations.</summary>
         [Test]
+        [Category("AudioHeadless")]
         public void PackageContractMatchesManifestAndPreservation()
         {
             var brick = new AudioBrick();
@@ -29,7 +30,7 @@ namespace Geurts.GameForge.Audio.Tests
             Assert.That(package.version, Is.EqualTo(brick.Version));
             Assert.That(brick.Dependencies, Is.EqualTo(new[] { BrickHost.GodId }));
             Assert.That(package.dependencies.Count(dependency => dependency.name.StartsWith("com.geurts.", StringComparison.Ordinal)), Is.EqualTo(1));
-            Assert.That(package.dependencies.Single(dependency => dependency.name == BrickHost.GodId).version, Is.EqualTo("0.14.2"));
+            Assert.That(package.dependencies.Single(dependency => dependency.name == BrickHost.GodId).version, Is.EqualTo("0.18.0"));
             Assert.That(typeof(AudioBrick).GetCustomAttribute<BrickAttribute>(), Is.Not.Null);
             Assert.That(typeof(AudioBrick).GetCustomAttribute<PreserveAttribute>(), Is.Not.Null);
             Assert.That(File.ReadAllText(Path.Combine(package.resolvedPath, "Runtime", "link.xml")), Does.Contain(typeof(AudioBrick).FullName));
@@ -40,6 +41,7 @@ namespace Geurts.GameForge.Audio.Tests
 
         /// <summary>Checks dependency waiting, repeated starts and stops without writing settings or creating gameplay objects.</summary>
         [Test]
+        [Category("AudioHeadless")]
         public void LifecycleWaitsForGodAndLeavesProjectContentUnchanged()
         {
             string storePath = Path.Combine(Path.GetTempPath(), "GeurtsStarterTests", Guid.NewGuid().ToString("N"));
@@ -66,6 +68,7 @@ namespace Geurts.GameForge.Audio.Tests
 
         /// <summary>Checks menu reachability, truthful scope, theme reuse, and preservation of existing scene and settings state.</summary>
         [Test]
+        [Explicit("Native UI checks require a separate interactive validation run.")]
         public void PrimaryMenuIsTruthfulAndReadOnly()
         {
             AudioWindow existing = Resources.FindObjectsOfTypeAll<AudioWindow>().FirstOrDefault();
@@ -82,11 +85,11 @@ namespace Geurts.GameForge.Audio.Tests
                 VisualElement root = window.rootVisualElement;
                 Assert.That(root.ClassListContains(ForgeEditorTheme.RootClass), Is.True);
                 Assert.That(root.styleSheets.count, Is.GreaterThan(0));
-                Assert.That(root.Q<ScrollView>("starter-content"), Is.Not.Null);
-                Assert.That(root.Q<Label>("starter-status").text, Does.Contain("Starter package"));
-                Assert.That(root.Q<Label>("planned-purpose").text, Does.StartWith("This brick will"));
-                Assert.That(root.Q<Label>("release-scope").text, Does.Contain("not implemented yet"));
-                Assert.That(root.Query<Button>().ToList().Select(button => button.name), Is.EquivalentTo(new[] { "open-game-forge-god", "open-repository" }));
+                Assert.That(root.Q<ScrollView>("audio-content"), Is.Not.Null);
+                Assert.That(root.Q<Label>("audio-status"), Is.Not.Null);
+                Assert.That(root.Q<Label>("audio-result").text, Does.Contain("explicit action"));
+                Assert.That(root.Q<Button>("open-game-forge-god"), Is.Not.Null);
+                Assert.That(AudioPreview.Playing, Is.False);
                 Assert.That(SceneState(), Is.EqualTo(beforeScenes));
                 Assert.That(SceneObjects(), Is.EqualTo(beforeObjects));
                 Assert.That(File.Exists(settingsPath) ? File.ReadAllBytes(settingsPath) : null, Is.EqualTo(beforeSettings));
@@ -118,7 +121,7 @@ namespace Geurts.GameForge.Audio.Tests
         {
             public string Id => BrickHost.GodId;
             public string DisplayName => "Test God";
-            public string Version => "0.14.2";
+            public string Version => "0.18.0";
             public string[] Dependencies => Array.Empty<string>();
             /// <summary>Starts the isolated dependency stub without project integration.</summary>
             public void Start(BrickContext context) { }
