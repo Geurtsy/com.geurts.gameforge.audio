@@ -116,7 +116,7 @@ namespace Geurts.GameForge.Audio
         { foreach (var value in values) FmodNative.Check(value.Kind == AUDIO_PARAMETER_VALUE_KIND.LABEL ? instance.setParameterByNameWithLabel(value.Name, value.Label) : instance.setParameterByName(value.Name, value.Value)); }
         private static void Cleanup(EventInstance instance, AudioBankLease lease)
         {
-            try { if (instance.isValid()) { RuntimeManager.DetachInstanceFromGameObject(instance); var stop = instance.stop(STOP_MODE.IMMEDIATE); var release = instance.release(); if (stop != FMOD.RESULT.OK || release != FMOD.RESULT.OK) AudioService.LogFailure("FMOD voice cleanup", new InvalidOperationException(stop + "/" + release)); } }
+            try { if (instance.isValid()) { RuntimeManager.DetachInstanceFromGameObject(instance); var stop = instance.stop(STOP_MODE.IMMEDIATE); var release = instance.release(); if (stop != FMOD.RESULT.OK || release != FMOD.RESULT.OK) throw new InvalidOperationException("FMOD voice cleanup: " + stop + "/" + release); } }
             finally { lease?.Dispose(); }
         }
         public ForgeAudioResult ReadVolume(FORGE_AUDIO_CATEGORY category, out float value) => FmodNative.Result(_mixers[(int)category].getVolume(out value));
@@ -146,8 +146,11 @@ namespace Geurts.GameForge.Audio
         public string DescribeBankGroup(AudioBankGroup group) => _banks?.Describe(group) ?? "FMOD is unconfigured.";
         public void Dispose()
         {
+            bool ownedNativeContent = _banks != null;
             for (int i = 0; i < 6; i++) if ((_acquiredMixers & (1 << i)) != 0) _mixers[i].setVolume(_originalMix[i]); _acquiredMixers = 0;
             foreach (var lease in _startup) lease.Dispose(); _startup.Clear(); _banks?.Dispose(); _banks = null; _metadata.Clear(); _listener = null; _project = null;
+            // Explicit replacement/shutdown boundary: finish queued owned stops before another backend can start.
+            if (ownedNativeContent && RuntimeManager.IsInitialized) FmodNative.Check(RuntimeManager.StudioSystem.flushCommands());
         }
         private sealed class Voice : IAudioVoice
         {

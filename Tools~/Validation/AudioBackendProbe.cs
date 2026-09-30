@@ -27,7 +27,7 @@ public sealed class AudioBackendProbe : MonoBehaviour
     private AudioProjectConfiguration _configuration;
     private float _deadline;
     [SerializeField, Tooltip("Disposable prefab policy for real optional pooling checks.")] private ObjectPoolObject _poolDefinition;
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] private static void Reset() { Complete = false; Failure = null; }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] private static void ResetProbeState() { Complete = false; Failure = null; }
     private IEnumerator Start()
     {
         _deadline = Time.realtimeSinceStartup + 60;
@@ -163,6 +163,7 @@ public sealed class AudioBackendProbe : MonoBehaviour
         float deadline = Time.realtimeSinceStartup + 5; while (pool.TryGetInstance(lease, out _).Success && Time.realtimeSinceStartup < deadline) yield return null;
         Check(!pool.TryGetInstance(lease, out _).Success, backend + " natural selected-backend completion returns the lease");
         for (int i = 0; i < 20; i++) { yield return null; Check(pool.TrySpawn(_poolDefinition, spawn, out lease).Success, backend + " pooled reuse " + i); Check(pool.TryReturn(lease).Success, backend + " explicit pooled return " + i); }
+        yield return null;
         Check(_service.ActiveCount == 0, backend + " repeated pooled returns leave no owned voices");
     }
     private void Check(bool condition, string label) { if (!condition) throw new InvalidOperationException(label); _checks.Add(label); }

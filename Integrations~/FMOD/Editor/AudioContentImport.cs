@@ -172,7 +172,7 @@ namespace Geurts.GameForge.Audio.Editor
             var existingDuck = AssetDatabase.LoadAssetAtPath<SoundDefinition>(duckPath);
             if (existingSound && existingDuck && existingDuck.Event.Guid == FMOD.GUID.Parse(draft.Mix.Value<string>("guid")) && draft.Imported[soundPath]?.Value<string>("planHash") == draft.Native.Value<string>("planHash")) { draft.Outcome = "Unchanged"; return existingSound; }
             var bank = Asset<AudioBankGroup>(bankPath, draft.Imported);
-            Undo.RecordObject(bank, "Import Audio bank group"); bank.Id = bankName; bank.Banks = new[] { bankName }; bank.PreloadSamples = true;
+            Undo.RecordObject(bank, "Import Audio bank group"); if (string.IsNullOrEmpty(bank.Id)) bank.Id = System.Text.RegularExpressions.Regex.Replace(bankName, "([a-z0-9])([A-Z])", "$1_$2").ToLowerInvariant(); bank.Banks = new[] { bankName }; bank.PreloadSamples = true;
             var sound = Asset<SoundDefinition>(soundPath, draft.Imported);
             Undo.RecordObject(sound, "Import Audio definition");
             sound.Id = draft.Recipe.Value<string>("soundId"); sound.DisplayName = draft.Recipe.Value<string>("displayName"); sound.BankGroup = bank;
@@ -187,10 +187,10 @@ namespace Geurts.GameForge.Audio.Editor
             Undo.RecordObject(library, "Register Audio definition");
             if (!library.Sounds.Contains(sound)) library.Sounds = library.Sounds.Concat(new[] { sound }).ToArray();
             var core = Asset<AudioBankGroup>(corePath, draft.Imported);
-            Undo.RecordObject(core, "Import Audio core group"); core.Id = "Core"; core.Banks = new[] { "Master", "Master.strings", "GeurtsMix" }; core.PreloadSamples = false;
+            Undo.RecordObject(core, "Import Audio core group"); if (string.IsNullOrEmpty(core.Id)) core.Id = "core"; core.Banks = new[] { "Master", "Master.strings", "GeurtsMix" }; core.PreloadSamples = false;
             var duck = Asset<SoundDefinition>(duckPath, draft.Imported);
             Undo.RecordObject(duck, "Import Audio dialogue snapshot");
-            duck.Id = "Geurts.Dialogue.Duck"; duck.DisplayName = "Dialogue duck · Music -6 dB / Ambience -3 dB";
+            if (string.IsNullOrEmpty(duck.Id)) duck.Id = "geurts_dialogue_duck"; duck.DisplayName = "Dialogue duck · Music -6 dB / Ambience -3 dB";
             duck.Event = new EventReference { Guid = FMOD.GUID.Parse(draft.Mix.Value<string>("guid")), Path = draft.Mix["state"].Value<string>("path") };
             duck.Category = FORGE_AUDIO_CATEGORY.DIALOGUE; duck.BankGroup = core; duck.Mode = AUDIO_PLAYBACK_MODE.LOOP_2D; duck.Gain = 1;
             bool newProject = !AssetDatabase.LoadAssetAtPath<AudioProjectDefinition>(projectPath);

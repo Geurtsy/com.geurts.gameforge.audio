@@ -60,7 +60,7 @@ namespace Geurts.GameForge.Audio.Tests
             Assert.That(prefab, Is.Not.Null);
             var adapter = prefab.GetComponent<ObjectPoolFmodCompletion>();
             Assert.That(adapter, Is.Not.Null);
-            Assert.That(adapter.GetType().Assembly.GetName().Name, Is.EqualTo("Geurts.GameForge.Audio"));
+            Assert.That(adapter.GetType().Assembly.GetName().Name, Is.EqualTo("Geurts.GameForge.Audio.FMOD"));
             Assert.That(AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(MonoScript.FromMonoBehaviour(adapter))), Is.EqualTo("a82308d329886c74c949fd52a591ed25"));
             Assert.That(new SerializedObject(adapter).FindProperty("_playOnSpawn").boolValue, Is.True);
         }

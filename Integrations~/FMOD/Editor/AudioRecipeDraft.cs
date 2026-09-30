@@ -10,7 +10,7 @@ namespace Geurts.GameForge.Audio.Editor
     /// <summary>Editable recipe data. Construction and validation create no files, native events or Unity assets.</summary>
     public sealed class AudioRecipeDraft
     {
-        public string Id = "NewSound";
+        public string Id = "new_sound";
         public string DisplayName = "New sound";
         public string Source = "External/Audio/Incoming/Recording.wav";
         public string StudioProject = "External/Audio/FMOD/GeurtsAudio/GeurtsAudio.fspro";
@@ -28,7 +28,7 @@ namespace Geurts.GameForge.Audio.Editor
         public JObject Prepare()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Prepare content in Edit Mode.");
-            if (!System.Text.RegularExpressions.Regex.IsMatch(Id ?? "", "^[A-Za-z][A-Za-z0-9_.-]{0,127}$")) throw new InvalidDataException("Use a stable letter-led identifier with letters, digits, dots, underscores or hyphens.");
+            if (!System.Text.RegularExpressions.Regex.IsMatch(Id ?? "", "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$") || Id.Length > 128) throw new InvalidDataException("Use a stable lower_snake_case identifier for new content. Existing imported IDs are retained.");
             if (Array.IndexOf(Templates, Template) < 0 || Array.IndexOf(Categories, Category) < 0) throw new InvalidDataException("Select a supported template and category.");
             if (!AudioValidation.Gain(Gain) || !AudioValidation.Finite(MinimumDistance) || !AudioValidation.Finite(MaximumDistance) || MinimumDistance <= 0 || MaximumDistance <= MinimumDistance) throw new InvalidDataException("Gain and distances are invalid.");
             if (!File.Exists(AudioContentImport.Resolve(Source, "External/Audio"))) throw new FileNotFoundException("Supply the recording before preparing a recipe.");

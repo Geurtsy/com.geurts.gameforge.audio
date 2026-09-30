@@ -35,8 +35,10 @@ public static class AudioBackendValidationBuild
         var definition = ScriptableObject.CreateInstance<ObjectPoolObject>(); definition.Identifier = "audio_pool_validation"; definition.Prefab = prefab; definition.Initial = 0; definition.Minimum = 0; definition.Maximum = 1; definition.Shrink = false; definition.ReturnOnCompletion = true; definition.CompletionSources = new MonoBehaviour[] { prefab.GetComponent<AudioPoolCompletion>() };
         var previous = AssetDatabase.LoadAssetAtPath<ObjectPoolObject>(folder + "/audio_pool.asset");
         if (previous) { EditorUtility.CopySerialized(definition, previous); UnityEngine.Object.DestroyImmediate(definition); definition = previous; EditorUtility.SetDirty(definition); } else AssetDatabase.CreateAsset(definition, folder + "/audio_pool.asset");
+        AssetDatabase.SaveAssets(); AssetDatabase.ImportAsset(folder + "/audio_pool.asset", ImportAssetOptions.ForceSynchronousImport);
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); var probe = new GameObject("audio_validation_probe", typeof(AudioBackendProbe)).GetComponent<AudioBackendProbe>();
-        var probeState = new SerializedObject(probe); probeState.FindProperty("_poolDefinition").objectReferenceValue = definition; probeState.ApplyModifiedPropertiesWithoutUndo();
+        var referencedDefinition = AssetDatabase.LoadAssetAtPath<ObjectPoolObject>(folder + "/audio_pool.asset"); if (!referencedDefinition) throw new InvalidOperationException("Fixture pool asset did not import.");
+        var probeState = new SerializedObject(probe); probeState.FindProperty("_poolDefinition").objectReferenceValue = referencedDefinition; probeState.ApplyModifiedPropertiesWithoutUndo();
         EditorSceneManager.SaveScene(scene, "Assets/_Project/Testing/Audio/Validation.unity"); AssetDatabase.SaveAssets();
     }
     /// <summary>Builds Windows Mono using the marked fixture scene.</summary>

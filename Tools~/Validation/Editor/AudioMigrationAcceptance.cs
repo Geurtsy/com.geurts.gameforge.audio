@@ -71,6 +71,6 @@ public static class AudioMigrationAcceptance
             record.checks = new[] { "God BeginTogether completed the actual Unity AddAndRemove request", "Core and optional integration resolved at exact requested Git commits", "Every authored asset and saved settings byte retained", "Legacy native script identities resolve in the optional assembly", "Shared inherited fields and library/bank references retained", "FMOD event GUID retained", "Legacy missing backend field retains FMOD", "Bootstrap project/listener references retained", "Original pooled completion script identity retained" }; record.stage = "complete";
         }
         catch (Exception error) { record.failure = error.ToString(); record.stage = "failed"; }
-        File.WriteAllText(RecordPath, JsonUtility.ToJson(record, true)); EditorApplication.Exit(record.failure == null ? 0 : 1);
+        File.WriteAllText(RecordPath, JsonUtility.ToJson(record, true)); EditorApplication.Exit(string.IsNullOrEmpty(record.failure) ? 0 : 1);
     }
 }

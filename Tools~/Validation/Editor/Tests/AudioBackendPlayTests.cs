@@ -15,6 +15,20 @@ public sealed class AudioBackendPlayTests
         float deadline = Time.realtimeSinceStartup + 65; while (!AudioBackendProbe.Complete && Time.realtimeSinceStartup < deadline) yield return null;
         Assert.That(AudioBackendProbe.Complete, Is.True, "Backend probe timed out."); Assert.That(AudioBackendProbe.Failure, Is.Null); yield return new ExitPlayMode();
     }
+#if GEURTS_AUDIO_FMOD_VALIDATION
+    /// <summary>Runs native parameters, controllers, snapshot ducking and 1000-cycle ownership against real fixture banks.</summary>
+    [UnityTest]
+    public IEnumerator NativeControllersAndParametersRetainOwnership()
+    {
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        new GameObject("native_audio_acceptance", typeof(AudioPlayerProbe));
+        yield return new EnterPlayMode();
+        float deadline = Time.realtimeSinceStartup + 65;
+        while (!AudioPlayerProbe.Complete && Time.realtimeSinceStartup < deadline) yield return null;
+        Assert.That(AudioPlayerProbe.Complete, Is.True, "Native controller probe timed out.");
+        Assert.That(AudioPlayerProbe.Failure, Is.Null); yield return new ExitPlayMode();
+    }
+#endif
     /// <summary>Always releases the isolated Play session.</summary>
     [UnityTearDown] public IEnumerator Cleanup() { if (UnityEditor.EditorApplication.isPlaying) yield return new ExitPlayMode(); }
 }

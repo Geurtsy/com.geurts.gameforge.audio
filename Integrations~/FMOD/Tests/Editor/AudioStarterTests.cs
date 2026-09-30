@@ -68,10 +68,10 @@ namespace Geurts.GameForge.Audio.Tests
 
         /// <summary>Checks menu reachability, truthful scope, theme reuse, and preservation of existing scene and settings state.</summary>
         [Test]
-        [Explicit("Native UI checks require a separate interactive validation run.")]
-        public void PrimaryMenuIsTruthfulAndReadOnly()
+        [Category("AudioHeadless")]
+        public void UnshownSetupTreeIsTruthfulAndReadOnly()
         {
-            AudioWindow existing = Resources.FindObjectsOfTypeAll<AudioWindow>().FirstOrDefault();
+            // Menu metadata is checked separately; this tree test does not open a native view.
             string[] beforeScenes = SceneState();
             ulong[] beforeObjects = SceneObjects();
             string settingsPath = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "ProjectSettings", "GeurtsGameForge", AudioBrick.PackageId + ".json"));
@@ -79,16 +79,15 @@ namespace Geurts.GameForge.Audio.Tests
             AudioWindow window = null;
             try
             {
-                AudioWindow.Open();
-                window = Resources.FindObjectsOfTypeAll<AudioWindow>().Single();
+                window = ScriptableObject.CreateInstance<AudioWindow>();
                 window.CreateGUI();
                 VisualElement root = window.rootVisualElement;
                 Assert.That(root.ClassListContains(ForgeEditorTheme.RootClass), Is.True);
                 Assert.That(root.styleSheets.count, Is.GreaterThan(0));
-                Assert.That(root.Q<ScrollView>("audio-content"), Is.Not.Null);
-                Assert.That(root.Q<Label>("audio-status"), Is.Not.Null);
-                Assert.That(root.Q<Label>("audio-result").text, Does.Contain("explicit action"));
-                Assert.That(root.Q<Button>("open-game-forge-god"), Is.Not.Null);
+                Assert.That(root.Q<ScrollView>("audio_content"), Is.Not.Null);
+                Assert.That(root.Q<Label>("audio_status"), Is.Not.Null);
+                Assert.That(root.Q<Label>("audio_result").text, Does.Contain("explicit action"));
+                Assert.That(root.Q<Button>("open_game_forge_god"), Is.Not.Null);
                 Assert.That(AudioPreview.Playing, Is.False);
                 Assert.That(SceneState(), Is.EqualTo(beforeScenes));
                 Assert.That(SceneObjects(), Is.EqualTo(beforeObjects));
@@ -96,7 +95,7 @@ namespace Geurts.GameForge.Audio.Tests
             }
             finally
             {
-                if (existing == null && window != null) window.Close();
+                if (window != null) UnityEngine.Object.DestroyImmediate(window);
             }
         }
 

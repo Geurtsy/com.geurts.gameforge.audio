@@ -51,11 +51,15 @@ namespace Geurts.GameForge.Audio.Editor
             {
                 if (!_configuration) throw new InvalidOperationException("Select a configuration first.");
                 var id = e.newValue == "FMOD" ? AudioBackends.FmodId : AudioBackends.UnityId;
-                using (var candidate = AudioBackends.Create(id))
+                try
                 {
-                    string error = candidate.Validate(_configuration, _listener);
-                    if (error != null) { backend.SetValueWithoutNotify(_configuration.BackendId == AudioBackends.FmodId ? "FMOD" : "Unity audio"); throw new InvalidOperationException(error + " Selection and assignments were retained."); }
+                    using (var candidate = AudioBackends.Create(id))
+                    {
+                        string error = candidate.Validate(_configuration, _listener);
+                        if (error != null) throw new InvalidOperationException(error + " Selection and assignments were retained.");
+                    }
                 }
+                catch { backend.SetValueWithoutNotify(_configuration.BackendId == AudioBackends.FmodId ? "FMOD" : "Unity audio"); throw; }
                 Undo.RecordObject(_configuration, "Select Audio backend"); _configuration.SelectBackend(id); EditorUtility.SetDirty(_configuration);
                 _result.text = "Backend selected with Undo. Save the configuration explicitly. Only this backend starts on the next Audio binding.";
             })); _editable.Add(backend);
@@ -93,6 +97,7 @@ namespace Geurts.GameForge.Audio.Editor
             }
             Button(_mix, "Save player mix", () => Require(AudioService.Current.Preferences.Flush()));
             Button(scroll, "Inspect owned playback", () => _result.text = AudioService.Current?.DescribeActive() ?? "Audio is unavailable.");
+            var god = new Button(BrickManagerWindow.Open) { text = "Open Game Forge God", name = "open_game_forge_god" }; scroll.Add(god);
             _result = Text(scroll, "Ready for an explicit action.", "audio_result");
             _refresh = root.schedule.Execute(Refresh).Every(200); Refresh();
         }

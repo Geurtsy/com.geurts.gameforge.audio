@@ -126,33 +126,4 @@ namespace Geurts.GameForge.Audio.Editor
         }
         protected override void OnDisable() { _controlsTheme?.Dispose(); _controlsTheme = null; base.OnDisable(); }
     }
-    [CustomEditor(typeof(AudioEmitter)), CanEditMultipleObjects]
-    internal sealed class AudioEmitterEditor : AudioSourceEditor
-    {
-        private ForgeEditorTheme _controlsTheme;
-        /// <summary>Shows transient owner controls without serializing native handles or applying actions to a mixed selection.</summary>
-        public override void OnInspectorGUI()
-        {
-            base.OnInspectorGUI();
-            if (!Application.isPlaying || targets.Length != 1) return;
-            var emitter = (AudioEmitter)target;
-            _controlsTheme = _controlsTheme ?? new ForgeEditorTheme();
-            using (_controlsTheme.Scope())
-            {
-                if (GUILayout.Button("Play runtime sound")) emitter.Play();
-                if (GUILayout.Button("Stop owned sounds")) emitter.Stop();
-                if (GUILayout.Button("Pause owned sounds")) emitter.Pause(true);
-                if (GUILayout.Button("Resume owned sounds")) emitter.Pause(false);
-            }
-        }
-        protected override void OnDisable() { _controlsTheme?.Dispose(); _controlsTheme = null; base.OnDisable(); }
-    }
-    [CustomEditor(typeof(AudioBootstrapBinding)), CanEditMultipleObjects]
-    internal sealed class AudioBootstrapBindingEditor : AudioSourceEditor { }
-    [CustomEditor(typeof(AudioPreferencesBinding)), CanEditMultipleObjects]
-    internal sealed class AudioPreferencesBindingEditor : ForgeThemedEditor { }
-    [CustomEditor(typeof(AudioInterfaceBinding)), CanEditMultipleObjects]
-    internal sealed class AudioInterfaceBindingEditor : ForgeThemedEditor { }
-    [CustomEditor(typeof(AudioAmbienceZone)), CanEditMultipleObjects]
-    internal sealed class AudioAmbienceZoneEditor : ForgeThemedEditor { }
 }

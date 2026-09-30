@@ -47,7 +47,7 @@ namespace Geurts.GameForge.Audio
         private CancellationTokenSource _preparation;
         private AudioDriver _driver;
         private double _nextMaintenance;
-        private bool _disposed;
+        private bool _disposed, _cleanupFailed;
         private bool _focused = true;
         private float _focusGain = 1;
         public AudioPreferences Preferences { get; }
@@ -101,6 +101,7 @@ namespace Geurts.GameForge.Audio
             CheckThread();
             if (_disposed || State == FORGE_AUDIO_STATE.SERVER_SUPPRESSED) return Result(FORGE_AUDIO_STATUS.AUDIO_UNAVAILABLE);
             if (!Application.isPlaying) return Result(FORGE_AUDIO_STATUS.AUDIO_NOT_READY, "Audio binding requires Play Mode.");
+            if (_cleanupFailed) return Result(FORGE_AUDIO_STATUS.NATIVE_FAILURE, "Previous backend cleanup failed. Restart Audio after resolving the reported native error before acquiring new playback.");
             if (!owner || !owner.Project) return Result(FORGE_AUDIO_STATUS.INVALID_CONFIGURATION, "Assign an Audio Project Definition.");
             if (_binding) return _binding == owner ? Result(FORGE_AUDIO_STATUS.ACCEPTED) : Result(FORGE_AUDIO_STATUS.INVALID_CONFIGURATION, "Audio is already bound by " + _binding.name + "; rejected " + owner.name + ".");
             IAudioBackend backend;
@@ -154,6 +155,7 @@ namespace Geurts.GameForge.Audio
             string validation = candidate.Validate(_project, candidate.ResolveListener(_binding.Listener, _binding.BackendListeners));
             if (validation != null) { candidate.Dispose(); return Result(FORGE_AUDIO_STATUS.INVALID_CONFIGURATION, validation); }
             var binding = _binding; ReleaseContent();
+            if (_cleanupFailed) { candidate.Dispose(); SetState(FORGE_AUDIO_STATE.FAILED); return Result(FORGE_AUDIO_STATUS.NATIVE_FAILURE, LastError); }
             return BeginBinding(binding, candidate);
         }
 
@@ -419,7 +421,7 @@ namespace Geurts.GameForge.Audio
             var handle = new AudioHandle(_generation, index, slot.Generation);
             var callback = slot.Completed; var voice = slot.Voice;
             slot.Active = false; slot.Completed = null; slot.Voice = null; slot.Owner = null; slot.Sound = null; ActiveCount--;
-            try { voice?.Dispose(); } catch (Exception error) { LogFailure("Instance cleanup", error); }
+            try { voice?.Dispose(); } catch (Exception error) { _cleanupFailed = true; LastError = error.Message; LogFailure("Instance cleanup", error); }
             try { callback?.Invoke(handle, reason); } catch (Exception error) { LogFailure("Completion observer", error); }
         }
 
@@ -434,12 +436,12 @@ namespace Geurts.GameForge.Audio
             // Completion observers cannot start replacement work while this binding is being torn down.
             SetState(FORGE_AUDIO_STATE.STOPPING);
             var external = new List<Action>(_externalPlayback.Values); _externalPlayback.Clear();
-            foreach (var stop in external) try { stop(); } catch (Exception error) { LogFailure("External owned playback cleanup", error); }
+            foreach (var stop in external) try { stop(); } catch (Exception error) { _cleanupFailed = true; LastError = error.Message; LogFailure("External owned playback cleanup", error); }
             Music?.Reset(); Ambience?.Reset();
             Dialogue?.Reset(); _snapshots.Clear();
             _preparation?.Cancel(); _preparation?.Dispose(); _preparation = null;
             for (int i = 0; i < _slots.Length; i++) if (_slots[i].Active) Complete(i, AUDIO_COMPLETION_REASON.SERVICE_STOPPED);
-            try { _backend?.Dispose(); } catch (Exception error) { LogFailure("Backend cleanup", error); }
+            try { _backend?.Dispose(); } catch (Exception error) { _cleanupFailed = true; LastError = error.Message; LogFailure("Backend cleanup", error); }
             _backend = null; _binding = null; _activeListener = null; _project = null; _library = _empty;
             if (_driver) { _driver.Service = null; UnityEngine.Object.Destroy(_driver.gameObject); } _driver = null;
             Music = null; Ambience = null; Dialogue = null;
