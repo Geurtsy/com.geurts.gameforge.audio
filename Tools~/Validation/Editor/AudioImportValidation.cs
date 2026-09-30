@@ -23,7 +23,11 @@ public static class AudioImportValidation
             var before = EditorSceneManager.GetSceneManagerSetup().Select(s => s.path + ":" + s.isLoaded + ":" + s.isActive).ToArray();
             foreach (string recipe in Directory.GetFiles(Path.Combine(root, "External", "Audio", "Recipes"), "*.json"))
             {
+                string audioAssets = Path.Combine(Application.dataPath, "_Project", "Data", "Audio");
+                string[] beforeFiles = Directory.Exists(audioAssets) ? Directory.GetFiles(audioAssets, "*", SearchOption.AllDirectories) : Array.Empty<string>();
                 using (var cancelled = AudioContentImport.Prepare(recipe)) { if (string.IsNullOrEmpty(cancelled.Summary)) throw new InvalidOperationException("Empty import summary"); }
+                string[] afterFiles = Directory.Exists(audioAssets) ? Directory.GetFiles(audioAssets, "*", SearchOption.AllDirectories) : Array.Empty<string>();
+                if (!beforeFiles.SequenceEqual(afterFiles)) throw new InvalidOperationException("Preparing or cancelling a draft created assets");
                 SoundDefinition sound;
                 using (var draft = AudioContentImport.Prepare(recipe)) sound = AudioContentImport.Apply(draft);
                 string path = AssetDatabase.GetAssetPath(sound); string guid = AssetDatabase.AssetPathToGUID(path);
@@ -37,7 +41,15 @@ public static class AudioImportValidation
                 if (!rejected) throw new InvalidOperationException("Manual field drift was not rejected");
                 Undo.PerformUndo(); if (Math.Abs(sound.Gain - original) > .0001f) throw new InvalidOperationException("Undo did not restore source gain");
                 using (AudioContentImport.Prepare(recipe)) { }
+                string prefabPath = "Assets/AudioValidation/Emitter.prefab";
+                var source = new GameObject("Serialized Audio emitter"); var emitter = source.AddComponent<AudioEmitter>(); emitter.Sound = sound; emitter.OverrideGain = true;
+                var prefab = PrefabUtility.SaveAsPrefabAsset(source, prefabPath); UnityEngine.Object.DestroyImmediate(source);
+                var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab); var instanceEmitter = instance.GetComponent<AudioEmitter>();
+                instanceEmitter.GainMultiplier = .5f; PrefabUtility.RecordPrefabInstancePropertyModifications(instanceEmitter);
+                if (instanceEmitter.Sound != sound || Math.Abs(prefab.GetComponent<AudioEmitter>().GainMultiplier - 1) > .0001f || !PrefabUtility.HasPrefabInstanceAnyOverrides(instance, false)) throw new InvalidOperationException("Prefab override or sound reference was not preserved");
+                UnityEngine.Object.DestroyImmediate(instance);
                 evidence.Add("PASS stable GUID, cancelled draft, repeat, conflict and Undo: " + Path.GetFileName(recipe));
+                evidence.Add("PASS prefab sound reference and isolated gain override: " + Path.GetFileName(recipe));
             }
             var after = EditorSceneManager.GetSceneManagerSetup().Select(s => s.path + ":" + s.isLoaded + ":" + s.isActive).ToArray();
             if (!before.SequenceEqual(after)) throw new InvalidOperationException("Import changed open scenes");
