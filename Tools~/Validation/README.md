@@ -1,6 +1,6 @@
 # Background Audio acceptance
 
-These harnesses run only in a disposable Unity 6000.3.24f1 Windows validation project containing a .geurts-audio-validation-fixture marker. Import the separately licensed FMOD Unity 2.03.14, Odin 4.0.2.4 and Quantum Console 2.6.7 dependencies. Resolve God 0.20.0 and Audio 0.3.0 candidates from immutable Git commits in Packages/manifest.json; never copy or embed the package source.
+These harnesses run only in a disposable Unity 6000.6.3f1 Windows validation project containing a .geurts-audio-validation-fixture marker. Import the separately licensed FMOD Unity 2.03.14, Odin 4.0.2.4 and Quantum Console 2.6.7 dependencies. Resolve God 0.22.0 and Audio 0.4.0 candidates from immutable Git commits in Packages/manifest.json; never copy or embed the package source.
 
 Copy AudioPlayerProbe.cs and the Editor scripts into Assets/AudioValidation and Assets/AudioValidation/Editor. Supply the owned synthetic eight-bank fixture under External/ValidationBanks. The build methods configure the isolated FMOD settings through Unity APIs, select Windows64 Mono or IL2CPP with Medium stripping, and create only their disposable fixture scene. No live project or open scene is read or modified.
 

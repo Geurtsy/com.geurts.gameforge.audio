@@ -3,6 +3,7 @@
 ## 0.4.0
 
 - Target Unity 6000.6.3f1, use SceneHandle directly for scene-owned voices, and remove deprecated object search and identity APIs.
+- Require God 0.22.0 as the Unity 6000.6.3f1-compatible shared brick.
 
 ## 0.3.0
 

@@ -1,6 +1,6 @@
 # Audio authoring protocol 1.0.0
 
-Requires Windows, a permitted **PowerShell 7+** executable and FMOD Studio **2.03.14** for native authoring. Execution policy is respected; the tool does not bypass it or install a global script. Unity 6000.3 with FMOD Unity 2.03.14 is needed for Unity import/playback. No commercial dependency is redistributed.
+Requires Windows, a permitted **PowerShell 7+** executable and FMOD Studio **2.03.14** for native authoring. Execution policy is respected; the tool does not bypass it or install a global script. Unity 6000.6.3f1 with FMOD Unity 2.03.14 is needed for Unity import/playback. No commercial dependency is redistributed.
 
 `Templates/BlankProject` was created and saved through native Studio 2.03.14. It contains only the first-party blank `.fspro` and its native Metadata. It has no recordings, user preferences, unsaved recovery files or compiled libraries. Copy it only to an unused owned `External/Audio/...` directory, or call `AudioSetup.CreateStudioProject` from the Editor.
 

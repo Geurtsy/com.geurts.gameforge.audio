@@ -17,7 +17,7 @@
   "changelogUrl": "https://github.com/Geurtsy/com.geurts.gameforge.audio/blob/main/CHANGELOG.md",
   "dependencies": {
     "com.unity.nuget.newtonsoft-json": "3.2.2",
-    "com.geurts.gameforge.god": "0.20.0",
+    "com.geurts.gameforge.god": "0.22.0",
     "com.unity.modules.uielements": "1.0.0",
     "com.unity.modules.physics": "1.0.0"
   }
