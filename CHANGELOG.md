@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+
+- Add optional transactional Settings provider for six native FMOD category VCA gains, with real backend readback, checked Apply/Restore and cancellation.
+- Keep standalone Audio preference files dormant while Settings owns the mix; provider arrival and withdrawal never rewrite native gains or saved files.
+- Move focus attenuation to Audio-owned instance envelopes so it cannot compete with Settings VCA ownership.
+- Require God 0.20.0 neutral Settings contracts.
+- Extend native-backed and isolated Windows acceptance coverage.
+
 ## 0.2.2 - Unreleased
 
 - Reference Newtonsoft JSON explicitly from the Editor test assembly so Unity can compile the preference contract tests.

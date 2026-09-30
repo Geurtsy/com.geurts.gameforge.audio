@@ -1,6 +1,6 @@
 {
   "name": "com.geurts.gameforge.audio",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "displayName": "Geurts Game Forge Audio",
   "description": "FMOD audio ownership, explicit bank preparation and reusable sound definitions. Requires FMOD Unity 2.03.14, separately licensed Odin Inspector and Quantum Console.",
   "unity": "6000.3",
@@ -16,7 +16,7 @@
   "changelogUrl": "https://github.com/Geurtsy/com.geurts.gameforge.audio/blob/main/CHANGELOG.md",
   "dependencies": {
     "com.unity.nuget.newtonsoft-json": "3.2.2",
-    "com.geurts.gameforge.god": "0.18.0",
+    "com.geurts.gameforge.god": "0.20.0",
     "com.unity.modules.uielements": "1.0.0",
     "com.unity.modules.physics": "1.0.0"
   }

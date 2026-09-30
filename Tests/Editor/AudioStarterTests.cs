@@ -30,7 +30,7 @@ namespace Geurts.GameForge.Audio.Tests
             Assert.That(package.version, Is.EqualTo(brick.Version));
             Assert.That(brick.Dependencies, Is.EqualTo(new[] { BrickHost.GodId }));
             Assert.That(package.dependencies.Count(dependency => dependency.name.StartsWith("com.geurts.", StringComparison.Ordinal)), Is.EqualTo(1));
-            Assert.That(package.dependencies.Single(dependency => dependency.name == BrickHost.GodId).version, Is.EqualTo("0.18.0"));
+            Assert.That(package.dependencies.Single(dependency => dependency.name == BrickHost.GodId).version, Is.EqualTo("0.20.0"));
             Assert.That(typeof(AudioBrick).GetCustomAttribute<BrickAttribute>(), Is.Not.Null);
             Assert.That(typeof(AudioBrick).GetCustomAttribute<PreserveAttribute>(), Is.Not.Null);
             Assert.That(File.ReadAllText(Path.Combine(package.resolvedPath, "Runtime", "link.xml")), Does.Contain(typeof(AudioBrick).FullName));
@@ -121,7 +121,7 @@ namespace Geurts.GameForge.Audio.Tests
         {
             public string Id => BrickHost.GodId;
             public string DisplayName => "Test God";
-            public string Version => "0.18.0";
+            public string Version => "0.20.0";
             public string[] Dependencies => Array.Empty<string>();
             /// <summary>Starts the isolated dependency stub without project integration.</summary>
             public void Start(BrickContext context) { }

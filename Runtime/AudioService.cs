@@ -68,6 +68,7 @@ namespace Geurts.GameForge.Audio
         public AudioProjectDefinition Project => _project;
         public long BindingRevision { get; private set; }
         public event Action<FORGE_AUDIO_STATE> StateChanged;
+        internal bool SettingsControlled { get; private set; }
 
         internal AudioService(string defaultPayload = "{}")
         {
@@ -210,7 +211,7 @@ namespace Geurts.GameForge.Audio
                 if (!validation.Accepted) return validation;
                 lease = _banks.Retain(sound.BankGroup);
                 Check(description.createInstance(out instance));
-                Check(instance.setVolume(sound.Gain * request.Gain * request.EmitterGain * request.Envelope));
+                Check(instance.setVolume(sound.Gain * request.Gain * request.EmitterGain * request.Envelope * _focusGain));
                 SetParameters(instance, sound.Parameters); SetParameters(instance, request.Parameters);
                 if (sound.Spatial)
                 {
@@ -286,10 +287,10 @@ namespace Geurts.GameForge.Audio
             if (!TrySlot(handle, out var slot)) return Result(FORGE_AUDIO_STATUS.STALE_HANDLE);
             if (!AudioValidation.Gain(multiplier)) return Result(FORGE_AUDIO_STATUS.INVALID_PARAMETER);
             slot.RequestGain = multiplier;
-            return NativeResult(slot.Instance.setVolume(slot.Sound.Gain * slot.EmitterGain * slot.RequestGain * slot.Envelope));
+            return NativeResult(slot.Instance.setVolume(slot.Sound.Gain * slot.EmitterGain * slot.RequestGain * slot.Envelope * _focusGain));
         }
         internal void SetEnvelope(AudioHandle handle, float envelope)
-        { if (TrySlot(handle, out var slot)) { slot.Envelope = Mathf.Clamp01(envelope); slot.Instance.setVolume(slot.Sound.Gain * slot.EmitterGain * slot.RequestGain * slot.Envelope); } }
+        { if (TrySlot(handle, out var slot)) { slot.Envelope = Mathf.Clamp01(envelope); slot.Instance.setVolume(slot.Sound.Gain * slot.EmitterGain * slot.RequestGain * slot.Envelope * _focusGain); } }
         /// <summary>Validates an exact authored local numeric value or label before updating the owned instance.</summary>
         public ForgeAudioResult TrySetParameter(AudioHandle handle, string name, float value)
         {
@@ -357,7 +358,13 @@ namespace Geurts.GameForge.Audio
             Dialogue?.Tick();
             float targetFocus = _project && _project.MuteWhenUnfocused && !_focused ? 0 : 1;
             float newFocus = Mathf.MoveTowards(_focusGain, targetFocus, Time.unscaledDeltaTime / .2f);
-            if (newFocus != _focusGain) { _focusGain = newFocus; ApplyMix(); }
+            if (newFocus != _focusGain)
+            {
+                _focusGain = newFocus;
+                // Focus is a temporary instance envelope, never a competing write to a Settings-owned VCA.
+                foreach (var slot in _slots) if (slot.Active)
+                    slot.Instance.setVolume(slot.Sound.Gain * slot.EmitterGain * slot.RequestGain * slot.Envelope * _focusGain);
+            }
             if (_disposed || Time.realtimeSinceStartupAsDouble < _nextMaintenance) return;
             _nextMaintenance = Time.realtimeSinceStartupAsDouble + .05;
             AudioAmbienceZone.RefreshDesired();
@@ -412,15 +419,54 @@ namespace Geurts.GameForge.Audio
         }
         private void ApplyMix()
         {
-            if (!_mixReady) return;
+            if (!_mixReady || SettingsControlled) return;
             for (int i = 0; i < _mixers.Length; i++)
             {
                 var category = (FORGE_AUDIO_CATEGORY)i;
                 float value = Preferences.GetMuted(category) ? 0 : Preferences.GetVolume(category);
-                if (i == 0) value *= _focusGain;
                 var result = _mixers[i].setVolume(value);
                 if (result != FMOD.RESULT.OK) { LastError = "Audio mix failed: " + result; }
             }
+        }
+
+        internal void SetSettingsControl(bool controlled)
+        {
+            CheckThread();
+            if (SettingsControlled == controlled) return;
+            // Capture the current native mix into the compatibility UI without writing effects or files.
+            if (_mixReady) for (int i = 0; i < _mixers.Length; i++)
+                if (_mixers[i].getVolume(out float volume) == FMOD.RESULT.OK)
+                    Preferences.ObserveExternalGain((FORGE_AUDIO_CATEGORY)i, volume);
+            SettingsControlled = controlled;
+            Preferences.SetExternalControl(controlled);
+        }
+
+        /// <summary>Reads the actual FMOD VCA base gain, excluding downstream snapshots and temporary focus envelopes.</summary>
+        /// <param name="category">Explicitly configured category.</param>
+        /// <param name="volume">Native gain when accepted; zero otherwise.</param>
+        /// <returns>Actual native success or an actionable unavailable/failure result.</returns>
+        public ForgeAudioResult ReadCategoryVolume(FORGE_AUDIO_CATEGORY category, out float volume)
+        {
+            CheckThread(); volume = 0;
+            if (!AudioValidation.Category(category)) return Result(FORGE_AUDIO_STATUS.INVALID_PARAMETER);
+            if (_disposed || !_mixReady || State != FORGE_AUDIO_STATE.READY)
+                return Result(FORGE_AUDIO_STATUS.AUDIO_NOT_READY, "Prepare Audio startup banks and category VCAs before applying sound settings. State: " + State + ".");
+            var result = _mixers[(int)category].getVolume(out volume);
+            return result == FMOD.RESULT.OK ? Result(FORGE_AUDIO_STATUS.ACCEPTED) : Result(FORGE_AUDIO_STATUS.NATIVE_FAILURE, "FMOD VCA read failed: " + result);
+        }
+
+        internal void ApplySettingVolume(FORGE_AUDIO_CATEGORY category, float volume)
+        {
+            CheckThread();
+            if (!SettingsControlled) throw new InvalidOperationException("The Settings provider is no longer connected.");
+            if (!AudioValidation.Finite(volume) || volume < 0 || volume > 1) throw new ArgumentOutOfRangeException(nameof(volume));
+            var available = ReadCategoryVolume(category, out _);
+            if (!available.Accepted) throw new InvalidOperationException(available.Explanation);
+            Check(_mixers[(int)category].setVolume(volume));
+            var read = ReadCategoryVolume(category, out float effective);
+            if (!read.Accepted || Math.Abs(effective - volume) > .0001f)
+                throw new InvalidOperationException(read.Accepted ? "FMOD did not retain the requested VCA gain." : read.Explanation);
+            Preferences.ObserveExternalGain(category, effective);
         }
 
         /// <summary>Immediately releases this owner's nonpersistent playback when its lifetime ends.</summary>
