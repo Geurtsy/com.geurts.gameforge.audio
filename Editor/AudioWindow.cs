@@ -123,8 +123,8 @@ namespace Geurts.GameForge.Audio.Editor
                 _defaultsPanel.Add(Action("Save project defaults", () => { AudioProjectDefaults.Save(defaults, volumes, mutes); defaults = AudioProjectDefaults.Read(); ShowResult("Shared Audio defaults saved. Existing player overrides were retained."); }));
             }
             catch (Exception error) { _defaultsPanel.Add(new HelpBox(error.Message, HelpBoxMessageType.Error)); }
-            _mixOwnership = Text(string.Empty); scroll.Add(_mixOwnership);
-            _mix = Panel(scroll, "PLAYER MIX", "Standalone player preferences");
+            _mixOwnership = Text(string.Empty, "audio-mix-ownership"); scroll.Add(_mixOwnership);
+            _mix = Panel(scroll, "PLAYER MIX", "Standalone player preferences"); _mix.name = "audio-player-mix";
             for (int i = 0; i < 6; i++)
             {
                 var category = (FORGE_AUDIO_CATEGORY)i;

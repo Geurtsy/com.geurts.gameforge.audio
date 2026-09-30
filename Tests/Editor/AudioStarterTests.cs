@@ -100,6 +100,46 @@ namespace Geurts.GameForge.Audio.Tests
             }
         }
 
+        /// <summary>Builds an unshown Editor element tree and checks optional ownership feedback without native input.</summary>
+        [Test, Category("AudioHeadless")]
+        public void UnshownPlayerMixReportsSettingsOwnershipWithoutChangingScenes()
+        {
+            var hostField = typeof(BrickHost).GetField("<Current>k__BackingField", BindingFlags.Static | BindingFlags.NonPublic);
+            var previousHost = BrickHost.Current;
+            string storePath = Path.Combine(Path.GetTempPath(), "GeurtsStarterTests", Guid.NewGuid().ToString("N"));
+            string[] beforeScenes = SceneState(); int[] beforeObjects = SceneObjects();
+            AudioWindow window = null;
+            using (var registry = new BrickRegistry(new BrickSettingsStore(storePath)))
+            {
+                try
+                {
+                    hostField.SetValue(null, registry); registry.Register(new TestGod());
+                    window = ScriptableObject.CreateInstance<AudioWindow>(); window.CreateGUI();
+                    var ownership = window.rootVisualElement.Q<Label>("audio-mix-ownership");
+                    Assert.That(ownership.text, Does.Contain("apply immediately"));
+                    registry.Register(new SettingsOwnershipPeer());
+                    typeof(AudioWindow).GetMethod("Refresh", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(window, null);
+                    Assert.That(ownership.text, Does.Contain("Settings System controls sound levels"));
+                    Assert.That(ownership.text, Does.Contain("Apply"));
+                    Assert.That(window.rootVisualElement.Q("audio-player-mix").enabledSelf, Is.False);
+                    registry.Unregister("com.geurts.gameforge.audio.testsettings");
+                    typeof(AudioWindow).GetMethod("Refresh", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(window, null);
+                    Assert.That(ownership.text, Does.Contain("apply immediately"));
+                    Assert.That(AudioPreview.Playing, Is.False);
+                    Assert.That(SceneState(), Is.EqualTo(beforeScenes)); Assert.That(SceneObjects(), Is.EqualTo(beforeObjects));
+                    Assert.That(Directory.Exists(storePath), Is.False);
+                }
+                finally { if (window != null) UnityEngine.Object.DestroyImmediate(window); hostField.SetValue(null, previousHost); }
+            }
+        }
+        private sealed class SettingsOwnershipPeer : IBrick, IForgeSettingsProviderRegistry
+        {
+            public string Id => "com.geurts.gameforge.audio.testsettings"; public string DisplayName => "Test Settings ownership"; public string Version => "1.0.0"; public string[] Dependencies => new[] { BrickHost.GodId };
+            public void Start(BrickContext context) => context.Provide<IForgeSettingsProviderRegistry>(this);
+            public void Stop() { }
+            public IDisposable Register(IForgeSettingsProvider provider) => null;
+        }
+
         private static string[] SceneState()
         {
             return Enumerable.Range(0, SceneManager.sceneCount).Select(index =>
