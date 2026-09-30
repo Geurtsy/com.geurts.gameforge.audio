@@ -46,7 +46,7 @@ namespace Geurts.GameForge.Audio.Tests
         {
             string storePath = Path.Combine(Path.GetTempPath(), "GeurtsStarterTests", Guid.NewGuid().ToString("N"));
             string[] beforeScenes = SceneState();
-            int[] beforeObjects = SceneObjects();
+            ulong[] beforeObjects = SceneObjects();
             var brick = new AudioBrick();
             brick.Stop();
             brick.Stop();
@@ -73,7 +73,7 @@ namespace Geurts.GameForge.Audio.Tests
         {
             AudioWindow existing = Resources.FindObjectsOfTypeAll<AudioWindow>().FirstOrDefault();
             string[] beforeScenes = SceneState();
-            int[] beforeObjects = SceneObjects();
+            ulong[] beforeObjects = SceneObjects();
             string settingsPath = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "ProjectSettings", "GeurtsGameForge", AudioBrick.PackageId + ".json"));
             byte[] beforeSettings = File.Exists(settingsPath) ? File.ReadAllBytes(settingsPath) : null;
             AudioWindow window = null;
@@ -107,7 +107,7 @@ namespace Geurts.GameForge.Audio.Tests
             var hostField = typeof(BrickHost).GetField("<Current>k__BackingField", BindingFlags.Static | BindingFlags.NonPublic);
             var previousHost = BrickHost.Current;
             string storePath = Path.Combine(Path.GetTempPath(), "GeurtsStarterTests", Guid.NewGuid().ToString("N"));
-            string[] beforeScenes = SceneState(); int[] beforeObjects = SceneObjects();
+            string[] beforeScenes = SceneState(); ulong[] beforeObjects = SceneObjects();
             AudioWindow window = null;
             using (var registry = new BrickRegistry(new BrickSettingsStore(storePath)))
             {
