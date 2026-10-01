@@ -9,6 +9,7 @@ using Geurts.GameForge.God.Editor;
 using UnityEditor;
 using UnityEditor.PackageManager;
 using UnityEngine;
+using PackageInfo = UnityEditor.PackageManager.PackageInfo;
 /// <summary>Explicit optional installation through the real Audio action and shared God queue; marked fixture only.</summary>
 [InitializeOnLoad]
 public static class AudioOptionalInstallAcceptance

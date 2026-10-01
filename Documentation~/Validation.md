@@ -1,4 +1,35 @@
-# Audio 0.5.0 validation
+# Audio 0.6.0 / optional FMOD 0.1.0 validation
+
+**Record version:** 1.3.0 · **Date:** 1 October 2026
+
+The task authority was the explicitly selected consumer documentation 0.34.2 entry/manifest/techniques. Implementation and publication use separate owning Git repositories. Concurrent God 0.26.2 and documentation 0.36.3 changes were retained; the generic FMOD policy was preserved. No live consumer files, unsaved Unity scenes, vendor sources or authored audio content were changed by this task.
+
+Unity 6000.6.3f1 Windows fixtures imported locally licensed Odin 4.0.2.4 and Quantum Console 2.6.7. The absent fixture omitted both FMOD vendor and integration; the present fixture explicitly imported FMOD for Unity/native 2.03.14 and eight owned synthetic banks. Every Geurts package resolved from an immutable remote Git URL, with no embedded or file-based candidates.
+
+## Current automated evidence
+
+- Final FMOD-absent Editor/Play suite: **27 passed, zero failures/skips**. Final present suite: **51 passed, zero failures/skips**. Core dependency isolation, explicit default/selection, shared and legacy pooling, moved script identity/Undo, native Settings VCA transactions, real hidden-panel Settings/UI staging/cancel/apply/reload, and existing Git package-policy checks passed.
+- Unity Windows Mono and IL2CPP / Medium stripping players each passed **84 operation checks**, exit 0. Real clip voices, master/category gain reaching owned AudioSources, mute, owned pause, natural completion, stale handles, music/ambience/dialogue, scene/owner cleanup, shared pooling and shutdown were observed. Both builds succeeded with zero errors.
+- FMOD-present Windows Mono and IL2CPP / Medium stripping players each passed **170 operation checks**, exit 0. Unity remained selected initially without initializing RuntimeManager. Explicit Unity→FMOD→Unity switching retained separate assignments, released the previous owner's playback before replacement, and cleaned native banks. Shared/native pooling, 100 legacy reuse cycles and another owner's explicit bank/playback interests survived replacement correctly. Both builds succeeded with zero errors.
+- The separate native controller probe passed in Editor Play: real eight-bank preparation, 2D/3D metadata, owned pause/category leases, focus attenuation with unchanged VCA base gain, capacities, stale generations, cancelled preparation, music/ambience transitions, ordered dialogue/snapshot ducking, repeated binding/shutdown and 1000 create/start/stop cycles leaving zero native and managed voices.
+- Fresh old-to-new **God BeginTogether migration** passed nine checks, exit 0. Every original authored asset/settings byte, library/bank/project/listener reference, native event GUID, pooled script identity and legacy FMOD selection was retained.
+- Fresh **Audio InstallFmod** acceptance passed four checks, exit 0. The real Audio action used the existing God queue, installed the optional package at exact immutable revision/version, imported its runtime assembly, and retained Unity selection/configuration/library bytes. Vendor import remained explicit and separately licensed.
+- All eight God/Audio core/optional runtime, Editor and test assemblies passed direct Unity compiler checks. Actual Unity imports and stripped player operation provide the additional installation/engine evidence.
+
+Final suites used core `ba9f9701265ec19e006494f00671ae3810cd9291`, optional integration `bc74fdfef370d59a318cb64e8397635fa721b6da`, God `e24ecba170d0d502458ab05db03754a3b968c763`, Settings `a3ac6bc3b3b5489568ab56ac1adbcef348b2edb8`, Pooling `748a938f9f80056b7fb0f0f026ba2519316450e5` and UI `f8c8c19878eef8a7bb6afcc7be5c29985b082884`. Player production sources used core/optional `15fcfd421f27ddbc0f0fb99ec53daa8baaacf92a` and God `6a8a56a49fa080024ceaaecfef3d2d5936fa0b29`; subsequent production runtime contents are identical. Later changes correct the optional Editor authoring tool root, pin the install action and add validation/documentation only. Final helper alias correction was compiled and exercised in the fresh installer fixture.
+
+Evidence is retained under `.local/AudioBackends/ValidationUnity/Evidence`, `ValidationFmod/Evidence`, `ValidationMigration3/Evidence` and `ValidationInstall/Evidence`, including XML, process exits, build summaries, JSON ownership reports and logs. Reproduction is in core `Tools~/Validation`; native controller/import tools remain under the optional package's `Tools~/Validation`. Initial failed fixture/environment checks remain separate and are superseded only by explicit successful reruns.
+
+## Boundaries and migration
+
+No desktop-control, listening, rendered setup/interaction or physical device-loss/reconnect acceptance was performed. Hidden graphics-capable batch panels prove event dispatch and persistence behavior, not visual quality or physical input. Third-party obsolete API/shader warnings remain in licensed imports/build logs; no vendor patch was made. Mono/IL2CPP warning counts are recorded in each build summary.
+
+Unity clips cannot supply FMOD banks/events/parameters/snapshots or authored native fades. FMOD uses separate assignments and validated 2.03.14 content. Its vendor RuntimeManager internally uses DontDestroyOnLoad without a supported disabling option in the inspected source; this remains a vendor/bootstrap compatibility limitation. First-party Audio runtime objects are explicit bootstrap children.
+
+Audio 0.5.0 users must explicitly coordinate core 0.6.0 and optional integration 0.1.0 through God 0.27.0 with their existing vendor retained. Native types move assemblies while retaining script GUIDs and namespaces; custom asmdefs must add Audio.FMOD references, and native-return callers may need explicit casts to the legacy subclasses. The main README gives the exact API and selection migration. No asset conversion or silent consumer update is performed.
+
+## Historical Audio 0.5.0 validation
+
 
 **Record version:** 1.2.0 · **Date:** 1 October 2026
 
