@@ -171,7 +171,12 @@ namespace Geurts.GameForge.Audio.Editor
         }
         private static Label Callout(VisualElement parent, string title, string message, string name = null)
         {
-            var box = new HelpBox(string.Empty, HelpBoxMessageType.Info); parent.Add(box);
+            var box = new HelpBox(string.Empty, HelpBoxMessageType.Info);
+            box.style.flexDirection = FlexDirection.Column;
+            // The native HelpBox row is replaced by readable title/body lines; the shared callout styling remains.
+            var nativeLabel = box.Q<Label>(); if (nativeLabel != null) nativeLabel.style.display = DisplayStyle.None;
+            var nativeIcon = box.Q(className: "unity-help-box__icon"); if (nativeIcon != null) nativeIcon.style.display = DisplayStyle.None;
+            parent.Add(box);
             var heading = Text(box, title); heading.style.unityFontStyleAndWeight = FontStyle.Bold; return Text(box, message, name);
         }
         private static Label Text(VisualElement parent, string value, string name = null) { var label = new Label(value) { name = name }; label.style.whiteSpace = WhiteSpace.Normal; parent.Add(label); return label; }
