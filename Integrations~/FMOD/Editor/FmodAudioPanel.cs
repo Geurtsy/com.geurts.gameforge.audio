@@ -51,31 +51,31 @@ namespace Geurts.GameForge.Audio.Editor
             _refresh?.Pause();
             var root = rootVisualElement; root.Clear(); ForgeEditorTheme.ApplyToolkit(root);
             var scroll = new VisualElement { name = "audio-content" }; root.Add(scroll);
-            var header = Panel(scroll, "FMOD content setup", "Native events and banks Â· optional Audio integration");
+            var header = Panel(scroll, "FMOD content setup", "Native events and banks · optional Audio integration");
             _status = Text("Unconfigured", "audio-status"); header.Add(_status);
-            header.Add(new HelpBox("Information Â· Native content readiness is checked separately from the brick status. Prepare content in Edit Mode; check owned playback in Play Mode. Opening this panel does not play audio.", HelpBoxMessageType.Info));
+            header.Add(new HelpBox("Information · Native content readiness is checked separately from the brick status. Prepare content in Edit Mode; check owned playback in Play Mode. Opening this panel does not play audio.", HelpBoxMessageType.Info));
             var setup = Panel(scroll, "Bank & scene setup", "Follow these steps for your FMOD project"); _setup = setup;
-            _setupState = Text("Checking setupÃ¢â‚¬Â¦"); setup.Add(_setupState);
-            setup.Add(new HelpBox("1 Â· Choose your complete built-bank folder and Verify bank bundle. Verify again after banks change. Then configure the verified folder as the bank-only source.", HelpBoxMessageType.Info));
+            _setupState = Text("Checking setup…"); setup.Add(_setupState);
+            setup.Add(new HelpBox("1 · Choose your complete built-bank folder and Verify bank bundle. Verify again after banks change. Then configure the verified folder as the bank-only source.", HelpBoxMessageType.Info));
             _bankFolder = new TextField("Built bank folder") { value = BankFolder };
             _bankFolder.RegisterValueChangedCallback(e => { BankFolder = e.newValue; _verifiedBankStamp = null; }); setup.Add(_bankFolder);
             setup.Add(Action("Verify bank bundle", () => { AudioContentImport.VerifyBundle(_bankFolder.value); _verifiedBankStamp = BankStamp(); _nextSetupCheck = 0; ShowResult("Complete bank bundle verified by hashes. Runtime playback is checked separately."); }));
-            setup.Add(new HelpBox("Information Â· Configure banks changes FMOD settings only when they are clean and disables automatic bank loading. Review unsaved FMOD settings before continuing.", HelpBoxMessageType.Info));
+            setup.Add(new HelpBox("Information · Configure banks changes FMOD settings only when they are clean and disables automatic bank loading. Review unsaved FMOD settings before continuing.", HelpBoxMessageType.Info));
             setup.Add(Action("Configure verified built-bank source", () => { FmodAudioSetup.ConfigureBuiltBanks(_bankFolder.value); ShowResult("Configured bank-only consumption and explicit loading."); }));
-            setup.Add(new HelpBox("2 Â· Assign your FMOD Audio project and an enabled StudioListener. Select the retained bootstrap owner, then bind it. Binding uses Undo; save your intended scene explicitly.", HelpBoxMessageType.Info));
+            setup.Add(new HelpBox("2 · Assign your FMOD Audio project and an enabled StudioListener. Select the retained bootstrap owner, then bind it. Binding uses Undo; save your intended scene explicitly.", HelpBoxMessageType.Info));
             var projectField = new ObjectField("Audio project") { objectType = typeof(AudioProjectDefinition), allowSceneObjects = false, value = _project };
             projectField.RegisterValueChangedCallback(e => { _project = e.newValue as AudioProjectDefinition; _nextSetupCheck = 0; }); setup.Add(projectField);
             var listenerField = new ObjectField("Scene listener") { objectType = typeof(FMODUnity.StudioListener), allowSceneObjects = true, value = _listener };
             listenerField.RegisterValueChangedCallback(e => { _listener = e.newValue as FMODUnity.StudioListener; _nextSetupCheck = 0; }); setup.Add(listenerField);
             setup.Add(Action("Bind selected bootstrap object", () => { FmodAudioSetup.BindSelected(Selection.activeGameObject, _project, _listener); ShowResult("Selected bootstrap binding updated with Undo. The scene has not been saved."); }));
-            var exchange = Panel(scroll, "Studio project & export", "Optional Â· expand when creating a new project or sharing bank-only content");
+            var exchange = Panel(scroll, "Studio project & export", "Optional · expand when creating a new project or sharing bank-only content");
             var templateDestination = new TextField("New Studio folder") { value = "External/Audio/FMOD/NewAudio" }; exchange.Add(templateDestination);
             exchange.Add(Action("Create native blank Studio project", () => ShowResult("Created " + FmodAudioSetup.CreateStudioProject(templateDestination.value))));
             var exportDestination = new TextField("New consumer bundle") { value = "External/Audio/Exports/AudioContent" }; exchange.Add(exportDestination);
             exchange.Add(Action("Export bank-only consumer bundle", () => ShowResult("Exported " + FmodAudioSetup.ExportConsumerBundle(_project, _bankFolder.value, exportDestination.value))));
             exchange.Add(new Button(BrickManagerWindow.Open) { text = "Open Game Forge God", name = "open-game-forge-god" });
-            var pooling = Panel(scroll, "FMOD Object Pooling", "Optional Object Pooling cooperation Ã‚Â· applied on the next Audio start");
-            _poolingState = Text("Checking optional Object PoolingÃ¢â‚¬Â¦", "audio-pooling-state"); pooling.Add(_poolingState);
+            var pooling = Panel(scroll, "FMOD Object Pooling", "Optional Object Pooling cooperation · applied on the next Audio start");
+            _poolingState = Text("Checking optional Object Pooling…", "audio-pooling-state"); pooling.Add(_poolingState);
             _poolingToggle = new Toggle("Enable FMOD Object Pooling") { name = "audio-pooling-enabled" };
             _poolingToggle.RegisterValueChangedCallback(e =>
             {
@@ -86,20 +86,20 @@ namespace Geurts.GameForge.Audio.Editor
             pooling.Add(_poolingToggle);
             _poolingAdd = Action("Add FMOD completion to selected object", () => { FmodAudioSetup.AddPoolingToSelected(); ShowResult("Audio FMOD component added with Undo. Assign its event, save the intended prefab, then select it in the pool definition's Completion Sources and enable Return On Completion."); });
             _poolingAdd.name = "audio-pooling-add"; pooling.Add(_poolingAdd);
-            pooling.Add(new HelpBox("Information Â· Open the intended pooled prefab in Prefab Mode. Add the component, assign its FMOD event and load the event banks through your Audio setup. Select the component in Object Pooling's Completion Sources and enable Return On Completion. Waiting, paused and failed playback never count as natural completion. Use lifetime or explicit return for loops.", HelpBoxMessageType.Info));
+            pooling.Add(new HelpBox("Information · Open the intended pooled prefab in Prefab Mode. Add the component, assign its FMOD event and load the event banks through your Audio setup. Select the component in Object Pooling's Completion Sources and enable Return On Completion. Waiting, paused and failed playback never count as natural completion. Use lifetime or explicit return for loops.", HelpBoxMessageType.Info));
             pooling.Add(new Button(BrickManagerWindow.Open) { text = "Open Game Forge God" });
             var catalogue = Panel(scroll, "FMOD sound library", "Reusable sound definitions");
             var libraryField = new ObjectField("Sound library") { objectType = typeof(SoundLibrary), allowSceneObjects = false, value = _library };
             libraryField.RegisterValueChangedCallback(e => { _library = e.newValue as SoundLibrary; DrawLibrary(); }); catalogue.Add(libraryField);
             var searchField = new TextField("Search") { value = _search }; searchField.RegisterValueChangedCallback(e => { _search = e.newValue; DrawLibrary(); }); catalogue.Add(searchField);
             _libraryRows = new VisualElement(); catalogue.Add(_libraryRows); DrawLibrary();
-            var preview = Panel(scroll, "FMOD audition", "Editor output Ã‚Â· 25% gain Ã‚Â· 30-second limit");
+            var preview = Panel(scroll, "FMOD audition", "Editor output · 25% gain · 30-second limit");
             var selection = new ObjectField("Sound") { objectType = typeof(SoundDefinition), allowSceneObjects = false, value = _selected };
             selection.RegisterValueChangedCallback(e => { AudioPreview.Stop(); _selected = e.newValue as SoundDefinition; }); preview.Add(selection);
             preview.Add(Action("Play audition", () => AudioPreview.Play(_selected, _bankFolder.value, _owner)));
             preview.Add(new Button(AudioPreview.Stop) { text = "Stop audition" }); _previewResult = Text(AudioPreview.LastResult); preview.Add(_previewResult);
             var create = Panel(scroll, "Create FMOD sound", "Prepare a recipe without changing your Studio project");
-            create.Add(new HelpBox("1 Â· Fill in the recording and destination fields. Prepare creation draft to review the targets. Create recipe file only when the draft is correct. This does not build or import banks.", HelpBoxMessageType.Info));
+            create.Add(new HelpBox("1 · Fill in the recording and destination fields. Prepare creation draft to review the targets. Create recipe file only when the draft is correct. This does not build or import banks.", HelpBoxMessageType.Info));
             DraftText(create, "Stable ID", _creation.Id, value => _creation.Id = value);
             DraftText(create, "Display name", _creation.DisplayName, value => _creation.DisplayName = value);
             DraftText(create, "Recording", _creation.Source, value => _creation.Source = value);
@@ -115,8 +115,8 @@ namespace Geurts.GameForge.Audio.Editor
             create.Add(Action("Prepare creation draft", () => ShowResult(_creation.Prepare().ToString())));
             create.Add(Action("Create recipe file", () => { string path = _creation.CreateRecipe(); _recipePath.value = path; ShowResult("Created recipe: " + path + ". Apply, Build and Import are explicit steps below."); }));
             create.Add(new Button(() => { _creation = new AudioRecipeDraft(); CreateGUI(); }) { text = "Cancel creation draft" });
-            _authoring = Panel(scroll, "Build & import FMOD content", "Explicit actions Â· review each result before continuing");
-            _authoring.Add(new HelpBox("2 Â· Select the recipe and tool paths. Inspect and Validate first. Apply changes the Studio project; Build produces banks; Verify checks the output.\n3 Â· Prepare Unity import to review the asset changes, then Apply prepared Unity import. Cancel draft leaves the prepared changes unapplied.", HelpBoxMessageType.Info));
+            _authoring = Panel(scroll, "Build & import FMOD content", "Explicit actions · review each result before continuing");
+            _authoring.Add(new HelpBox("2 · Select the recipe and tool paths. Inspect and Validate first. Apply changes the Studio project; Build produces banks; Verify checks the output.\n3 · Prepare Unity import to review the asset changes, then Apply prepared Unity import. Cancel draft leaves the prepared changes unapplied.", HelpBoxMessageType.Info));
             _recipePath = new TextField("Recipe file") { value = EditorPrefs.GetString("Geurts.Audio.Recipe." + Application.dataPath, string.Empty) };
             _recipePath.RegisterValueChangedCallback(e => EditorPrefs.SetString("Geurts.Audio.Recipe." + Application.dataPath, e.newValue)); _authoring.Add(_recipePath);
             _studioPath = new TextField("Studio command-line tool") { value = EditorPrefs.GetString("Geurts.Audio.Studio", LocalTool("studioExecutable")) };
@@ -145,7 +145,7 @@ namespace Geurts.GameForge.Audio.Editor
             {
                 if (!sound || (!string.IsNullOrEmpty(_search) && (sound.Id ?? "").IndexOf(_search, StringComparison.OrdinalIgnoreCase) < 0 && (sound.DisplayName ?? "").IndexOf(_search, StringComparison.OrdinalIgnoreCase) < 0)) continue;
                 var captured = sound;
-                _libraryRows.Add(new Button(() => Selection.activeObject = captured) { text = sound.Id + " Ã‚Â· " + sound.Category + " Ã‚Â· " + sound.Mode });
+                _libraryRows.Add(new Button(() => Selection.activeObject = captured) { text = sound.Id + " · " + sound.Category + " · " + sound.Mode });
             }
         }
         private void Refresh()
@@ -165,7 +165,7 @@ namespace Geurts.GameForge.Audio.Editor
             bool listener = _listener && _listener.isActiveAndEnabled;
             var binding = Selection.activeGameObject ? Selection.activeGameObject.GetComponent<AudioBootstrapBinding>() : null;
             bool bound = binding && binding.Project == _project && binding.Listener == _listener && project && listener;
-            _setupState.text = (banks ? "Ã¢Å“â€œ" : "Ã¢â€“Â¡") + " 1. Bundle verified; file identities/sizes/times unchanged\n" + (project ? "Ã¢Å“â€œ" : "Ã¢â€“Â¡") + " 2. Selected project fields valid\n" + (listener ? "Ã¢Å“â€œ" : "Ã¢â€“Â¡") + " 3. Explicit scene listener assigned\n" + (bound ? "Ã¢Å“â€œ" : "Ã¢â€“Â¡") + " 4. Selected bootstrap object bound\nUse Verify again after content changes. Runtime readiness is verified separately in Play Mode.";
+            _setupState.text = (banks ? "✓" : "□") + " 1. Bundle verified; file identities/sizes/times unchanged\n" + (project ? "✓" : "□") + " 2. Selected project fields valid\n" + (listener ? "✓" : "□") + " 3. Explicit scene listener assigned\n" + (bound ? "✓" : "□") + " 4. Selected bootstrap object bound\nUse Verify again after content changes. Runtime readiness is verified separately in Play Mode.";
             Color border = banks && bound ? ForgeEditorTheme.Green : ForgeEditorTheme.Border;
             _setup.style.borderLeftColor = _setup.style.borderRightColor = _setup.style.borderTopColor = _setup.style.borderBottomColor = border;
             _setup.style.borderLeftWidth = _setup.style.borderRightWidth = _setup.style.borderTopWidth = _setup.style.borderBottomWidth = 1;
@@ -184,7 +184,7 @@ namespace Geurts.GameForge.Audio.Editor
                 bool editableSelection = selected && !EditorUtility.IsPersistent(selected);
                 _poolingAdd.SetEnabled(editing && available && enabled && editableSelection);
                 bool running = BrickHost.Current != null && BrickHost.Current.TryGet<IForgeObjectPooling>(out _);
-                _poolingState.text = (available ? "Ã¢Å“â€œ" : "Ã¢â€“Â¡") + " 1. " + reason + "\n" + (enabled ? "Ã¢Å“â€œ" : "Ã¢â€“Â¡") + " 2. Audio pooling setup " + (enabled ? "enabled" : "disabled") + ".\n" + (running ? "Ã¢Å“â€œ" : "Ã¢â€“Â¡") + " 3. Runtime provider " + (running ? "available" : "unavailable; start or enable Object Pooling before spawning") + ".\n" + (!editing ? "Setup editing requires Edit Mode." : !enabled ? "Enable setup to add a component." : !editableSelection ? "Select an object in a scene or open the prefab in Prefab Mode." : "The selected object can receive an FMOD completion component.");
+                _poolingState.text = (available ? "✓" : "□") + " 1. " + reason + "\n" + (enabled ? "✓" : "□") + " 2. Audio pooling setup " + (enabled ? "enabled" : "disabled") + ".\n" + (running ? "✓" : "□") + " 3. Runtime provider " + (running ? "available" : "unavailable; start or enable Object Pooling before spawning") + ".\n" + (!editing ? "Setup editing requires Edit Mode." : !enabled ? "Enable setup to add a component." : !editableSelection ? "Select an object in a scene or open the prefab in Prefab Mode." : "The selected object can receive an FMOD completion component.");
             }
             catch (Exception error)
             { _poolingToggle.SetEnabled(false); _poolingAdd.SetEnabled(false); _poolingState.text = "Failed: " + error.Message; }
@@ -214,7 +214,7 @@ namespace Geurts.GameForge.Audio.Editor
         }
         private Button Action(string label, System.Action action)
         {
-            var button = new Button(() => { try { _result?.RemoveFromClassList("forge-error"); action(); } catch (Exception error) { ShowResult("Failed Â· " + error.Message); _result?.AddToClassList("forge-error"); } }) { text = label };
+            var button = new Button(() => { try { _result?.RemoveFromClassList("forge-error"); action(); } catch (Exception error) { ShowResult("Failed · " + error.Message); _result?.AddToClassList("forge-error"); } }) { text = label };
             button.AddToClassList("forge-primary"); return button;
         }
         private static Label Text(string value, string name = null) { var label = new Label(value) { name = name }; label.style.whiteSpace = WhiteSpace.Normal; return label; }

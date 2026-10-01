@@ -87,7 +87,7 @@ namespace Geurts.GameForge.Audio.Editor
             var fmod = Section(_editable, "FMOD integration", "Optional · licensed FMOD for Unity 2.03.14", "audio_fmod_integration", _configuration != null && _configuration.BackendId == AudioBackends.FmodId);
             Callout(fmod, "1 · Import the licensed vendor", "Choose your FMOD for Unity 2.03.14 .unitypackage below. Installation is explicit and Unity audio stays available without it.");
 
-            Button(fmod, "Import licensed FMOD Unity packageÃ¢â‚¬Â¦", () =>
+            Button(fmod, "Import licensed FMOD Unity package…", () =>
             {
                 string path = EditorUtility.OpenFilePanel("Choose licensed FMOD Unity 2.03.14 package", string.Empty, "unitypackage");
                 if (!string.IsNullOrEmpty(path)) AssetDatabase.ImportPackage(path, true);
@@ -140,7 +140,7 @@ namespace Geurts.GameForge.Audio.Editor
         private void Refresh()
         {
             var service = AudioService.Current;
-            _status.text = service == null ? "Audio " + AudioBrick.PackageVersion + " Ã‚· runtime unavailable" : service.BackendId + " Ã‚· " + service.State + " Ã‚· " + service.ActiveCount + " owned voices Ã‚· " + service.LastError;
+            _status.text = service == null ? "Audio " + AudioBrick.PackageVersion + " · runtime unavailable" : service.BackendId + " · " + service.State + " · " + service.ActiveCount + " owned voices · " + service.LastError;
             bool playing = EditorApplication.isPlayingOrWillChangePlaymode;
             bool compiling = EditorApplication.isCompiling;
             bool importing = EditorApplication.isUpdating;

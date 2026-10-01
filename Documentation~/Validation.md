@@ -1,6 +1,6 @@
 # Audio 0.6.0 / optional FMOD 0.1.0 validation
 
-**Record version:** 1.4.0 Â· **Date:** 1 October 2026
+**Record version:** 1.4.0 · **Date:** 1 October 2026
 
 The task authority was the explicitly selected consumer documentation 0.34.2 entry/manifest/techniques. Implementation and publication use separate owning Git repositories. Concurrent God 0.26.2 and documentation 0.36.3 changes were retained; the generic FMOD policy was preserved. No live consumer files, unsaved Unity scenes, vendor sources or authored audio content were changed by this task.
 
@@ -10,7 +10,7 @@ Unity 6000.6.3f1 Windows fixtures imported locally licensed Odin 4.0.2.4 and Qua
 
 - Final FMOD-absent Editor/Play suite: **27 passed, zero failures/skips**. Final present suite: **51 passed, zero failures/skips**. Core dependency isolation, explicit default/selection, shared and legacy pooling, moved script identity/Undo, native Settings VCA transactions, real hidden-panel Settings/UI staging/cancel/apply/reload, and existing Git package-policy checks passed.
 - Unity Windows Mono and IL2CPP / Medium stripping players each passed **84 operation checks**, exit 0. Real clip voices, master/category gain reaching owned AudioSources, mute, owned pause, natural completion, stale handles, music/ambience/dialogue, scene/owner cleanup, shared pooling and shutdown were observed. Both builds succeeded with zero errors.
-- FMOD-present Windows Mono and IL2CPP / Medium stripping players each passed **170 operation checks**, exit 0. Unity remained selected initially without initializing RuntimeManager. Explicit Unityâ†’FMODâ†’Unity switching retained separate assignments, released the previous owner's playback before replacement, and cleaned native banks. Shared/native pooling, 100 legacy reuse cycles and another owner's explicit bank/playback interests survived replacement correctly. Both builds succeeded with zero errors.
+- FMOD-present Windows Mono and IL2CPP / Medium stripping players each passed **170 operation checks**, exit 0. Unity remained selected initially without initializing RuntimeManager. Explicit Unity→FMOD→Unity switching retained separate assignments, released the previous owner's playback before replacement, and cleaned native banks. Shared/native pooling, 100 legacy reuse cycles and another owner's explicit bank/playback interests survived replacement correctly. Both builds succeeded with zero errors.
 - The separate native controller probe passed in Editor Play: real eight-bank preparation, 2D/3D metadata, owned pause/category leases, focus attenuation with unchanged VCA base gain, capacities, stale generations, cancelled preparation, music/ambience transitions, ordered dialogue/snapshot ducking, repeated binding/shutdown and 1000 create/start/stop cycles leaving zero native and managed voices.
 - Fresh old-to-new **God BeginTogether migration** passed nine checks, exit 0. Every original authored asset/settings byte, library/bank/project/listener reference, native event GUID, pooled script identity and legacy FMOD selection was retained.
 - Fresh **Audio InstallFmod** acceptance passed four checks, exit 0. The real Audio action used the existing God queue, installed the optional package at exact immutable revision/version, imported its runtime assembly, and retained Unity selection/configuration/library bytes. Vendor import remained explicit and separately licensed.
@@ -31,7 +31,7 @@ Audio 0.5.0 users must explicitly coordinate core 0.6.0 and optional integration
 ## Historical Audio 0.5.0 validation
 
 
-**Record version:** 1.2.0 Â· **Date:** 1 October 2026
+**Record version:** 1.2.0 · **Date:** 1 October 2026
 
 The Audio-owned FMOD pooling migration was validated with Unity 6000.6.3f1, FMOD Unity/native 2.03.14 and externally licensed Odin Inspector/Quantum Console. The marked background project resolved God 0.24.0 `c379785cc90797eb52c638d45f9cc8041644ef5b`, Object Pooling 0.4.0 `7114c0725e6361ef7e8c6dc0519167dc8f512bfc` and Audio 0.5.0 `a67c0caae9ea4c69655a7a64611c8ac10c3f1bcd` from Git. Subsequent release edits are documentation only.
 
@@ -46,7 +46,7 @@ Desktop input, rendered Audio setup acceptance, listening and physical device-lo
 
 ## Historical Audio 0.3.0 validation
 
-**Record version:** 1.1.0 Â· **Date:** 30 September 2026
+**Record version:** 1.1.0 · **Date:** 30 September 2026
 
 Validation uses an isolated Windows Unity project. The live consuming project remains on its previous Git release. No native desktop input, window activation, live scene saves, Build Profile changes or live FMOD authoring changes are part of this release work.
 
@@ -84,4 +84,4 @@ The release record retains the exact tested revisions. Changes after the player 
 
 Task authority: explicitly selected consumer documentation 0.36.4. Current Commandments rename and source releases were preserved. Reuses God theme unchanged; no runtime behavior or vendor asset changes. Separate integration foldouts, numbered information callouts, green section headings/actions and collapsible shared controls. Opening and expanding setup remains silent and preserves authored selections.
 
-Validation results are recorded after the isolated Git candidate checks. Rendered visual review, light/dark skins, high DPI, hover/focus and listening/device checks are not established by source or tree checks. No desktop control or live consumer update is performed.
+Unity 6000.6.3f1 automated checks: all eight compiler units passed; FMOD-absent focused Editor suite **5/5 passed** and FMOD-present suite **10/10 passed**, zero failures or skips. Git-installed core candidate `128681fb4bff9c4bc3f4310885f6f229bd78d494`, optional package `3c24a80d533eb7535d10b5f219bf7d737ff3c962`, God `0aade4123361066dec8b0438af453354963462a0`. Checks cover independent integration navigation, explicit Unity/FMOD selections retained across rebuilds, shared theme and callouts, silent scene/settings/content preservation, legacy ownership feedback and native authoring payload discovery. Actual rendered layout is not inspected; this release carries that acceptance limitation. Rendered visual review, light/dark skins, high DPI, hover/focus and listening/device checks are not established by source or tree checks. No desktop control or live consumer update is performed.
