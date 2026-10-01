@@ -73,7 +73,7 @@ namespace Geurts.GameForge.Audio.Editor
             {
                 if (!_configuration) throw new InvalidOperationException("Select an Audio configuration.");
                 using (var candidate = AudioBackends.Create(_configuration.BackendId))
-                { string error = candidate.Validate(_configuration, _listener); _result.text = error ?? "Source configuration valid. " + candidate.Limitations + " Runtime readiness and listening require separate checks."; }
+                { string error = candidate.Validate(_configuration, _listener); _result.text = error == null ? "Source configuration valid. " + candidate.Limitations + " Runtime readiness and listening require separate checks." : "Failed · " + error; if (error != null) _result.parent.AddToClassList("forge-error"); }
             });
             Button(binding, "Bind selected bootstrap object", () => { AudioSetup.BindSelected(Selection.activeGameObject, _configuration, _listener); _result.text = "Bootstrap binding updated with Undo. The scene remains unsaved."; });
             Callout(binding, "Information · Validate, bind, then save", "Select the owner in your retained bootstrap scene. Validate the configuration, then bind that object. Binding supports Undo and leaves the scene unsaved. Save your intended assets and scene yourself.");
@@ -166,7 +166,7 @@ namespace Geurts.GameForge.Audio.Editor
         {
             var foldout = new Foldout { text = title, value = expanded, name = name, viewDataKey = name };
             foldout.AddToClassList("forge-card"); parent.Add(foldout);
-            var heading = foldout.Q<Toggle>(); if (heading != null) { heading.style.unityFontStyleAndWeight = FontStyle.Bold; heading.style.color = ForgeEditorTheme.Green; }
+            var heading = foldout.Q<Toggle>(); if (heading != null) { heading.style.unityFontStyleAndWeight = FontStyle.Bold; var label = heading.Q<Label>(); if (label != null) label.style.color = ForgeEditorTheme.Green; }
             Text(foldout, description).AddToClassList("forge-secondary"); return foldout;
         }
         private static Label Callout(VisualElement parent, string title, string message, string name = null)

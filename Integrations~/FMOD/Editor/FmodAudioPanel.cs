@@ -132,7 +132,8 @@ namespace Geurts.GameForge.Audio.Editor
             _authoring.Add(Action("Apply prepared Unity import", () => { var sound = AudioContentImport.Apply(_draft); _draft.Dispose(); _draft = null; ShowResult("Imported " + sound.Id + ". No scene was saved."); DrawLibrary(); }));
             _authoring.Add(new Button(() => { _draft?.Dispose(); _draft = null; ShowResult("Draft cancelled. No draft assets were created."); }) { text = "Cancel draft" });
             scroll.Add(Action("Cancel active authoring job", () => { _job?.Cancel(); ShowResult("Cancellation requested. Wait for the final report."); }));
-            _result = Text("Ready for an explicit action.", "audio-result"); scroll.Add(_result);
+            var resultBox = new HelpBox("Ready for an explicit action.", HelpBoxMessageType.Info);
+            _result = resultBox.Q<Label>(); _result.name = "audio-result"; scroll.Add(resultBox);
             _refresh = root.schedule.Execute(Refresh).Every(100); Refresh();
         }
         private void DrawLibrary()
@@ -209,7 +210,7 @@ namespace Geurts.GameForge.Audio.Editor
         {
             var panel = new Foldout { text = title, value = title == "FMOD content setup" || title == "Bank & scene setup" };
             panel.AddToClassList("forge-card"); var heading = panel.Q<Toggle>();
-            if (heading != null) { heading.style.unityFontStyleAndWeight = FontStyle.Bold; heading.style.color = ForgeEditorTheme.Green; }
+            if (heading != null) { heading.style.unityFontStyleAndWeight = FontStyle.Bold; var label = heading.Q<Label>(); if (label != null) label.style.color = ForgeEditorTheme.Green; }
             var description = Text(subtitle); description.AddToClassList("forge-secondary"); panel.Add(description); parent.Add(panel); return panel;
         }
         private Button Action(string label, System.Action action)
@@ -218,7 +219,12 @@ namespace Geurts.GameForge.Audio.Editor
             button.AddToClassList("forge-primary"); return button;
         }
         private static Label Text(string value, string name = null) { var label = new Label(value) { name = name }; label.style.whiteSpace = WhiteSpace.Normal; return label; }
-        private void ShowResult(string message) { if (_result != null) _result.text = message; }
+        private void ShowResult(string message)
+        {
+            if (_result == null) return;
+            _result.text = message;
+            _result.style.color = message.StartsWith("Failed", StringComparison.Ordinal) ? ForgeEditorTheme.Error : ForgeEditorTheme.Text;
+        }
         private static string LocalTool(string key, string fallback = "")
         {
             string path = Path.GetFullPath(Path.Combine(Application.dataPath, "../Library/GeurtsAudioAuthoring/tools.json"));
