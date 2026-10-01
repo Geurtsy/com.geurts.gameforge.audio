@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.6.1] - 2026-10-01
+
+- Adopt Commandments guidance names and canonical links; preserve package/API identities, Unity metadata GUIDs and existing consumer content.
+
 ## 0.6.0 - 2026-10-01
 
 - Split shared Unity-default playback from the optional Audio-owned FMOD 0.1.0 package; retain legacy FMOD script identities and selection. Add explicit backend setup, listener/assignment retention, bootstrap-scoped ownership and shared pooling completion.
