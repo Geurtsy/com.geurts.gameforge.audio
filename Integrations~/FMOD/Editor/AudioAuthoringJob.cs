@@ -15,10 +15,11 @@ namespace Geurts.GameForge.Audio.Editor
         private string _cancellation;
         internal bool Reported;
         internal bool Finished => _process == null || _process.HasExited;
+        internal static string PackageRoot => PackageInfo.FindForAssembly(typeof(AudioAuthoringJob).Assembly).resolvedPath;
         internal static AudioAuthoringJob Start(string operation, string recipe, string studio, string shell)
         {
             string root = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
-            string package = PackageInfo.FindForAssembly(typeof(AudioWindow).Assembly).resolvedPath;
+            string package = PackageRoot;
             var job = new AudioAuthoringJob { _report = Path.Combine(root, "Library/GeurtsAudioAuthoring/Reports/" + Guid.NewGuid().ToString("N") + ".json") };
             job._cancellation = job._report + ".cancel";
             var start = new ProcessStartInfo(shell) { UseShellExecute = false, CreateNoWindow = true, WindowStyle = ProcessWindowStyle.Hidden };

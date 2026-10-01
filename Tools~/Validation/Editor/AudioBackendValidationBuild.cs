@@ -22,6 +22,7 @@ public static class AudioBackendValidationBuild
         var store = new BrickSettingsStore(Path.Combine(root, "ProjectSettings/GeurtsGameForge")); store.SetEnabled("com.geurts.gameforge.audio", true); store.SetEnabled("com.geurts.gameforge.objectpooling", true); store.SetEnabled("com.geurts.gameforge.settings", false); store.SetEnabled("com.geurts.gameforge.userinterface", false);
         PlayerSettings.companyName = "GeurtsValidation"; PlayerSettings.productName = "audio_backend_validation_" + Guid.NewGuid().ToString("N");
 #if GEURTS_AUDIO_FMOD_VALIDATION
+        store.SaveJson("com.geurts.gameforge.audio", "{\"fmodObjectPoolingEnabled\":true}");
         var settings = Settings.Instance; settings.HasSourceProject = false; settings.HasPlatforms = false; settings.SourceProjectPath = string.Empty;
         settings.SourceBankPath = Path.Combine(root, "External/ValidationBanks"); settings.BankLoadType = BankLoadType.None; settings.AutomaticEventLoading = false; settings.AutomaticSampleLoading = false; settings.ImportType = ImportType.StreamingAssets; settings.TargetBankFolder = string.Empty;
         foreach (var platform in settings.Platforms) { var serialized = new SerializedObject(platform); serialized.FindProperty("OutputTypeName").stringValue = "NOSOUND"; serialized.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(platform); }
@@ -39,6 +40,15 @@ public static class AudioBackendValidationBuild
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); var probe = new GameObject("audio_validation_probe", typeof(AudioBackendProbe)).GetComponent<AudioBackendProbe>();
         var referencedDefinition = AssetDatabase.LoadAssetAtPath<ObjectPoolObject>(folder + "/audio_pool.asset"); if (!referencedDefinition) throw new InvalidOperationException("Fixture pool asset did not import.");
         var probeState = new SerializedObject(probe); probeState.FindProperty("_poolDefinition").objectReferenceValue = referencedDefinition; probeState.ApplyModifiedPropertiesWithoutUndo();
+#if GEURTS_AUDIO_FMOD_VALIDATION
+        var nativeSource = new GameObject("legacy_native_pool_validation"); nativeSource.AddComponent<Geurts.GameForge.ObjectPooling.FMOD.ObjectPoolFmodCompletion>();
+        var nativePrefab = PrefabUtility.SaveAsPrefabAsset(nativeSource, folder + "/native_pool.prefab"); UnityEngine.Object.DestroyImmediate(nativeSource);
+        var nativeDefinition = ScriptableObject.CreateInstance<ObjectPoolObject>(); nativeDefinition.Identifier = "native_pool_validation"; nativeDefinition.Prefab = nativePrefab; nativeDefinition.Initial = 0; nativeDefinition.Minimum = 0; nativeDefinition.Maximum = 1; nativeDefinition.Shrink = false; nativeDefinition.ReturnOnCompletion = true; nativeDefinition.CompletionSources = new MonoBehaviour[] { nativePrefab.GetComponent<Geurts.GameForge.ObjectPooling.FMOD.ObjectPoolFmodCompletion>() };
+        var existingNative = AssetDatabase.LoadAssetAtPath<ObjectPoolObject>(folder + "/native_pool.asset");
+        if (existingNative) { EditorUtility.CopySerialized(nativeDefinition, existingNative); UnityEngine.Object.DestroyImmediate(nativeDefinition); EditorUtility.SetDirty(existingNative); } else AssetDatabase.CreateAsset(nativeDefinition, folder + "/native_pool.asset");
+        AssetDatabase.SaveAssets(); AssetDatabase.ImportAsset(folder + "/native_pool.asset", ImportAssetOptions.ForceSynchronousImport);
+        probeState.Update(); probeState.FindProperty("_fmodPoolDefinition").objectReferenceValue = AssetDatabase.LoadAssetAtPath<ObjectPoolObject>(folder + "/native_pool.asset"); probeState.ApplyModifiedPropertiesWithoutUndo();
+#endif
         EditorSceneManager.SaveScene(scene, "Assets/_Project/Testing/Audio/Validation.unity"); AssetDatabase.SaveAssets();
     }
     /// <summary>Builds Windows Mono using the marked fixture scene.</summary>

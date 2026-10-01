@@ -155,6 +155,19 @@ namespace Geurts.GameForge.Audio.Tests
                 .Select(item => EntityId.ToULong(item.GetEntityId())).OrderBy(id => id).ToArray();
         }
 
+        /// <summary>Checks executable authoring/template payload paths after splitting the package root.</summary>
+        [Test, Category("AudioHeadless")]
+        public void NativeAuthoringPayloadComesFromOptionalPackage()
+        {
+            var assembly = typeof(FmodAudioSetup).Assembly;
+            var job = assembly.GetType("Geurts.GameForge.Audio.Editor.AudioAuthoringJob", true);
+            string root = (string)job.GetProperty("PackageRoot", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
+            var package = UnityEditor.PackageManager.PackageInfo.FindForAssembly(assembly);
+            Assert.That(package.name, Is.EqualTo(AudioSetup.FmodPackageId));
+            Assert.That(root, Is.EqualTo(package.resolvedPath));
+            Assert.That(File.Exists(Path.Combine(root, "Tools~/AudioAuthoring/InvokeAudioAuthoring.ps1")), Is.True);
+            Assert.That(Directory.Exists(Path.Combine(root, "Tools~/AudioAuthoring/Templates/BlankProject")), Is.True);
+        }
         // This isolated dependency stub prevents tests from starting God's real project integrations.
         private sealed class TestGod : IBrick
         {
