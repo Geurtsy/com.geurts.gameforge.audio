@@ -1,6 +1,6 @@
 # Geurts Game Forge Audio
 
-**Version:** 0.6.0 · **Unity:** 6000.6.3f1 · **Package:** `com.geurts.gameforge.audio`
+**Version:** 0.6.2 · **Unity:** 6000.6.3f1 · **Package:** `com.geurts.gameforge.audio`
 
 One Audio brick owns playback handles, lifetimes, reusable sound identities, music/ambience transitions, dialogue queues, six category controls and setup. New configurations use Unity AudioClips with no FMOD installation. God is the sole mandatory Geurts brick (0.27.0); licensed Odin Inspector and Quantum Console remain required external tools. Settings, UI, Object Pooling and Scene Loading are optional peers using God contracts.
 
