@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.3 - 2026-10-01
+
+- Improve Audio workspace readability with separate Unity/FMOD integration sections, numbered information callouts, shared theme green accents and collapsible controls. Preserve explicit setup actions, playback selection and authored assets.
+
 ## 0.6.2 - 2026-10-01
 
 - Align current package guide version and supported immutable installation example with the coordinated Commandments release. No behavior, API or Unity GUID changes.
@@ -55,7 +59,7 @@
 - Add classified Quantum Console commands and optional God health/inspection registrations.
 - Record real FMOD CLI/file-output checks separately from pending Unity tests, unrun player/performance checks and user-excluded desktop interaction. This update remains an incomplete preview and has not been published.
 
-## 0.1.0 — 2026-09-29
+## 0.1.0 â€” 2026-09-29
 
 - Establish the standalone Audio starter package.
 - Add a read-only primary Editor menu explaining the planned work and current release scope.

@@ -1,6 +1,6 @@
 {
   "name": "com.geurts.gameforge.audio.fmod",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "displayName": "Geurts Game Forge Audio FMOD Backend",
   "description": "Optional Audio-owned FMOD 2.03.14 playback and authoring integration. Install the licensed FMOD Unity vendor separately and explicitly.",
   "unity": "6000.6",

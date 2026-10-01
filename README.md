@@ -1,10 +1,14 @@
 # Geurts Game Forge Audio
 
-**Version:** 0.6.2 · **Unity:** 6000.6.3f1 · **Package:** `com.geurts.gameforge.audio`
+**Version:** 0.6.3 Ã‚Â· **Unity:** 6000.6.3f1 Ã‚Â· **Package:** `com.geurts.gameforge.audio`
 
 One Audio brick owns playback handles, lifetimes, reusable sound identities, music/ambience transitions, dialogue queues, six category controls and setup. New configurations use Unity AudioClips with no FMOD installation. God is the sole mandatory Geurts brick (0.27.0); licensed Odin Inspector and Quantum Console remain required external tools. Settings, UI, Object Pooling and Scene Loading are optional peers using God contracts.
 
 Install the published immutable Git release through God. Source checkouts are separate authoring repositories, never embedded consumer packages. Consumer updates remain explicit.
+
+## Audio workspace
+
+Separate **Unity integration** and **FMOD integration** sections explain setup in numbered information callouts. Expand the integration you need; inspecting it never selects a backend. Shared configuration/binding stays above both, with project defaults, live player mix and optional pooling in separate foldouts. Green accents reuse God's theme. Disabled setup explains Play Mode, import/compilation or package-operation blockers.
 
 ## First Unity sound
 
@@ -33,7 +37,7 @@ Prepare optional content with `using (await service.PrepareSoundAsync(definition
 
 ## Optional FMOD
 
-FMOD-specific source, references, banks, event metadata, native preview and Studio authoring tools live in the Audio-maintained package `com.geurts.gameforge.audio.fmod` **0.1.0**, at `Integrations~/FMOD` in this repository. It is an optional integration, with no IBrick or top-level God catalogue entry.
+FMOD-specific source, references, banks, event metadata, native preview and Studio authoring tools live in the Audio-maintained package `com.geurts.gameforge.audio.fmod` **0.1.2**, at `Integrations~/FMOD` in this repository. It is an optional integration, with no IBrick or top-level God catalogue entry.
 
 Import your separately licensed **FMOD for Unity 2.03.14** explicitly using Audio's package-import action or the vendor-supported import workflow. This project neither downloads nor redistributes the licensed vendor. Then choose **Install optional FMOD integration** in Audio; it submits an exact Git installation to God's existing queue. Installation does not select FMOD or rewrite assets. Source and native checks use FMOD 2.03.14; other versions are not certified. See [FMOD 2.03 integration guide](https://fmod.com/docs/2.03/unity/user-guide.html).
 
