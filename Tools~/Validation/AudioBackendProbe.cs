@@ -67,7 +67,7 @@ public sealed class AudioBackendProbe : MonoBehaviour
         _service = AudioService.Current; Check(_service != null, "God owns the running production Audio service");
         _configuration = Asset<AudioProjectConfiguration>(); _sound = Asset<AudioSoundDefinition>(); var library = Asset<SoundLibrary>();
         _sound.Id = "validation_clip"; _sound.Category = FORGE_AUDIO_CATEGORY.INTERFACE;
-        _sound.Clip = AudioClip.Create("validation_tone", 44100, 1, 44100, false); _assets.Add(_sound.Clip);
+        _sound.Clip = AudioClip.Create("SND_Audio_ValidationTone", 44100, 1, 44100, false); _assets.Add(_sound.Clip);
         var samples = new float[44100]; for (int i = 0; i < samples.Length; i++) samples[i] = .01f * Mathf.Sin(i * 2 * Mathf.PI * 440 / 44100); _sound.Clip.SetData(samples, 0);
         library.Sounds = new[] { _sound }; _configuration.Library = library;
         Scene bootstrapScene = ForgeBootstrap.RequireOwnershipScene();
@@ -79,7 +79,7 @@ public sealed class AudioBackendProbe : MonoBehaviour
         _bootstrap = new GameObject("CTRL_Audio_ValidationBinding"); _bootstrap.SetActive(false); SceneManager.MoveGameObjectToScene(_bootstrap, bootstrapScene); var listener = _bootstrap.AddComponent<AudioListener>();
         _binding = _bootstrap.AddComponent<AudioBootstrapBinding>(); _binding.Project = _configuration; _binding.Listener = listener;
         _bootstrap.SetActive(true);
-        _owner = new GameObject("validation_sound_owner");
+        _owner = new GameObject("AUD_Audio_ValidationOwner");
         Check(_configuration.BackendId == AudioBackends.UnityId, "New configuration selects Unity even when FMOD is installed");
         Check(_service.Bind(_binding).Accepted, "Unity binding accepted without native bank configuration");
         yield return Ready();
@@ -100,7 +100,7 @@ public sealed class AudioBackendProbe : MonoBehaviour
         legacy.Library = library; legacy.StartupGroups = new[] { group };
         string[] names = { "Master", "Music", "SoundEffects", "Ambience", "Interface", "Dialogue" }; legacy.Categories = new AudioCategoryMapping[6];
         for (int i = 0; i < 6; i++) legacy.Categories[i] = new AudioCategoryMapping { Category = (FORGE_AUDIO_CATEGORY)i, VcaPath = "vca:/Geurts" + names[i] };
-        native.Id = "native_validation_tone"; native.Category = _sound.Category; native.Mode = AUDIO_PLAYBACK_MODE.ONE_SHOT_2D; native.BankGroup = group;
+        native.Id = "native_SND_Audio_ValidationTone"; native.Category = _sound.Category; native.Mode = AUDIO_PLAYBACK_MODE.ONE_SHOT_2D; native.BankGroup = group;
         // Explicit native lookup happens only as part of choosing/preparing the FMOD test, after Unity independence was checked.
         var studio = _bootstrap.AddComponent<StudioListener>(); _binding.BackendListeners = new Component[] { studio };
         foreach (string file in Directory.GetFiles(Environment.GetEnvironmentVariable("GEURTS_AUDIO_TEST_BANKS") ?? Application.streamingAssetsPath, "*.bank"))
@@ -165,7 +165,7 @@ public sealed class AudioBackendProbe : MonoBehaviour
         Check(_service.TryStop(owned, true).Accepted && !_service.IsActive(owned), backend + " immediate stop releases only owned voice");
         Check(_service.TryPlay(_sound, new AudioPlayRequest { Owner = _owner }, out owned).Accepted, backend + " replacement voice starts");
         _service.ReleaseOwner(_owner); Check(!_service.IsActive(owned), backend + " owner release cleans its voice");
-        var scene = SceneManager.CreateScene("audio_owner_scene"); var sceneOwner = new GameObject("scene_sound_owner"); SceneManager.MoveGameObjectToScene(sceneOwner, scene);
+        var scene = SceneManager.CreateScene("SCN_Audio_OwnerContent"); var sceneOwner = new GameObject("AUD_Audio_ContentOwner"); SceneManager.MoveGameObjectToScene(sceneOwner, scene);
         Check(_service.TryPlay(_sound, new AudioPlayRequest { Owner = sceneOwner }, out var sceneVoice).Accepted, backend + " scene-owned voice starts");
         yield return SceneManager.UnloadSceneAsync(scene); Check(!_service.IsActive(sceneVoice), backend + " scene unload releases scene-owned voice");
         _sound.Mode = AUDIO_PLAYBACK_MODE.ONE_SHOT_2D; _sound.Category = FORGE_AUDIO_CATEGORY.INTERFACE;

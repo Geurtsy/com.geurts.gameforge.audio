@@ -11,7 +11,7 @@ public sealed class AudioBackendPlayTests
     [UnityTest]
     public IEnumerator SelectedBackendsOwnAndCleanTheirPlayback()
     {
-        EditorSceneManager.OpenScene("Assets/_Project/Testing/Audio/Validation.unity"); yield return new EnterPlayMode();
+        EditorSceneManager.OpenScene("Assets/_Project/Scenes/Test/SCN_Audio_Validation.unity"); yield return new EnterPlayMode();
         float deadline = Time.realtimeSinceStartup + 65; while (!AudioBackendProbe.Complete && Time.realtimeSinceStartup < deadline) yield return null;
         Assert.That(AudioBackendProbe.Complete, Is.True, "Backend probe timed out."); Assert.That(AudioBackendProbe.Failure, Is.Null); yield return new ExitPlayMode();
     }

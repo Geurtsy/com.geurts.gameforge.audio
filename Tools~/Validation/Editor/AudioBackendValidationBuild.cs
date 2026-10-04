@@ -31,38 +31,38 @@ public static class AudioBackendValidationBuild
         FMODUnity.EventManager.RefreshBanks();
 #endif
         Directory.CreateDirectory(Path.Combine(Application.dataPath, "_Project/Testing/Audio"));
-        const string folder = "Assets/_Project/Testing/Audio";
-        var prefabSource = new GameObject("audio_pool_validation"); var completion = prefabSource.AddComponent<AudioPoolCompletion>();
-        var prefab = PrefabUtility.SaveAsPrefabAsset(prefabSource, folder + "/audio_pool.prefab"); UnityEngine.Object.DestroyImmediate(prefabSource);
+        const string folder = "Assets/_Project/Data/Audio/Validation";
+        var prefabSource = new GameObject("PROP_Audio_PoolValidation"); var completion = prefabSource.AddComponent<AudioPoolCompletion>();
+        var prefab = PrefabUtility.SaveAsPrefabAsset(prefabSource, folder + "/PROP_Audio_PoolValidation.prefab"); UnityEngine.Object.DestroyImmediate(prefabSource);
         var definition = ScriptableObject.CreateInstance<ObjectPoolObject>(); definition.Identifier = "audio_pool_validation"; definition.Prefab = prefab; definition.Initial = 0; definition.Minimum = 0; definition.Maximum = 1; definition.Shrink = false; definition.ReturnOnCompletion = true; definition.CompletionSources = new MonoBehaviour[] { prefab.GetComponent<AudioPoolCompletion>() };
-        var previous = AssetDatabase.LoadAssetAtPath<ObjectPoolObject>(folder + "/audio_pool.asset");
-        if (previous) { EditorUtility.CopySerialized(definition, previous); UnityEngine.Object.DestroyImmediate(definition); definition = previous; EditorUtility.SetDirty(definition); } else AssetDatabase.CreateAsset(definition, folder + "/audio_pool.asset");
-        AssetDatabase.SaveAssets(); AssetDatabase.ImportAsset(folder + "/audio_pool.asset", ImportAssetOptions.ForceSynchronousImport);
-        var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); var probe = new GameObject("audio_validation_probe", typeof(AudioBackendProbe)).GetComponent<AudioBackendProbe>();
+        var previous = AssetDatabase.LoadAssetAtPath<ObjectPoolObject>(folder + "/DATA_Audio_PoolValidation.asset");
+        if (previous) { EditorUtility.CopySerialized(definition, previous); UnityEngine.Object.DestroyImmediate(definition); definition = previous; EditorUtility.SetDirty(definition); } else AssetDatabase.CreateAsset(definition, folder + "/DATA_Audio_PoolValidation.asset");
+        AssetDatabase.SaveAssets(); AssetDatabase.ImportAsset(folder + "/DATA_Audio_PoolValidation.asset", ImportAssetOptions.ForceSynchronousImport);
+        var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); var probe = new GameObject("DBG_Audio_ValidationProbe", typeof(AudioBackendProbe)).GetComponent<AudioBackendProbe>();
         var bootstrap = new GameObject("CTRL_Audio_ValidationBootstrap").AddComponent<ForgeBootstrap>();
         var bootstrapState = new SerializedObject(bootstrap); bootstrapState.FindProperty("_loadOnStart").boolValue = false; bootstrapState.ApplyModifiedPropertiesWithoutUndo();
-        var referencedDefinition = AssetDatabase.LoadAssetAtPath<ObjectPoolObject>(folder + "/audio_pool.asset"); if (!referencedDefinition) throw new InvalidOperationException("Fixture pool asset did not import.");
+        var referencedDefinition = AssetDatabase.LoadAssetAtPath<ObjectPoolObject>(folder + "/DATA_Audio_PoolValidation.asset"); if (!referencedDefinition) throw new InvalidOperationException("Fixture pool asset did not import.");
         var probeState = new SerializedObject(probe); probeState.FindProperty("_poolDefinition").objectReferenceValue = referencedDefinition; probeState.ApplyModifiedPropertiesWithoutUndo();
 #if GEURTS_AUDIO_FMOD_VALIDATION
-        var nativeSource = new GameObject("legacy_native_pool_validation"); nativeSource.AddComponent<Geurts.GameForge.ObjectPooling.FMOD.ObjectPoolFmodCompletion>();
-        var nativePrefab = PrefabUtility.SaveAsPrefabAsset(nativeSource, folder + "/native_pool.prefab"); UnityEngine.Object.DestroyImmediate(nativeSource);
+        var nativeSource = new GameObject("legacy_PROP_Audio_NativePoolValidation"); nativeSource.AddComponent<Geurts.GameForge.ObjectPooling.FMOD.ObjectPoolFmodCompletion>();
+        var nativePrefab = PrefabUtility.SaveAsPrefabAsset(nativeSource, folder + "/PROP_Audio_NativePoolValidation.prefab"); UnityEngine.Object.DestroyImmediate(nativeSource);
         var nativeDefinition = ScriptableObject.CreateInstance<ObjectPoolObject>(); nativeDefinition.Identifier = "native_pool_validation"; nativeDefinition.Prefab = nativePrefab; nativeDefinition.Initial = 0; nativeDefinition.Minimum = 0; nativeDefinition.Maximum = 1; nativeDefinition.Shrink = false; nativeDefinition.ReturnOnCompletion = true; nativeDefinition.CompletionSources = new MonoBehaviour[] { nativePrefab.GetComponent<Geurts.GameForge.ObjectPooling.FMOD.ObjectPoolFmodCompletion>() };
-        var existingNative = AssetDatabase.LoadAssetAtPath<ObjectPoolObject>(folder + "/native_pool.asset");
-        if (existingNative) { EditorUtility.CopySerialized(nativeDefinition, existingNative); UnityEngine.Object.DestroyImmediate(nativeDefinition); EditorUtility.SetDirty(existingNative); } else AssetDatabase.CreateAsset(nativeDefinition, folder + "/native_pool.asset");
-        AssetDatabase.SaveAssets(); AssetDatabase.ImportAsset(folder + "/native_pool.asset", ImportAssetOptions.ForceSynchronousImport);
-        probeState.Update(); probeState.FindProperty("_fmodPoolDefinition").objectReferenceValue = AssetDatabase.LoadAssetAtPath<ObjectPoolObject>(folder + "/native_pool.asset"); probeState.ApplyModifiedPropertiesWithoutUndo();
+        var existingNative = AssetDatabase.LoadAssetAtPath<ObjectPoolObject>(folder + "/DATA_Audio_NativePoolValidation.asset");
+        if (existingNative) { EditorUtility.CopySerialized(nativeDefinition, existingNative); UnityEngine.Object.DestroyImmediate(nativeDefinition); EditorUtility.SetDirty(existingNative); } else AssetDatabase.CreateAsset(nativeDefinition, folder + "/DATA_Audio_NativePoolValidation.asset");
+        AssetDatabase.SaveAssets(); AssetDatabase.ImportAsset(folder + "/DATA_Audio_NativePoolValidation.asset", ImportAssetOptions.ForceSynchronousImport);
+        probeState.Update(); probeState.FindProperty("_fmodPoolDefinition").objectReferenceValue = AssetDatabase.LoadAssetAtPath<ObjectPoolObject>(folder + "/DATA_Audio_NativePoolValidation.asset"); probeState.ApplyModifiedPropertiesWithoutUndo();
 #endif
-        EditorSceneManager.SaveScene(scene, "Assets/_Project/Testing/Audio/Validation.unity"); AssetDatabase.SaveAssets();
+        EditorSceneManager.SaveScene(scene, "Assets/_Project/Scenes/Test/SCN_Audio_Validation.unity"); AssetDatabase.SaveAssets();
     }
     /// <summary>Builds Windows Mono using the marked fixture scene.</summary>
     public static void BuildMono() => Build(ScriptingImplementation.Mono2x);
-    /// <summary>Builds Windows IL2CPP with Medium stripping using the marked fixture scene.</summary>
+    /// <summary>Builds Windows IL2CPP with High stripping using the marked fixture scene.</summary>
     public static void BuildIl2Cpp() => Build(ScriptingImplementation.IL2CPP);
     private static void Build(ScriptingImplementation backend)
     {
-        Setup(); PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, backend); PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.Standalone, ManagedStrippingLevel.Medium);
+        Setup(); PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, backend); PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.Standalone, backend == ScriptingImplementation.IL2CPP ? ManagedStrippingLevel.High : ManagedStrippingLevel.Low);
         string destination = Path.Combine(Path.GetDirectoryName(Application.dataPath), "Evidence/Windows-" + backend); Directory.CreateDirectory(destination);
-        var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { "Assets/_Project/Testing/Audio/Validation.unity" }, target = BuildTarget.StandaloneWindows64, locationPathName = Path.Combine(destination, "AudioValidation.exe"), options = BuildOptions.Development });
+        var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { "Assets/_Project/Scenes/Test/SCN_Audio_Validation.unity" }, target = BuildTarget.StandaloneWindows64, locationPathName = Path.Combine(destination, "AudioValidation.exe"), options = BuildOptions.Development });
         File.WriteAllText(Path.Combine(destination, "build.txt"), report.summary.result + "\nErrors=" + report.summary.totalErrors + "\nWarnings=" + report.summary.totalWarnings);
         if (report.summary.result != BuildResult.Succeeded) throw new InvalidOperationException("Audio validation build failed.");
     }
