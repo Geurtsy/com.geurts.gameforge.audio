@@ -1,4 +1,7 @@
-# FMOD0.2 scoped acceptance
+# FMOD0.2.1 destination preservation
+
+Patch sourceeb0dec619cba39fd9d45ed34f105a8af4e380332 rejects foreign unimported .asset and orphan .meta destinations before writes, including actual GUID-empty native cases with preserved sentinel bytes. Root/nested Editor51/51 and attached authoring27/27 passedexit0; real Editor and freshWindowsMonoLow/IL2CPPHigh backend174/controller40 checks passed. Native public import preserves original six GUIDs/legacy paths without duplicates. Exact frozen/root installer/graph publication readback belongs to the root current AuthoringValidation evidence. The historical0.2 record below is retained separately; no previous player result is relabelled. Supported SDK2.03.14 vendor lifetime, full rendered/physical/device/listening and external Studio Apply/Build/cancellation remain unverified.
+## Retained FMOD0.2 scoped acceptance
 
 The owning Audio repository records the complete current evidence in Documentation~/AuthoringValidation.md and AuthoringValidationEvidence.json. Source candidate6d242257afe5796f6e16eda33b31434259c483f9 resolved through immutable native Git UPM with Audio0.8, God0.33.1b420 and optional Pooling0.6. Unity6000.6.3f1, licensed Odin4.0.2.4/QC2.6.7/FMOD2.03.14 and owned native fixture banks stay private.
 

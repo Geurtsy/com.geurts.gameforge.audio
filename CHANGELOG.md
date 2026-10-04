@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.1
+
+- Reject foreign unimported Unity .asset files and orphan .meta files before writes, even when AssetDatabase has not assigned a GUID. Preserve original owned-removed guidance, registered asset identity, stale/conflict/Undo admission and normal import behavior.
+- Add a native GUID-empty regression that verifies both foreign payloads remain byte-identical. Retain the demonstrated0.8/0.2 discovery and immutable historical releases; rerun exact patch Editor, no-code/installer and WindowsMonoLow/IL2CPPHigh scopes before publication.
+
 ## 0.8.0
 
 - Retain an optional FMOD authoring owner and its unsaved controls/drafts across root reconstruction through an additive feedback/operation contract. Preserve legacy optional-panel interfaces and explicit backend selection.

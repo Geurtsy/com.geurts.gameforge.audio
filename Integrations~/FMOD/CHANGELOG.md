@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+- Reject foreign unimported Unity .asset files and orphan .meta files before writes, even when AssetDatabase has not assigned a GUID. Preserve original owned-removed guidance, registered asset identity, stale/conflict/Undo admission and normal import behavior.
+- Add a native GUID-empty regression that verifies both foreign payloads remain byte-identical. Retain the demonstrated0.8/0.2 discovery and immutable historical releases; rerun exact patch Editor, no-code/installer and WindowsMonoLow/IL2CPPHigh scopes before publication.
+
 ## 0.2.0
 
 - Adopt actual shared source admission predicates, boxed multi-object source feedback, cached closed/inactive findings and explicit unchecked native readiness. Preserve fail-first runtime admission, native APIs, serialized identities and pooling script GUID.

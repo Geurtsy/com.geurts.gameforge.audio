@@ -1,4 +1,4 @@
-# Audio runtime API 0.8.0
+# Audio runtime API 0.8.1
 
 All playback calls require Unity's main thread. God 0.33.1 is the sole mandatory Geurts brick. Audio starts without acquired backend resources; Running registration does not certify a configured, Ready service. Resolve optional capabilities after registry changes and never retain a stopped provider.
 

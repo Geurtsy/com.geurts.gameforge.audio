@@ -1,4 +1,4 @@
-# Audio 0.8.0 implementation status
+# Audio 0.8.1 implementation status
 
 Core Audio owns shared playback handles, explicit preparation, generation-safe controls, limits, owner/scene cleanup, Music/Ambience transitions, ordered Dialogue, interface cues, preferences and optional Settings/pooling cooperation. New configurations use Unity AudioClips. God 0.33.1 is the sole required Geurts brick; Odin Inspector and Quantum Console remain separately licensed external requirements. FMOD source/vendor requirements belong to Audio's optional integration.
 
