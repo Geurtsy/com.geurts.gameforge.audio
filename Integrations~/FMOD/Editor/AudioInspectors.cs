@@ -42,6 +42,7 @@ namespace Geurts.GameForge.Audio.Editor
         private FMOD.GUID _parameterEvent;
         private int _parameterIndex, _labelIndex;
         private float _parameterValue;
+        private bool _identityOpen = true, _parametersOpen = true, _auditionOpen = true, _nativeFailed;
         /// <summary>Shows explicit single-selection audition and metadata actions with no audio on selection.</summary>
         public override void OnInspectorGUI()
         {
@@ -52,32 +53,49 @@ namespace Geurts.GameForge.Audio.Editor
             {
                 if (targets.Length != 1) { EditorGUILayout.HelpBox("Select one definition to validate or audition. Source fields retain multi-edit support.", MessageType.Info); return; }
                 var sound = (SoundDefinition)target;
-                string sourceError = sound.Validate(); if (sourceError != null) EditorGUILayout.HelpBox(sourceError, MessageType.Error);
-                EditorGUILayout.LabelField("Identity", sound.Id ?? "", EditorStyles.wordWrappedLabel);
-                EditorGUILayout.SelectableLabel(sound.Event.Guid.ToString(), EditorStyles.textField, GUILayout.Height(EditorGUIUtility.singleLineHeight));
-                if (GUILayout.Button("Copy Sound Identifier")) EditorGUIUtility.systemCopyBuffer = sound.Id ?? "";
-                if (GUILayout.Button("Locate Bank Group")) EditorGUIUtility.PingObject(sound.BankGroup);
-                if (GUILayout.Button("Locate FMOD Event"))
+                using (new EditorGUILayout.VerticalScope(_controlsTheme.Card))
                 {
-                    // The integration's event picker remains the source of native navigation and linking.
-                    FMODUnity.EventBrowser.ShowWindow();
-                    EditorWindow.GetWindow<FMODUnity.EventBrowser>().FrameEvent(sound.Event.Path);
+                    _identityOpen = EditorGUILayout.Foldout(_identityOpen, "Native identity and navigation · read-only", true, _controlsTheme.Foldout);
+                    if (_identityOpen)
+                    {
+                        EditorGUILayout.LabelField("Identity", sound.Id ?? "", EditorStyles.wordWrappedLabel);
+                        EditorGUILayout.SelectableLabel(sound.Event.Guid.ToString(), EditorStyles.textField, GUILayout.Height(EditorGUIUtility.singleLineHeight));
+                        if (GUILayout.Button("Copy Sound Identifier")) EditorGUIUtility.systemCopyBuffer = sound.Id ?? "";
+                        if (GUILayout.Button("Locate Bank Group")) EditorUtility.PingObject(sound.BankGroup);
+                        if (GUILayout.Button("Locate FMOD Event"))
+                        {
+                            // The integration's event picker remains the source of native navigation and linking.
+                            FMODUnity.EventBrowser.ShowWindow();
+                            EditorWindow.GetWindow<FMODUnity.EventBrowser>().FrameEvent(sound.Event.Path);
+                        }
+                    }
                 }
                 using (new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode))
                 {
                     if (GUILayout.Button("Validate built metadata"))
                     {
                         _parameters = null;
-                        try { _validation = AudioMetadata.Inspect(sound, AudioWindow.BankFolder); _parameters = AudioMetadata.ReadParameters(sound, AudioWindow.BankFolder); _parameterBuild = AudioContentImport.VerifyBundle(AudioWindow.BankFolder).Value<string>("buildId"); _parameterEvent = sound.Event.Guid; _parameterIndex = 0; _labelIndex = 0; if (_parameters.Length > 0) _parameterValue = _parameters[0].Default; }
-                        catch (System.Exception error) { _validation = error.Message; }
+                        try { _validation = AudioMetadata.Inspect(sound, AudioWindow.BankFolder); _parameters = AudioMetadata.ReadParameters(sound, AudioWindow.BankFolder); _parameterBuild = AudioContentImport.VerifyBundle(AudioWindow.BankFolder).Value<string>("buildId"); _parameterEvent = sound.Event.Guid; _parameterIndex = 0; _labelIndex = 0; if (_parameters.Length > 0) _parameterValue = _parameters[0].Default; _nativeFailed = false; }
+                        catch (System.Exception error) { _validation = error.Message; _nativeFailed = true; FmodAudioPanel.ReportOperationFailure(error, sound); }
                     }
-                    DrawParameterPicker(sound);
-                    _auditionGain = EditorGUILayout.Slider("Audition gain", _auditionGain, 0, 1);
-                    if (GUILayout.Button("Play audition")) AudioPreview.Play(sound, AudioWindow.BankFolder, this, _auditionGain);
+                    using (new EditorGUILayout.VerticalScope(_controlsTheme.Card))
+                    {
+                        _parametersOpen = EditorGUILayout.Foldout(_parametersOpen, "Built parameters · explicit metadata inspection required", true, _controlsTheme.Foldout);
+                        if (_parametersOpen) DrawParameterPicker(sound);
+                    }
+                    using (new EditorGUILayout.VerticalScope(_controlsTheme.Card))
+                    {
+                        _auditionOpen = EditorGUILayout.Foldout(_auditionOpen, "Audition · explicit playback only", true, _controlsTheme.Foldout);
+                        if (_auditionOpen)
+                        {
+                            _auditionGain = EditorGUILayout.Slider("Audition gain", _auditionGain, 0, 1);
+                            if (GUILayout.Button("Play audition")) AudioPreview.Play(sound, AudioWindow.BankFolder, this, _auditionGain);
+                        }
+                    }
                 }
                 if (GUILayout.Button("Stop audition")) AudioPreview.StopOwned(this);
                 EditorGUILayout.HelpBox(AudioPreview.LastResult, MessageType.Info);
-                EditorGUILayout.SelectableLabel(_validation, EditorStyles.wordWrappedLabel, GUILayout.MinHeight(80));
+                EditorGUILayout.HelpBox((_nativeFailed ? "Error · " : "Information · ") + _validation, _nativeFailed ? MessageType.Error : MessageType.Info);
             }
         }
         private void DrawParameterPicker(SoundDefinition sound)
@@ -107,7 +125,7 @@ namespace Geurts.GameForge.Audio.Editor
                 if (index < 0) { index = values.Length; System.Array.Resize(ref values, index + 1); }
                 values[index] = value; sound.Parameters = values; EditorUtility.SetDirty(sound);
             }
-            catch (System.Exception error) { _validation = error.Message; }
+            catch (System.Exception error) { _validation = error.Message; _nativeFailed = true; FmodAudioPanel.ReportOperationFailure(error, sound); }
         }
         protected override void ReleaseOwnedControls() { AudioPreview.StopOwned(this); _controlsTheme?.Dispose(); _controlsTheme = null; }
     }

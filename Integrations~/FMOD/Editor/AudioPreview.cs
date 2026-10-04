@@ -50,7 +50,7 @@ namespace Geurts.GameForge.Audio.Editor
                 LastResult = "Auditioning at " + (gain * 100).ToString("0") + "% gain; maximum 30 seconds.";
                 return true;
             }
-            catch (Exception error) { Stop(); LastResult = error.Message; ForgeLog.Warning("Audio preview: " + error.Message, FORGE_AUDIENCE.DEVELOPER, sound, "Audio"); return false; }
+            catch (Exception error) { Stop(); LastResult = error.Message; FmodAudioPanel.ReportOperationFailure(error, sound); return false; }
         }
         private static void Check(FMOD.RESULT result) { if (result != FMOD.RESULT.OK) throw new InvalidOperationException("FMOD preview: " + result); }
         private static void Tick()

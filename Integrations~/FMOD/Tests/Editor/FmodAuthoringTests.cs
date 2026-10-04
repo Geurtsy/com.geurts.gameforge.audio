@@ -4,9 +4,11 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using Geurts.GameForge.Audio.Editor;
+using Geurts.GameForge.God.Editor;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 
 namespace Geurts.GameForge.Audio.Tests
@@ -133,6 +135,46 @@ namespace Geurts.GameForge.Audio.Tests
             draft.LibraryPath = "Assets/_Project/Data/Audio/" + new string('a', 240) + ".asset";
             Assert.That(draft.DescribeConfiguration().Any(issue => issue.Message.Contains("below 260")), Is.True);
             Assert.That(File.Exists(Path.Combine(root, draft.RecipePath)), Is.False);
+        }
+
+        [Test] public void ActualMultiObjectInspectorRulesRetainOwnerContextAndUndoCorrections()
+        {
+            var first = ScriptableObject.CreateInstance<AudioBankGroup>(); first.name = "DATA_Audio_FirstBankGroup";
+            var second = ScriptableObject.CreateInstance<AudioBankGroup>(); second.name = "DATA_Audio_SecondBankGroup";
+            UnityEditor.Editor editor = null;
+            try
+            {
+                first.Id = "first"; first.Banks = new[] { "Master" }; second.Id = "second"; second.Banks = new[] { "Invalid.bank" };
+                editor = UnityEditor.Editor.CreateEditor(new UnityEngine.Object[] { first, second });
+                var evaluate = editor.GetType().BaseType.GetMethod("EvaluateAuthoring", Private);
+                using (var cache = new ForgeAuthoringValidation(() => (System.Collections.Generic.IEnumerable<ForgeAuthoringObjectResult>)evaluate.Invoke(editor, null)))
+                {
+                    Assert.That(cache.Results.Count(result => result.State == FORGE_AUTHORING_STATE.CHECKED), Is.EqualTo(2));
+                    Assert.That(cache.Results.Single(result => result.Owner.StartsWith(second.name) && result.State == FORGE_AUTHORING_STATE.CHECKED).Findings.Single().Field, Does.Contain("Banks[0]"));
+                    Undo.RecordObject(second, "Correct FMOD bank metadata"); second.Banks = new[] { "Master" }; Undo.FlushUndoRecordObjects(); cache.Invalidate();
+                    Assert.That(cache.Summary().FindingCount, Is.Zero); Assert.That(cache.Summary().Clean, Is.False, "Native readiness remains separately unchecked.");
+                    Undo.PerformUndo(); Assert.That(cache.Summary().FindingCount, Is.EqualTo(1));
+                }
+                editor.GetType().BaseType.GetMethod("EndLifetime", Private).Invoke(editor, null);
+                Assert.DoesNotThrow(editor.OnInspectorGUI, "Late drawing must not recreate native controls after reload release.");
+                Assert.That(editor.GetType().GetField("_controlsTheme", Private).GetValue(editor), Is.Null);
+            }
+            finally { if (editor) UnityEngine.Object.DestroyImmediate(editor); UnityEngine.Object.DestroyImmediate(first); UnityEngine.Object.DestroyImmediate(second); }
+        }
+
+        [Test] public void UnexpectedActionFailureLogsOnceAndKeepsPinnedResult()
+        {
+            var window = ScriptableObject.CreateInstance<AudioWindow>();
+            try
+            {
+                window.CreateGUI(); var panel = (FmodAudioPanel)Field(window, "_panel");
+                var button = (Button)typeof(FmodAudioPanel).GetMethod("Action", Private).Invoke(panel, new object[] { "Operation fixture", (Action)(() => throw new InvalidOperationException("FMOD operation fixture failure")) });
+                LogAssert.Expect(LogType.Exception, new System.Text.RegularExpressions.Regex("InvalidOperationException: FMOD operation fixture failure")); Click(button);
+                Assert.That(window.rootVisualElement.Q<Label>("audio-result").text, Does.Contain("Failed").And.Contain("operation fixture failure"));
+                typeof(FmodAudioPanel).GetMethod("Refresh", Private).Invoke(panel, null); typeof(FmodAudioPanel).GetMethod("Refresh", Private).Invoke(panel, null);
+                LogAssert.NoUnexpectedReceived();
+            }
+            finally { UnityEngine.Object.DestroyImmediate(window); }
         }
     }
 }

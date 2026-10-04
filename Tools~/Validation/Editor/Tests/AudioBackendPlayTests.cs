@@ -21,6 +21,10 @@ public sealed class AudioBackendPlayTests
     public IEnumerator NativeControllersAndParametersRetainOwnership()
     {
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        var bootstrapOwner = new GameObject("CTRL_Audio_FmodValidationBootstrap"); bootstrapOwner.SetActive(false);
+        var bootstrap = bootstrapOwner.AddComponent<Geurts.GameForge.God.ForgeBootstrap>();
+        using (var source = new UnityEditor.SerializedObject(bootstrap)) { source.FindProperty("_loadOnStart").boolValue = false; source.ApplyModifiedPropertiesWithoutUndo(); }
+        bootstrapOwner.SetActive(true);
         new GameObject("native_audio_acceptance", typeof(AudioPlayerProbe));
         yield return new EnterPlayMode();
         float deadline = Time.realtimeSinceStartup + 65;

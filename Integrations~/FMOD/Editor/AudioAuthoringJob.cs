@@ -29,7 +29,7 @@ namespace Geurts.GameForge.Audio.Editor
         }
         internal string ReadResult()
         {
-            if (!File.Exists(_report)) return "Authoring ended without a result report. Check the Studio executable and PowerShell execution policy.";
+            if (!File.Exists(_report)) return "Failed · Authoring ended without a result report. Check the Studio executable and PowerShell execution policy.";
             var result = JObject.Parse(File.ReadAllText(_report));
             return result.Value<string>("outcome") + " / " + string.Join(", ", result["phases"] ?? new JArray()) + "\n" + string.Join("\n", result["errors"] ?? new JArray()) + "\nReport: " + _report;
         }

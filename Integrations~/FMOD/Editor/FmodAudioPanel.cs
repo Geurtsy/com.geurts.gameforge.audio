@@ -22,6 +22,7 @@ namespace Geurts.GameForge.Audio.Editor
         private readonly List<Action> _resetCreationFields = new List<Action>();
         private bool _disposed;
         private string _creationReview;
+        private string _poolingReadFailure;
         public event Action FindingsChanged;
         private SoundLibrary _library;
         private SoundDefinition _selected;
@@ -110,7 +111,7 @@ namespace Geurts.GameForge.Audio.Editor
             _poolingToggle.RegisterValueChangedCallback(e =>
             {
                 try { AudioProjectDefaults.SetFmodPoolingEnabled(e.newValue); ShowResult("FMOD pooling setup saved for the next Audio start."); }
-                catch (Exception error) { ShowResult(error.Message); }
+                catch (Exception error) { ShowResult("Failed · " + error.Message); ReportOperationFailure(error, _owner); }
                 RefreshPoolingSetup();
             });
             pooling.Add(_poolingToggle);
@@ -189,7 +190,13 @@ namespace Geurts.GameForge.Audio.Editor
             _authoring.SetEnabled(!EditorApplication.isPlayingOrWillChangePlaymode && (_job == null || _job.Finished));
             _commitControls.SetEnabled(!EditorApplication.isPlayingOrWillChangePlaymode && (_job == null || _job.Finished));
             _previewResult.text = AudioPreview.LastResult;
-            if (_job != null && _job.Finished && !_job.Reported) { ShowResult(_job.ReadResult()); _job.Reported = true; }
+            if (_job != null && _job.Finished && !_job.Reported)
+            {
+                _job.Reported = true;
+                try { string report = _job.ReadResult(); ShowResult(report); if (report.StartsWith("Failed", StringComparison.Ordinal)) ForgeLog.Exception(new InvalidOperationException(report), _owner, "Audio"); }
+                catch (Exception error) { ShowResult("Failed · " + error.Message); ReportOperationFailure(error, _owner); }
+                Invalidate();
+            }
             if (EditorApplication.timeSinceStartup >= _nextSetupCheck) { _nextSetupCheck = EditorApplication.timeSinceStartup + 1; RefreshSetup(); }
         }
         private void RefreshSetup()
@@ -213,6 +220,7 @@ namespace Geurts.GameForge.Audio.Editor
             try
             {
                 bool enabled = AudioProjectDefaults.ReadFmodPoolingEnabled();
+                _poolingReadFailure = null;
                 _poolingToggle.SetValueWithoutNotify(enabled);
                 _poolingToggle.SetEnabled(editing && (available || enabled));
                 var selected = Selection.activeGameObject;
@@ -222,7 +230,11 @@ namespace Geurts.GameForge.Audio.Editor
                 _poolingState.text = (available ? "✓" : "□") + " 1. " + reason + "\n" + (enabled ? "✓" : "□") + " 2. Audio pooling setup " + (enabled ? "enabled" : "disabled") + ".\n" + (running ? "✓" : "□") + " 3. Runtime provider " + (running ? "available" : "unavailable; start or enable Object Pooling before spawning") + ".\n" + (!editing ? "Setup editing requires Edit Mode." : !enabled ? "Enable setup to add a component." : !editableSelection ? "Select an object in a scene or open the prefab in Prefab Mode." : "The selected object can receive an FMOD completion component.");
             }
             catch (Exception error)
-            { _poolingToggle.SetEnabled(false); _poolingAdd.SetEnabled(false); _poolingState.text = "Failed: " + error.Message; }
+            {
+                _poolingToggle.SetEnabled(false); _poolingAdd.SetEnabled(false); _poolingState.text = "Unavailable · " + error.Message;
+                string identity = error.GetType().FullName + ":" + error.Message;
+                if (_poolingReadFailure != identity) { _poolingReadFailure = identity; if (!(error is Newtonsoft.Json.JsonException || error is InvalidDataException)) ReportOperationFailure(error, _owner); Invalidate(); }
+            }
         }
         private string BankStamp()
         {
@@ -250,7 +262,7 @@ namespace Geurts.GameForge.Audio.Editor
         }
         private Button Action(string label, System.Action action)
         {
-            var button = new Button(() => { if (_disposed) return; try { _result?.RemoveFromClassList("forge-error"); action(); } catch (Exception error) { ShowResult("Failed · " + error.Message); _result?.AddToClassList("forge-error"); if (!ExpectedGuidance(error)) ForgeLog.Exception(error, _owner, "Audio"); } finally { Invalidate(); } }) { text = label };
+            var button = new Button(() => { if (_disposed) return; try { _result?.RemoveFromClassList("forge-error"); action(); } catch (Exception error) { ShowResult("Failed · " + error.Message); _result?.AddToClassList("forge-error"); ReportOperationFailure(error, _owner); } finally { Invalidate(); } }) { text = label };
             button.AddToClassList("forge-primary"); return button;
         }
         private static Label Text(string value, string name = null) { var label = new Label(value) { name = name }; label.style.whiteSpace = WhiteSpace.Normal; return label; }
@@ -266,6 +278,7 @@ namespace Geurts.GameForge.Audio.Editor
             try { return File.Exists(path) ? JObject.Parse(File.ReadAllText(path)).Value<string>(key) ?? fallback : fallback; } catch { return fallback; }
         }
         private static bool ExpectedGuidance(Exception error) => error is InvalidDataException || error is FileNotFoundException || error is ArgumentException || (error is InvalidOperationException && new[] { "Prepare a current draft in Edit Mode.", "Prepare content in Edit Mode.", "An authoring job is already running.", "Authoring is unavailable in Play Mode.", "Create source content in Edit Mode.", "Select a valid Audio project in Edit Mode.", "Configure banks in Edit Mode.", "Configure the binding in Edit Mode.", "Select and edit a prefab in Edit Mode.", "Enable FMOD Object Pooling first.", "Select the intended pooled object or open its prefab first.", "Open the prefab in Prefab Mode before adding its FMOD component.", "Select the intended bootstrap object in a loaded scene.", "Assign a valid Audio project and the intended scene listener.", "FMOD settings contain unsaved edits. Save or undo those edits before configuring Audio." }.Contains(error.Message));
+        internal static void ReportOperationFailure(Exception error, UnityEngine.Object owner) { if (!ExpectedGuidance(error)) ForgeLog.Exception(error, owner, "Audio"); }
         private void FeedbackChanged() => FindingsChanged?.Invoke();
         private void Invalidate() { if (_disposed) return; foreach (var validation in _validation) validation.Invalidate(); FindingsChanged?.Invoke(); }
         public IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring()
@@ -280,6 +293,7 @@ namespace Geurts.GameForge.Audio.Editor
                 foreach (var result in FmodAuthoringRules.Evaluate(source))
                     yield return new ForgeAuthoringObjectResult(result.Owner, result.State, result.Findings.Select(finding => new ForgeAuthoringFinding(title, finding.Field, finding.Message, finding.Severity)), result.Detail);
             if (title == "Create FMOD sound") yield return new ForgeAuthoringObjectResult("Creation draft", FORGE_AUTHORING_STATE.CHECKED, _creation.DescribeConfiguration().Select(issue => new ForgeAuthoringFinding(title, issue.Field, issue.Message)));
+            if (title == "FMOD Object Pooling" && _poolingReadFailure != null) yield return new ForgeAuthoringObjectResult(title, FORGE_AUTHORING_STATE.UNAVAILABLE, detail: _poolingReadFailure);
             yield return new ForgeAuthoringObjectResult(title, FORGE_AUTHORING_STATE.NOT_CHECKED, detail: title == "Build & import FMOD content" && _draft != null ? "Prepared import retained. Review its action result; applying remains explicit." : "Source feedback does not certify native banks, tools, scene binding, playback or listening. Run the relevant explicit action and runtime workflow.");
         }
         public void Dispose()

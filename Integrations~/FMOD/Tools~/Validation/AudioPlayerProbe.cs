@@ -61,7 +61,7 @@ public sealed class AudioPlayerProbe : MonoBehaviour
         var project = Asset<AudioProjectDefinition>(); project.Library = library; project.StartupGroups = new[] { group }; project.DialogueDuckSnapshot = duck; project.ManagedCapacity = 4; project.MuteWhenUnfocused = false;
         var categoryNames = new[] { "Master", "Music", "SoundEffects", "Ambience", "Interface", "Dialogue" };
         project.Categories = categoryNames.Select((name, index) => new AudioCategoryMapping { Category = (FORGE_AUDIO_CATEGORY)index, VcaPath = "vca:/Geurts" + name }).ToArray();
-        var host = new GameObject("Explicit validation bootstrap"); host.SetActive(false); _binding = host.AddComponent<AudioBootstrapBinding>(); _binding.Project = project; _binding.Listener = host.AddComponent<StudioListener>(); host.SetActive(true);
+        var host = new GameObject("CTRL_Audio_FmodValidationBinding"); host.SetActive(false); SceneManager.MoveGameObjectToScene(host, ForgeBootstrap.RequireOwnershipScene()); _binding = host.AddComponent<AudioBootstrapBinding>(); _binding.Project = project; _binding.Listener = host.AddComponent<StudioListener>(); host.SetActive(true);
         await Until(() => _audio.State == FORGE_AUDIO_STATE.READY || _audio.State == FORGE_AUDIO_STATE.FAILED, "Startup preparation");
         Require(_audio.State == FORGE_AUDIO_STATE.READY, "Explicit native bank preparation reaches Ready: " + _audio.LastError);
         foreach (string name in names) RuntimeManager.UnloadBank(name);

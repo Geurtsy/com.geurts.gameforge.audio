@@ -34,6 +34,10 @@ public static class AudioValidationBuild
             }
             EditorUtility.SetDirty(settings); AssetDatabase.SaveAssets();
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var bootstrapOwner = new GameObject("CTRL_Audio_FmodValidationBootstrap"); bootstrapOwner.SetActive(false);
+            var bootstrap = bootstrapOwner.AddComponent<Geurts.GameForge.God.ForgeBootstrap>();
+            using (var source = new SerializedObject(bootstrap)) { source.FindProperty("_loadOnStart").boolValue = false; source.ApplyModifiedPropertiesWithoutUndo(); }
+            bootstrapOwner.SetActive(true);
             new GameObject("Audio acceptance", typeof(AudioPlayerProbe));
             EditorSceneManager.SaveScene(scene, "Assets/AudioValidation/Validation.unity");
             PlayerSettings.companyName = "GeurtsValidation"; PlayerSettings.productName = "Geurts Audio Validation";
