@@ -107,11 +107,16 @@ namespace Geurts.GameForge.Audio.Tests
             {
                 window.CreateGUI(); var root = window.rootVisualElement; var panel = (FmodAudioPanel)Field(window, "_panel");
                 var section = root.Q<Foldout>("Create FMOD sound"); section.value = false;
-                Set(window, "_activeTab", 1); root.Query<TextField>().ToList().Single(field => field.label == "Stable ID").value = "BAD ID";
+                Set(window, "_activeTab", 1);
+                // This tree is unshown: native value-change events require an attached panel. Set the owned data for this metadata/cache check.
+                ((AudioRecipeDraft)Field(panel, "_creation")).Id = "BAD ID";
                 typeof(FmodAudioPanel).GetMethod("Invalidate", Private).Invoke(panel, null);
                 typeof(AudioWindow).GetMethod("RefreshTabs", Private).Invoke(window, null);
                 Assert.That(root.Q<Button>("audio_tab_0").text, Does.Contain("Error")); Assert.That(section.value, Is.False);
                 Assert.That(panel.EvaluateAuthoring().SelectMany(result => result.Findings).Any(finding => finding.Field == "Id"), Is.True);
+                ((AudioRecipeDraft)Field(panel, "_creation")).Id = "corrected_sound";
+                typeof(FmodAudioPanel).GetMethod("Invalidate", Private).Invoke(panel, null);
+                Assert.That(panel.EvaluateAuthoring().SelectMany(result => result.Findings).Any(finding => finding.Field == "Id"), Is.False);
                 Assert.That(Field(panel, "_job"), Is.Null); Assert.That(AudioPreview.Playing, Is.False);
                 Assert.That(root.Q("audio-fmod-operations").style.display.value, Is.Not.EqualTo(DisplayStyle.None));
             }

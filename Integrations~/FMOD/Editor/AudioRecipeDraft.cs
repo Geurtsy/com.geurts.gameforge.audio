@@ -44,7 +44,7 @@ namespace Geurts.GameForge.Audio.Editor
         private static void Check(List<AudioSourceIssue> issues, string field, Action action)
         {
             try { action(); }
-            catch (Exception error) when (error is IOException || error is ArgumentException) { issues.Add(new AudioSourceIssue("Creation", field, error.Message)); }
+            catch (Exception error) when (error is InvalidDataException || error is IOException || error is ArgumentException) { issues.Add(new AudioSourceIssue("Creation", field, error.Message)); }
         }
         private void CheckDestinations()
         {
