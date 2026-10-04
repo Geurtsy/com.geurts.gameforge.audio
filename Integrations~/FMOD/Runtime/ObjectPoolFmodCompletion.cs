@@ -14,10 +14,12 @@ namespace Geurts.GameForge.ObjectPooling.FMOD
     [UnityEngine.Scripting.APIUpdating.MovedFrom(true, sourceNamespace: "Geurts.GameForge.ObjectPooling.FMOD", sourceAssembly: "Geurts.GameForge.Audio", sourceClassName: "ObjectPoolFmodCompletion")]
     public sealed class ObjectPoolFmodCompletion : MonoBehaviour, IForgePoolLifecycle, IForgePoolCompletionSource
     {
-        [SerializeField, BoxGroup("Owned Playback"), Tooltip("FMOD event with banks explicitly loaded by the game's existing audio setup.")]
+        [SerializeField, ForgeSection("Owned Playback"), BoxGroup("Owned Playback/Values", false), Tooltip("FMOD event with banks explicitly loaded by the game's existing audio setup.")]
         private EventReference _event;
-        [SerializeField, BoxGroup("Owned Playback"), Tooltip("Start this owned event after successful pool activation.")]
+        [SerializeField, ForgeSection("Owned Playback"), BoxGroup("Owned Playback/Values", false), Tooltip("Start this owned event after successful pool activation.")]
         private bool _playOnSpawn = true;
+        /// <summary>Reports authored event identity without native playback or bank acquisition.</summary>
+        public bool HasAuthoredEvent => !_event.IsNull;
         private EventInstance _instance;
         private FORGE_POOL_COMPLETION_STATE _state;
         private bool _owned;

@@ -21,6 +21,16 @@ namespace Geurts.GameForge.Audio.Editor
         /// <summary>Builds a read-only initial panel; actions must be explicit.</summary>
         void Build(VisualElement parent, EditorWindow owner);
     }
+    /// <summary>Optional retained authoring presentation; legacy panel implementations keep their existing lifecycle.</summary>
+    public interface IAudioEditorPanelFeedback : IAudioEditorPanel
+    {
+        /// <summary>Invalidates owner feedback after relevant source, draft or operation changes.</summary>
+        event Action FindingsChanged;
+        /// <summary>Returns read-only source/context findings without factories, native initialization or effects.</summary>
+        IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring();
+        /// <summary>Attaches only this panel's required operation/cancel/results outside the owner's form scroll.</summary>
+        void AttachOperationControls(VisualElement parent);
+    }
     /// <summary>Shared setup, backend selection and actual owned volume inspection.</summary>
     public sealed class AudioWindow : EditorWindow
     {
@@ -57,7 +67,7 @@ namespace Geurts.GameForge.Audio.Editor
         public void CreateGUI()
         {
             if (_lifetimeEnded) return;
-            ReleaseView(); _released = false;
+            ReleaseView(false); _released = false;
             var root = rootVisualElement; root.Clear(); ForgeEditorTheme.ApplyToolkit(root);
             var header = Card(root, "Audio", "Set up one playback backend, then manage shared sound levels.", "audio_header");
             header.AddToClassList("forge-header");
@@ -132,8 +142,14 @@ namespace Geurts.GameForge.Audio.Editor
             { importVendor.RemoveFromHierarchy(); install.RemoveFromHierarchy(); }
             Callout(fmod, "3 · Prepare content, then select FMOD", "Use the FMOD setup below to verify banks and bind your project with a StudioListener. Existing FMOD projects retain their selection. For another configuration, explicitly select FMOD above after its assignments validate.");
             var installedPanel = TypeCache.GetTypesDerivedFrom<IAudioEditorPanel>().FirstOrDefault(type => !type.IsAbstract && type.GetConstructor(Type.EmptyTypes) != null);
-            if (installedPanel != null) { _panel = (IAudioEditorPanel)Activator.CreateInstance(installedPanel); var panelRoot = new VisualElement { name = "audio_fmod_setup" }; fmod.Add(panelRoot); _panel.Build(panelRoot, this); }
-            else Callout(fmod, "Unavailable · FMOD authoring tools", "Complete steps 1 and 2 to show the native bank, project, authoring and audition controls here.");
+            if (installedPanel != null)
+            {
+                if (_panel?.GetType() != installedPanel) { _panel?.Dispose(); _panel = (IAudioEditorPanel)Activator.CreateInstance(installedPanel); }
+                var panelRoot = new VisualElement { name = "audio_fmod_setup" }; fmod.Add(panelRoot); _panel.Build(panelRoot, this);
+                if (_panel is IAudioEditorPanelFeedback feedback) feedback.FindingsChanged += Invalidate;
+                _sectionValidation["audio_fmod_integration"].Invalidate();
+            }
+            else { _panel?.Dispose(); _panel = null; Callout(fmod, "Unavailable · FMOD authoring tools", "Complete steps 1 and 2 to show the native bank, project, authoring and audition controls here."); }
             var pooling = Section(_setupView, "Object Pooling cooperation", "Optional · completion uses the selected backend", "audio_pooling", false);
             Button(pooling, "Add shared Audio completion to selected pooled object", () => AudioSetup.AddPoolingToSelected());
             Callout(pooling, "Information · Return on completion", "With Object Pooling installed, open the intended prefab in Prefab Mode and add shared Audio completion. Assign the sound, select this component in the pool's Completion Sources, then enable Return On Completion. Pause, stop and failure do not count as natural completion. Use an explicit return or lifetime for loops. Legacy FMOD completion is configured inside FMOD integration.");
@@ -156,6 +172,7 @@ namespace Geurts.GameForge.Audio.Editor
             Button(player, "Inspect owned playback", () => _result.text = AudioService.Current?.DescribeActive() ?? "Audio is unavailable.");
             var god = new Button(BrickManagerWindow.Open) { text = "Open Game Forge God", name = "open_game_forge_god" }; root.Add(god);
             _result = Callout(root, "Action result", "Ready for an explicit action.", "audio_result");
+            if (_panel is IAudioEditorPanelFeedback operationPanel) operationPanel.AttachOperationControls(root);
             _refresh = root.schedule.Execute(Refresh).Every(200); Refresh();
         }
         private void DrawDefaults(VisualElement parent)
@@ -239,6 +256,8 @@ namespace Geurts.GameForge.Audio.Editor
             }
             if (name == "audio_fmod_integration")
             {
+                if (_panel is IAudioEditorPanelFeedback feedback)
+                    foreach (var result in feedback.EvaluateAuthoring()) yield return result;
                 if (_configuration && _configuration.BackendId == AudioBackends.FmodId) yield return AudioAuthoringRules.Binding(_configuration, _listener);
                 else yield return new ForgeAuthoringObjectResult("FMOD integration", FORGE_AUTHORING_STATE.NOT_CHECKED, detail: "FMOD is optional and is not the selected backend. Vendor-specific authoring and native lifetime acceptance are separate; opening this section does not install or initialize it.");
                 yield break;
@@ -286,7 +305,14 @@ namespace Geurts.GameForge.Audio.Editor
         }
         private static Label Text(VisualElement parent, string value, string name = null) { var label = new Label(value) { name = name }; label.style.whiteSpace = WhiteSpace.Normal; parent.Add(label); return label; }
         private static void Require(ForgeAudioResult result) { if (!result.Accepted) throw new InvalidOperationException(result.Explanation ?? result.Status.ToString()); }
-        private void ReleaseView() { _released = true; _refresh?.Pause(); _refresh = null; _panel?.Dispose(); _panel = null; foreach (var section in _sections) section.Dispose(); _sections.Clear(); foreach (var cache in _validation) cache.Dispose(); _validation.Clear(); _sectionValidation.Clear(); }
+        private void ReleaseView(bool releasePanel = true)
+        {
+            _released = true; _refresh?.Pause(); _refresh = null;
+            if (_panel is IAudioEditorPanelFeedback feedback) feedback.FindingsChanged -= Invalidate;
+            if (releasePanel || !(_panel is IAudioEditorPanelFeedback)) { _panel?.Dispose(); _panel = null; }
+            foreach (var section in _sections) section.Dispose(); _sections.Clear();
+            foreach (var cache in _validation) cache.Dispose(); _validation.Clear(); _sectionValidation.Clear();
+        }
         private void ReleaseResources() { _lifetimeEnded = true; ReleaseView(); }
         private void OnEnable() { _lifetimeEnded = false; _activeTab = Mathf.Clamp(SessionState.GetInt("Geurts.Audio.WorkflowTab", 0), 0, 2); AssemblyReloadEvents.beforeAssemblyReload += ReleaseResources; EditorApplication.quitting += ReleaseResources; }
         private void OnDisable() { AssemblyReloadEvents.beforeAssemblyReload -= ReleaseResources; EditorApplication.quitting -= ReleaseResources; ReleaseResources(); }

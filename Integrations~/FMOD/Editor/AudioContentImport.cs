@@ -84,8 +84,8 @@ namespace Geurts.GameForge.Audio.Editor
                 int i = ((JArray)recipe["sourceFiles"]).IndexOf(source);
                 if (Hash(Resolve(source.Value<string>(), "External/Audio")) != native["sourceHashes"]?[i]?.Value<string>()) throw new InvalidDataException("Source recording changed since authoring.");
             }
-            string assetPath = recipe.Value<string>("soundDefinitionPath"); Resolve(assetPath, "Assets/_Project/Data/Audio");
-            string libraryPath = recipe.Value<string>("libraryPath"); Resolve(libraryPath, "Assets/_Project/Data/Audio");
+            string assetPath = recipe.Value<string>("soundDefinitionPath"); AudioOutputPaths.RequireUnityOutput(assetPath);
+            string libraryPath = recipe.Value<string>("libraryPath"); AudioOutputPaths.RequireUnityOutput(libraryPath);
             if (!assetPath.EndsWith(".asset", StringComparison.Ordinal) || !libraryPath.EndsWith(".asset", StringComparison.Ordinal)) throw new InvalidDataException("Select .asset destinations.");
             string recordPath = Path.Combine(studioRoot, "geurts-audio-unity-ownership.json");
             var imported = File.Exists(recordPath) ? JObject.Parse(File.ReadAllText(recordPath)) : new JObject();
@@ -158,11 +158,11 @@ namespace Geurts.GameForge.Audio.Editor
             AudioPreview.Stop();
             string soundPath = draft.Recipe.Value<string>("soundDefinitionPath"), libraryPath = draft.Recipe.Value<string>("libraryPath");
             string bankName = draft.Recipe.Value<string>("bankName");
-            string bankPath = "Assets/_Project/Data/Audio/Banks/" + bankName + ".asset";
-            string corePath = "Assets/_Project/Data/Audio/Banks/Core.asset";
-            string projectPath = "Assets/_Project/Data/Audio/AudioProject.asset";
-            string duckPath = "Assets/_Project/Data/Audio/Sounds/DialogueDuckSnapshot.asset";
-            Resolve(bankPath, "Assets/_Project/Data/Audio");
+            string bankPath = AudioOutputPaths.Generated(draft.Imported, "Assets/_Project/Data/Audio/Banks/" + bankName + ".asset", "Assets/_Project/Data/Audio/Banks/DATA_Audio_FmodBankGroup_" + bankName + ".asset");
+            string corePath = AudioOutputPaths.Generated(draft.Imported, "Assets/_Project/Data/Audio/Banks/Core.asset", "Assets/_Project/Data/Audio/Banks/DATA_Audio_FmodBankGroup_Core.asset");
+            string projectPath = AudioOutputPaths.Generated(draft.Imported, "Assets/_Project/Data/Audio/AudioProject.asset", "Assets/_Project/Data/Audio/DATA_Audio_FmodProject.asset");
+            string duckPath = AudioOutputPaths.Generated(draft.Imported, "Assets/_Project/Data/Audio/Sounds/DialogueDuckSnapshot.asset", "Assets/_Project/Data/Audio/Sounds/DATA_Audio_FmodSound_DialogueDuckSnapshot.asset");
+            foreach (string path in new[] { soundPath, libraryPath, bankPath, corePath, projectPath, duckPath }) AudioOutputPaths.RequireUnityOutput(path);
             CheckOwned(draft.Imported, bankPath);
             CheckOwned(draft.Imported, corePath); CheckOwned(draft.Imported, projectPath);
             CheckOwned(draft.Imported, duckPath);

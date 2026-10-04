@@ -1,6 +1,8 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.IO;
+using System.Collections.Generic;
+using System.Linq;
 using Newtonsoft.Json.Linq;
 using Geurts.GameForge.God;
 using Geurts.GameForge.God.Editor;
@@ -12,8 +14,15 @@ using UnityEngine.UIElements;
 namespace Geurts.GameForge.Audio.Editor
 {
     /// <summary>Explicit content authoring and runtime inspection. Opening this window is read-only and silent.</summary>
-    public sealed class FmodAudioPanel : IAudioEditorPanel
+    public sealed class FmodAudioPanel : IAudioEditorPanelFeedback
     {
+        private VisualElement _content, _operations, _commitControls;
+        private readonly List<ForgeAuthoringSection> _sections = new List<ForgeAuthoringSection>();
+        private readonly List<ForgeAuthoringValidation> _validation = new List<ForgeAuthoringValidation>();
+        private readonly List<Action> _resetCreationFields = new List<Action>();
+        private bool _disposed;
+        private string _creationReview;
+        public event Action FindingsChanged;
         private SoundLibrary _library;
         private SoundDefinition _selected;
         private string _search = string.Empty;
@@ -44,13 +53,34 @@ namespace Geurts.GameForge.Audio.Editor
         private VisualElement rootVisualElement;
         private EditorWindow _owner;
         public string Id => AudioBackends.FmodId;
-        public void Build(VisualElement parent, EditorWindow owner) { rootVisualElement = parent; _owner = owner; CreateGUI(); }
+        public FmodAudioPanel()
+        {
+            AssemblyReloadEvents.beforeAssemblyReload += Dispose;
+            EditorApplication.quitting += Dispose;
+        }
+        public void Build(VisualElement parent, EditorWindow owner)
+        {
+            if (_disposed) return;
+            _refresh?.Pause(); rootVisualElement = parent; _owner = owner;
+            if (_content == null) CreateGUI();
+            else { parent.Add(_content); _refresh = parent.schedule.Execute(Refresh).Every(100); Refresh(); }
+        }
+        public void AttachOperationControls(VisualElement parent) { if (!_disposed && _operations != null) parent.Add(_operations); }
         /// <summary>Builds the Audio workspace; authoring and audition actions remain explicitly user-triggered.</summary>
         public void CreateGUI()
         {
+            if (_disposed || rootVisualElement == null) return;
+            if (_content != null) { rootVisualElement.Add(_content); return; }
             _refresh?.Pause();
             var root = rootVisualElement; root.Clear(); ForgeEditorTheme.ApplyToolkit(root);
-            var scroll = new VisualElement { name = "audio-content" }; root.Add(scroll);
+            var scroll = new VisualElement { name = "audio-content" }; _content = scroll; root.Add(scroll);
+            scroll.RegisterCallback<ChangeEvent<string>>(e => Invalidate());
+            scroll.RegisterCallback<ChangeEvent<float>>(e => Invalidate());
+            scroll.RegisterCallback<ChangeEvent<bool>>(e => Invalidate());
+            scroll.RegisterCallback<ChangeEvent<UnityEngine.Object>>(e => Invalidate());
+            _operations = new VisualElement { name = "audio-fmod-operations" };
+            _operations.Add(Text("FMOD authoring actions · Edit Mode; results and cancellation remain available."));
+            _commitControls = new VisualElement { name = "audio-fmod-source-actions" }; _operations.Add(_commitControls);
             var header = Panel(scroll, "FMOD content setup", "Native events and banks · optional Audio integration");
             _status = Text("Unconfigured", "audio-status"); header.Add(_status);
             header.Add(new HelpBox("Information · Native content readiness is checked separately from the brick status. Prepare content in Edit Mode; check owned playback in Play Mode. Opening this panel does not play audio.", HelpBoxMessageType.Info));
@@ -95,26 +125,28 @@ namespace Geurts.GameForge.Audio.Editor
             _libraryRows = new VisualElement(); catalogue.Add(_libraryRows); DrawLibrary();
             var preview = Panel(scroll, "FMOD audition", "Editor output · 25% gain · 30-second limit");
             var selection = new ObjectField("Sound") { objectType = typeof(SoundDefinition), allowSceneObjects = false, value = _selected };
-            selection.RegisterValueChangedCallback(e => { AudioPreview.Stop(); _selected = e.newValue as SoundDefinition; }); preview.Add(selection);
+            selection.RegisterValueChangedCallback(e => { AudioPreview.StopOwned(_owner); _selected = e.newValue as SoundDefinition; Invalidate(); }); preview.Add(selection);
             preview.Add(Action("Play audition", () => AudioPreview.Play(_selected, _bankFolder.value, _owner)));
-            preview.Add(new Button(AudioPreview.Stop) { text = "Stop audition" }); _previewResult = Text(AudioPreview.LastResult); preview.Add(_previewResult);
+            _operations.Add(new Button(() => AudioPreview.StopOwned(_owner)) { text = "Stop FMOD audition" }); _previewResult = Text(AudioPreview.LastResult); _operations.Add(_previewResult);
             var create = Panel(scroll, "Create FMOD sound", "Prepare a recipe without changing your Studio project");
             create.Add(new HelpBox("1 · Fill in the recording and destination fields. Prepare creation draft to review the targets. Create recipe file only when the draft is correct. This does not build or import banks.", HelpBoxMessageType.Info));
-            DraftText(create, "Stable ID", _creation.Id, value => _creation.Id = value);
-            DraftText(create, "Display name", _creation.DisplayName, value => _creation.DisplayName = value);
-            DraftText(create, "Recording", _creation.Source, value => _creation.Source = value);
-            DraftText(create, "Studio project", _creation.StudioProject, value => _creation.StudioProject = value);
-            DraftText(create, "Library asset", _creation.LibraryPath, value => _creation.LibraryPath = value);
+            DraftText(create, "Stable ID", () => _creation.Id, value => _creation.Id = value);
+            DraftText(create, "Display name", () => _creation.DisplayName, value => _creation.DisplayName = value);
+            DraftText(create, "Recording", () => _creation.Source, value => _creation.Source = value);
+            DraftText(create, "Studio project", () => _creation.StudioProject, value => _creation.StudioProject = value);
+            DraftText(create, "Library asset", () => _creation.LibraryPath, value => _creation.LibraryPath = value);
             var template = new DropdownField("Template", new System.Collections.Generic.List<string>(AudioRecipeDraft.Templates), Array.IndexOf(AudioRecipeDraft.Templates, _creation.Template));
-            template.RegisterValueChangedCallback(e => _creation.Template = e.newValue); create.Add(template);
+            template.RegisterValueChangedCallback(e => { _creation.Template = e.newValue; _creationReview = null; }); create.Add(template);
+            _resetCreationFields.Add(() => template.SetValueWithoutNotify(_creation.Template));
             var categoryChoice = new DropdownField("Category", new System.Collections.Generic.List<string>(AudioRecipeDraft.Categories), Array.IndexOf(AudioRecipeDraft.Categories, _creation.Category));
-            categoryChoice.RegisterValueChangedCallback(e => _creation.Category = e.newValue); create.Add(categoryChoice);
-            DraftFloat(create, "Gain", _creation.Gain, value => _creation.Gain = value);
-            DraftFloat(create, "Minimum metres", _creation.MinimumDistance, value => _creation.MinimumDistance = value);
-            DraftFloat(create, "Maximum metres", _creation.MaximumDistance, value => _creation.MaximumDistance = value);
-            create.Add(Action("Prepare creation draft", () => ShowResult(_creation.Prepare().ToString())));
-            create.Add(Action("Create recipe file", () => { string path = _creation.CreateRecipe(); _recipePath.value = path; ShowResult("Created recipe: " + path + ". Apply, Build and Import are explicit steps below."); }));
-            create.Add(new Button(() => { _creation = new AudioRecipeDraft(); CreateGUI(); }) { text = "Cancel creation draft" });
+            categoryChoice.RegisterValueChangedCallback(e => { _creation.Category = e.newValue; _creationReview = null; }); create.Add(categoryChoice);
+            _resetCreationFields.Add(() => categoryChoice.SetValueWithoutNotify(_creation.Category));
+            DraftFloat(create, "Gain", () => _creation.Gain, value => _creation.Gain = value);
+            DraftFloat(create, "Minimum metres", () => _creation.MinimumDistance, value => _creation.MinimumDistance = value);
+            DraftFloat(create, "Maximum metres", () => _creation.MaximumDistance, value => _creation.MaximumDistance = value);
+            _commitControls.Add(Action("Prepare creation draft", () => { _creationReview = _creation.Prepare().ToString(); ShowResult(_creationReview); }));
+            _commitControls.Add(Action("Create recipe file", () => { if (_creationReview == null || _creation.Prepare().ToString() != _creationReview) throw new InvalidDataException("Prepare and review the current creation draft first."); string path = _creation.CreateRecipe(); _creationReview = null; _recipePath.value = path; ShowResult("Created recipe: " + path + ". Apply, Build and Import are explicit steps below."); }));
+            _operations.Add(new Button(() => { _creation = new AudioRecipeDraft(); _creationReview = null; foreach (var reset in _resetCreationFields) reset(); Invalidate(); ShowResult("Creation draft cancelled. No recipe was created."); }) { text = "Cancel creation draft" });
             _authoring = Panel(scroll, "Build & import FMOD content", "Explicit actions · review each result before continuing");
             _authoring.Add(new HelpBox("2 · Select the recipe and tool paths. Inspect and Validate first. Apply changes the Studio project; Build produces banks; Verify checks the output.\n3 · Prepare Unity import to review the asset changes, then Apply prepared Unity import. Cancel draft leaves the prepared changes unapplied.", HelpBoxMessageType.Info));
             _recipePath = new TextField("Recipe file") { value = EditorPrefs.GetString("Geurts.Audio.Recipe." + Application.dataPath, string.Empty) };
@@ -129,11 +161,11 @@ namespace Geurts.GameForge.Audio.Editor
                 _authoring.Add(Action(operation + " Studio recipe", () => { if (_job != null && !_job.Finished) throw new InvalidOperationException("An authoring job is already running."); AudioPreview.Stop(); _job?.Dispose(); _job = null; _job = AudioAuthoringJob.Start(captured, _recipePath.value, _studioPath.value, _shellPath.value); ShowResult(captured + " is running. Its report records completed phases."); }));
             }
             _authoring.Add(Action("Prepare Unity import", () => { _draft?.Dispose(); _draft = AudioContentImport.Prepare(_recipePath.value); ShowResult(_draft.Summary); }));
-            _authoring.Add(Action("Apply prepared Unity import", () => { var sound = AudioContentImport.Apply(_draft); _draft.Dispose(); _draft = null; ShowResult("Imported " + sound.Id + ". No scene was saved."); DrawLibrary(); }));
-            _authoring.Add(new Button(() => { _draft?.Dispose(); _draft = null; ShowResult("Draft cancelled. No draft assets were created."); }) { text = "Cancel draft" });
-            scroll.Add(Action("Cancel active authoring job", () => { _job?.Cancel(); ShowResult("Cancellation requested. Wait for the final report."); }));
+            _commitControls.Add(Action("Apply prepared Unity import", () => { var sound = AudioContentImport.Apply(_draft); _draft.Dispose(); _draft = null; ShowResult("Imported " + sound.Id + ". No scene was saved."); DrawLibrary(); }));
+            _operations.Add(new Button(() => { _draft?.Dispose(); _draft = null; ShowResult("Draft cancelled. No draft assets were created."); }) { text = "Cancel Unity import draft" });
+            _operations.Add(Action("Cancel active authoring job", () => { _job?.Cancel(); ShowResult("Cancellation requested. Wait for the final report."); }));
             var resultBox = new HelpBox("Ready for an explicit action.", HelpBoxMessageType.Info);
-            _result = resultBox.Q<Label>(); _result.name = "audio-result"; scroll.Add(resultBox);
+            _result = resultBox.Q<Label>(); _result.name = "audio-result"; _operations.Add(resultBox);
             _refresh = root.schedule.Execute(Refresh).Every(100); Refresh();
         }
         private void DrawLibrary()
@@ -151,9 +183,11 @@ namespace Geurts.GameForge.Audio.Editor
         }
         private void Refresh()
         {
+            if (_disposed) return;
             var service = AudioService.Current;
             _status.text = service == null ? "Audio unavailable" : service.State + " / " + service.ActiveCount + " owned instances / " + service.BankCount + " owned banks / preferences " + service.Preferences.SaveState;
             _authoring.SetEnabled(!EditorApplication.isPlayingOrWillChangePlaymode && (_job == null || _job.Finished));
+            _commitControls.SetEnabled(!EditorApplication.isPlayingOrWillChangePlaymode && (_job == null || _job.Finished));
             _previewResult.text = AudioPreview.LastResult;
             if (_job != null && _job.Finished && !_job.Reported) { ShowResult(_job.ReadResult()); _job.Reported = true; }
             if (EditorApplication.timeSinceStartup >= _nextSetupCheck) { _nextSetupCheck = EditorApplication.timeSinceStartup + 1; RefreshSetup(); }
@@ -202,20 +236,21 @@ namespace Geurts.GameForge.Audio.Editor
             }
             catch { return string.Empty; }
         }
-        private static void DraftText(VisualElement parent, string label, string value, System.Action<string> changed)
-        { var field = new TextField(label) { value = value }; field.RegisterValueChangedCallback(e => changed(e.newValue)); parent.Add(field); }
-        private static void DraftFloat(VisualElement parent, string label, float value, System.Action<float> changed)
-        { var field = new FloatField(label) { value = value }; field.RegisterValueChangedCallback(e => changed(e.newValue)); parent.Add(field); }
-        private static VisualElement Panel(VisualElement parent, string title, string subtitle)
+        private void DraftText(VisualElement parent, string label, Func<string> value, System.Action<string> changed)
+        { var field = new TextField(label) { value = value() }; field.RegisterValueChangedCallback(e => { changed(e.newValue); _creationReview = null; }); parent.Add(field); _resetCreationFields.Add(() => field.SetValueWithoutNotify(value())); }
+        private void DraftFloat(VisualElement parent, string label, Func<float> value, System.Action<float> changed)
+        { var field = new FloatField(label) { value = value() }; field.RegisterValueChangedCallback(e => { changed(e.newValue); _creationReview = null; }); parent.Add(field); _resetCreationFields.Add(() => field.SetValueWithoutNotify(value())); }
+        private VisualElement Panel(VisualElement parent, string title, string subtitle)
         {
-            var panel = new Foldout { text = title, value = title == "FMOD content setup" || title == "Bank & scene setup" };
-            panel.AddToClassList("forge-card"); var heading = panel.Q<Toggle>();
-            if (heading != null) { heading.style.unityFontStyleAndWeight = FontStyle.Bold; var label = heading.Q<Label>(); if (label != null) label.style.color = ForgeEditorTheme.Green; }
-            var description = Text(subtitle); description.AddToClassList("forge-secondary"); panel.Add(description); parent.Add(panel); return panel;
+            var validation = new ForgeAuthoringValidation(() => EvaluateSection(title));
+            validation.Invalidated += FeedbackChanged; _validation.Add(validation);
+            var section = new ForgeAuthoringSection(title, title, validation, title == "FMOD content setup" || title == "Bank & scene setup", "Geurts.Audio.Fmod." + title);
+            _sections.Add(section); parent.Add(section.Root);
+            var description = Text(subtitle); description.AddToClassList("forge-secondary"); section.Controls.Add(description); return section.Controls;
         }
         private Button Action(string label, System.Action action)
         {
-            var button = new Button(() => { try { _result?.RemoveFromClassList("forge-error"); action(); } catch (Exception error) { ShowResult("Failed · " + error.Message); _result?.AddToClassList("forge-error"); } }) { text = label };
+            var button = new Button(() => { if (_disposed) return; try { _result?.RemoveFromClassList("forge-error"); action(); } catch (Exception error) { ShowResult("Failed · " + error.Message); _result?.AddToClassList("forge-error"); if (!ExpectedGuidance(error)) ForgeLog.Exception(error, _owner, "Audio"); } finally { Invalidate(); } }) { text = label };
             button.AddToClassList("forge-primary"); return button;
         }
         private static Label Text(string value, string name = null) { var label = new Label(value) { name = name }; label.style.whiteSpace = WhiteSpace.Normal; return label; }
@@ -230,6 +265,32 @@ namespace Geurts.GameForge.Audio.Editor
             string path = Path.GetFullPath(Path.Combine(Application.dataPath, "../Library/GeurtsAudioAuthoring/tools.json"));
             try { return File.Exists(path) ? JObject.Parse(File.ReadAllText(path)).Value<string>(key) ?? fallback : fallback; } catch { return fallback; }
         }
-        public void Dispose() { _refresh?.Pause(); _draft?.Dispose(); _draft = null; AudioPreview.StopOwned(_owner); _job?.Dispose(); _job = null; }
+        private static bool ExpectedGuidance(Exception error) => error is InvalidDataException || error is FileNotFoundException || error is ArgumentException || (error is InvalidOperationException && new[] { "Prepare a current draft in Edit Mode.", "Prepare content in Edit Mode.", "An authoring job is already running.", "Authoring is unavailable in Play Mode.", "Create source content in Edit Mode.", "Select a valid Audio project in Edit Mode.", "Configure banks in Edit Mode.", "Configure the binding in Edit Mode.", "Select and edit a prefab in Edit Mode.", "Enable FMOD Object Pooling first.", "Select the intended pooled object or open its prefab first.", "Open the prefab in Prefab Mode before adding its FMOD component.", "Select the intended bootstrap object in a loaded scene.", "Assign a valid Audio project and the intended scene listener.", "FMOD settings contain unsaved edits. Save or undo those edits before configuring Audio." }.Contains(error.Message));
+        private void FeedbackChanged() => FindingsChanged?.Invoke();
+        private void Invalidate() { if (_disposed) return; foreach (var validation in _validation) validation.Invalidate(); FindingsChanged?.Invoke(); }
+        public IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring()
+        {
+            foreach (string title in new[] { "FMOD content setup", "Bank & scene setup", "Studio project & export", "FMOD Object Pooling", "FMOD sound library", "FMOD audition", "Create FMOD sound", "Build & import FMOD content" })
+                foreach (var result in EvaluateSection(title)) yield return result;
+        }
+        private IEnumerable<ForgeAuthoringObjectResult> EvaluateSection(string title)
+        {
+            UnityEngine.Object source = title == "Bank & scene setup" ? _project : title == "FMOD sound library" ? _library : title == "FMOD audition" ? _selected : null;
+            if (source)
+                foreach (var result in FmodAuthoringRules.Evaluate(source))
+                    yield return new ForgeAuthoringObjectResult(result.Owner, result.State, result.Findings.Select(finding => new ForgeAuthoringFinding(title, finding.Field, finding.Message, finding.Severity)), result.Detail);
+            if (title == "Create FMOD sound") yield return new ForgeAuthoringObjectResult("Creation draft", FORGE_AUTHORING_STATE.CHECKED, _creation.DescribeConfiguration().Select(issue => new ForgeAuthoringFinding(title, issue.Field, issue.Message)));
+            yield return new ForgeAuthoringObjectResult(title, FORGE_AUTHORING_STATE.NOT_CHECKED, detail: title == "Build & import FMOD content" && _draft != null ? "Prepared import retained. Review its action result; applying remains explicit." : "Source feedback does not certify native banks, tools, scene binding, playback or listening. Run the relevant explicit action and runtime workflow.");
+        }
+        public void Dispose()
+        {
+            if (_disposed) return; _disposed = true;
+            AssemblyReloadEvents.beforeAssemblyReload -= Dispose; EditorApplication.quitting -= Dispose;
+            _refresh?.Pause(); _refresh = null;
+            foreach (var section in _sections) section.Dispose(); _sections.Clear();
+            foreach (var validation in _validation) validation.Dispose(); _validation.Clear();
+            _draft?.Dispose(); _draft = null; AudioPreview.StopOwned(_owner); _job?.Dispose(); _job = null;
+            _operations?.RemoveFromHierarchy(); FindingsChanged = null;
+        }
     }
 }

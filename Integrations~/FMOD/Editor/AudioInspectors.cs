@@ -8,9 +8,25 @@ namespace Geurts.GameForge.Audio.Editor
     internal sealed class FmodPoolingEditor : AudioSourceEditor { }
     internal abstract class AudioSourceEditor : ForgeThemedEditor
     {
+        protected bool LifetimeEnded { get; private set; }
+        protected override System.Collections.Generic.IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring()
+        { foreach (var owner in targets) foreach (var result in FmodAuthoringRules.Evaluate(owner)) yield return result; }
+        protected override void OnEnable()
+        {
+            base.OnEnable(); LifetimeEnded = false;
+            AssemblyReloadEvents.beforeAssemblyReload += EndLifetime; EditorApplication.quitting += EndLifetime;
+        }
+        private void EndLifetime() { if (LifetimeEnded) return; LifetimeEnded = true; ReleaseOwnedControls(); }
+        protected virtual void ReleaseOwnedControls() { }
+        protected override void OnDisable()
+        {
+            AssemblyReloadEvents.beforeAssemblyReload -= EndLifetime; EditorApplication.quitting -= EndLifetime;
+            EndLifetime(); base.OnDisable();
+        }
         /// <summary>Preserves Odin multi-edit and Undo while preventing source changes during Play Mode.</summary>
         public override void OnInspectorGUI()
         {
+            if (LifetimeEnded) return;
             if (EditorApplication.isPlayingOrWillChangePlaymode) EditorGUILayout.HelpBox("Source editing is disabled during Play. Runtime controls below are transient.", MessageType.Info);
             using (new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode)) base.OnInspectorGUI();
         }
@@ -29,6 +45,7 @@ namespace Geurts.GameForge.Audio.Editor
         /// <summary>Shows explicit single-selection audition and metadata actions with no audio on selection.</summary>
         public override void OnInspectorGUI()
         {
+            if (LifetimeEnded) return;
             base.OnInspectorGUI();
             _controlsTheme = _controlsTheme ?? new ForgeEditorTheme();
             using (_controlsTheme.Scope())
@@ -58,7 +75,7 @@ namespace Geurts.GameForge.Audio.Editor
                     _auditionGain = EditorGUILayout.Slider("Audition gain", _auditionGain, 0, 1);
                     if (GUILayout.Button("Play audition")) AudioPreview.Play(sound, AudioWindow.BankFolder, this, _auditionGain);
                 }
-                if (GUILayout.Button("Stop audition")) AudioPreview.Stop();
+                if (GUILayout.Button("Stop audition")) AudioPreview.StopOwned(this);
                 EditorGUILayout.HelpBox(AudioPreview.LastResult, MessageType.Info);
                 EditorGUILayout.SelectableLabel(_validation, EditorStyles.wordWrappedLabel, GUILayout.MinHeight(80));
             }
@@ -92,7 +109,7 @@ namespace Geurts.GameForge.Audio.Editor
             }
             catch (System.Exception error) { _validation = error.Message; }
         }
-        protected override void OnDisable() { AudioPreview.StopOwned(this); _controlsTheme?.Dispose(); _controlsTheme = null; base.OnDisable(); }
+        protected override void ReleaseOwnedControls() { AudioPreview.StopOwned(this); _controlsTheme?.Dispose(); _controlsTheme = null; }
     }
     [CustomEditor(typeof(SoundLibrary)), CanEditMultipleObjects]
     internal sealed class SoundLibraryEditor : AudioSourceEditor { }
@@ -108,6 +125,7 @@ namespace Geurts.GameForge.Audio.Editor
         /// <summary>Separates native metadata/sample readiness and finds referring definitions only on explicit request.</summary>
         public override void OnInspectorGUI()
         {
+            if (LifetimeEnded) return;
             base.OnInspectorGUI(); if (targets.Length != 1) return;
             _controlsTheme = _controlsTheme ?? new ForgeEditorTheme();
             using (_controlsTheme.Scope())
@@ -124,6 +142,6 @@ namespace Geurts.GameForge.Audio.Editor
                 EditorGUILayout.SelectableLabel(_result, EditorStyles.wordWrappedLabel, GUILayout.MinHeight(70));
             }
         }
-        protected override void OnDisable() { _controlsTheme?.Dispose(); _controlsTheme = null; base.OnDisable(); }
+        protected override void ReleaseOwnedControls() { _controlsTheme?.Dispose(); _controlsTheme = null; }
     }
 }
