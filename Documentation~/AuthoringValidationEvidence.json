@@ -325,5 +325,99 @@
     "Supported SDK2.03.14 RuntimeManager unavoidable DontDestroyOnLoad compatibility gap; requires compatible integration/release; no full lifetime certification"
   ],
   "manualInstallation": true,
-  "liveConsumersUnchanged": true
+  "liveConsumersUnchanged": true,
+  "coordinatedGraph": {
+    "fmod": "6cbc577bdee138286e1e4c833501742d4a110ad2",
+    "root": "b704ad69fe4ea309bd569e02cd86357304f25c73",
+    "authoring": {
+      "report": {
+        "passed": true,
+        "failure": "",
+        "checks": [
+          "Actual immutable Audio0.8/FMOD0.2 and licensed SDK2.03.14 installed",
+          "Standalone and God embedded own independent retained FMOD panels",
+          "Required FMOD actions/results/cancellation remain outside form scrolling and collapsed integration",
+          "Opening both native surfaces does not initialize RuntimeManager or audition",
+          "Actual attached native field events edit the owned creation draft",
+          "Native action attached and enabled: Prepare creation draft",
+          "Explicit native preparation exposes the actual current recipe in the pinned result",
+          "Native action attached and enabled: Create recipe file",
+          "Editing after review rejects creation and retains files until another explicit review",
+          "Native action attached and enabled: Defaults — Checked",
+          "Collapsed native FMOD creation header exposes current invalid ID with a distinct severity icon",
+          "Inactive native Setup tab aggregates FMOD findings while Defaults is active",
+          "Correcting native fields clears stale errors while keeping native execution separately unchecked",
+          "Parent reconstruction retains the exact FMOD owner and creation draft",
+          "Native reconstruction retains the actual controls and operation footer",
+          "Unrelated export input and section expansion survive reconstruction",
+          "Embedded package actions stay suppressed after reconstruction and standalone keeps explicit installation",
+          "Native action attached and enabled: Prepare creation draft",
+          "Native action attached and enabled: Create recipe file",
+          "Native no-code explicit review/create writes the bounded typed recipe without building banks or importing assets",
+          "Native action attached and enabled: Cancel creation draft",
+          "Native cancellation resets its own creation fields and preserves unrelated input",
+          "All metadata and recipe actions leave native playback and external jobs unstarted",
+          "Back to God remains reachable beside owner operation controls",
+          "Native action attached and enabled: Back to God",
+          "Closing embedded FMOD disposes only its own caches/callbacks while standalone remains active",
+          "Late native panel construction cannot reacquire resources after owner release"
+        ],
+        "unity": "6000.6.3f1",
+        "audio": "0.8.0",
+        "fmod": "0.2.0"
+      },
+      "path": "C:\\gf\\cmp\\t\\Evidence\\FmodNativeAuthoringV2.json",
+      "exit": 0
+    },
+    "optionalInstaller": {
+      "report": {
+        "stage": "complete",
+        "hash": "43-E3-CC-5F-71-71-CE-D4-DF-4E-64-0B-CA-D9-4A-54-1C-37-99-89-6B-D2-FE-D4-48-A9-E7-6D-90-FD-F0-C6",
+        "failure": "",
+        "started": 639266937985599682,
+        "checks": [
+          "Audio InstallFmod used the existing God package queue",
+          "Optional integration resolved from Audio's exact immutable Git revision and version",
+          "Optional runtime assembly imported successfully",
+          "Unity backend selection and authored configuration/library bytes retained"
+        ]
+      },
+      "path": "C:\\gf\\cmp\\w\\Evidence\\optional-install.json",
+      "nestedReadback": {
+        "version": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git?path=/Integrations~/FMOD#6cbc577bdee138286e1e4c833501742d4a110ad2",
+        "depth": 0,
+        "source": "git",
+        "dependencies": {
+          "com.geurts.gameforge.audio": "0.8.0",
+          "com.geurts.gameforge.god": "0.33.1",
+          "com.unity.nuget.newtonsoft-json": "3.2.2"
+        },
+        "hash": "6cbc577bdee138286e1e4c833501742d4a110ad2"
+      },
+      "rootReadback": {
+        "version": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#b704ad69fe4ea309bd569e02cd86357304f25c73",
+        "depth": 0,
+        "source": "git",
+        "dependencies": {
+          "com.unity.nuget.newtonsoft-json": "3.2.2",
+          "com.geurts.gameforge.god": "0.33.1",
+          "com.unity.modules.uielements": "1.0.0",
+          "com.unity.modules.physics": "1.0.0",
+          "com.unity.modules.audio": "1.0.0"
+        },
+        "hash": "b704ad69fe4ea309bd569e02cd86357304f25c73"
+      },
+      "exit": 0
+    },
+    "nestedSubtreeIdentical": true,
+    "nativeTests": {
+      "exit": 0,
+      "skipped": 0,
+      "selected": 50,
+      "xml": "C:\\gf\\cmp\\t\\Evidence\\FmodAuthoringFinalGraphV1.xml",
+      "failed": 0,
+      "passed": 50
+    },
+    "finalRootOnlyDocumentationDelta": true
+  }
 }
