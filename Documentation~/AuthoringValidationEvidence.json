@@ -49,7 +49,7 @@
     "skipped": 0
   },
   "nativeAuthoring": {
-    "scopeReuse": "Patch-native attached authoring checks run against the new asset/metafile ownership guard. Exact final coordinated graph and native authoring rerun required before publication.",
+    "scopeReuse": "Fresh patch native attached controls and reviewed exactly-three-segment recipe creation. Final coordinated graph rerun is recorded separately.",
     "source": "b9a3934aec55528c360881965b9059819fbb27c1",
     "report": {
       "passed": true,
@@ -326,5 +326,78 @@
     "Supported SDK2.03.14 RuntimeManager unavoidable DontDestroyOnLoad compatibility gap; requires compatible integration/release; no full lifetime certification"
   ],
   "manualInstallation": true,
-  "liveConsumersUnchanged": true
+  "liveConsumersUnchanged": true,
+  "coordinatedGraph": {
+    "rootEditorDelta": "Explicit installer version and exact frozen FMOD target only; new coordinated native graph and fresh actual installer accepted",
+    "fmod": "61c3201e593dd6be5020211fbda5e1154bce74ad",
+    "gameplayRuntimeManifestTestsIdentical": true,
+    "nativeTests": {
+      "skipped": 0,
+      "failed": 0,
+      "sha256": "61C3670B196DE6F27A2AEBC66F9E03789C56BEA20B3C4CE8D676A320434F6479",
+      "path": "C:\\gf\\cmp\\t\\Evidence\\Fmod022FinalGraph.xml",
+      "passed": 52
+    },
+    "authoring": {
+      "exitCode": 0,
+      "report": {
+        "passed": true,
+        "failure": "",
+        "checks": [
+          "Actual immutable Audio0.8/FMOD0.2 and licensed SDK2.03.14 installed",
+          "Standalone and God embedded own independent retained FMOD panels",
+          "Required FMOD actions/results/cancellation remain outside form scrolling and collapsed integration",
+          "Opening both native surfaces does not initialize RuntimeManager or audition",
+          "Actual attached native field events edit the owned creation draft",
+          "Native action attached and enabled: Prepare creation draft",
+          "Explicit native preparation exposes the actual current recipe in the pinned result",
+          "Native action attached and enabled: Create recipe file",
+          "Editing after review rejects creation and retains files until another explicit review",
+          "Native action attached and enabled: Defaults — Checked",
+          "Collapsed native FMOD creation header exposes current invalid ID with a distinct severity icon",
+          "Inactive native Setup tab aggregates FMOD findings while Defaults is active",
+          "Correcting native fields clears stale errors while keeping native execution separately unchecked",
+          "Parent reconstruction retains the exact FMOD owner and creation draft",
+          "Native reconstruction retains the actual controls and operation footer",
+          "Unrelated export input and section expansion survive reconstruction",
+          "Embedded package actions stay suppressed after reconstruction and standalone keeps explicit installation",
+          "Native action attached and enabled: Prepare creation draft",
+          "Native action attached and enabled: Create recipe file",
+          "Native no-code explicit review/create writes the bounded exactly-three-segment recipe without building banks or importing assets",
+          "Native action attached and enabled: Cancel creation draft",
+          "Native cancellation resets its own creation fields and preserves unrelated input",
+          "All metadata and recipe actions leave native playback and external jobs unstarted",
+          "Back to God remains reachable beside owner operation controls",
+          "Native action attached and enabled: Back to God",
+          "Closing embedded FMOD disposes only its own caches/callbacks while standalone remains active",
+          "Late native panel construction cannot reacquire resources after owner release"
+        ],
+        "unity": "6000.6.3f1",
+        "audio": "0.8.2",
+        "fmod": "0.2.2"
+      },
+      "path": "C:\\gf\\cmp\\t\\Evidence\\FmodNativeAuthoringV7.json"
+    },
+    "root": "4f18834c4f6e500e236f4959c2d314494bb43539",
+    "optionalInstaller": {
+      "exitCode": 0,
+      "nativeRootHash": "4f18834c4f6e500e236f4959c2d314494bb43539",
+      "nativeFmodHash": "61c3201e593dd6be5020211fbda5e1154bce74ad",
+      "report": {
+        "stage": "complete",
+        "hash": "BF-6B-E3-75-13-2E-CA-66-60-CB-0D-2E-EC-D3-8A-E4-3B-B3-0E-4D-D9-DC-A7-2E-80-B6-74-F3-F6-51-B6-03",
+        "failure": "",
+        "started": 639266985739396291,
+        "checks": [
+          "Audio InstallFmod used the existing God package queue",
+          "Optional integration resolved from Audio's exact immutable Git revision and version",
+          "Optional runtime assembly imported successfully",
+          "Unity backend selection and authored configuration/library bytes retained"
+        ]
+      },
+      "fixture": "Fresh marked y initially without FMOD integration or Pooling",
+      "path": "C:\\gf\\cmp\\y\\Evidence\\optional-install.json"
+    },
+    "nestedSubtreeIdentical": true
+  }
 }
