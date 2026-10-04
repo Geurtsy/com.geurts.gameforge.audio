@@ -114,7 +114,13 @@ namespace Geurts.GameForge.Audio.Editor
         private static void CheckOwned(JObject ownership, string path)
         {
             string guid = AssetDatabase.AssetPathToGUID(path);
-            if (string.IsNullOrEmpty(guid)) { if (ownership[path] != null) throw new InvalidDataException("Owned Unity asset was removed: " + path); return; }
+            if (string.IsNullOrEmpty(guid))
+            {
+                if (ownership[path] != null) throw new InvalidDataException("Owned Unity asset was removed: " + path);
+                string full = Resolve(path, "Assets/_Project/Data/Audio");
+                if (File.Exists(full) || File.Exists(full + ".meta")) throw new InvalidDataException("Unowned Unity asset or metadata already exists: " + path);
+                return;
+            }
             if (ownership[path]?.Value<string>("guid") != guid) throw new InvalidDataException("Unowned or replaced Unity asset: " + path);
             var asset = AssetDatabase.LoadMainAssetAtPath(path);
             if (asset is SoundDefinition sound && ownership[path]?.Value<string>("state") != State(sound)) throw new InvalidDataException("Tool-owned sound fields were manually changed: " + path);

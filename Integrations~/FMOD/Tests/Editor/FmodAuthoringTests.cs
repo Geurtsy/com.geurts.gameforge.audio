@@ -162,6 +162,26 @@ namespace Geurts.GameForge.Audio.Tests
             finally { if (editor) UnityEngine.Object.DestroyImmediate(editor); UnityEngine.Object.DestroyImmediate(first); UnityEngine.Object.DestroyImmediate(second); }
         }
 
+        [Test] public void UnimportedForeignAssetAndMetadataRejectWithoutMutation()
+        {
+            string relative = "Assets/_Project/Data/Audio/Validation/DATA_Audio_Foreign_" + Guid.NewGuid().ToString("N") + ".asset";
+            string full = Path.Combine(Path.GetDirectoryName(Application.dataPath), relative);
+            Directory.CreateDirectory(Path.GetDirectoryName(full));
+            var check = typeof(AudioContentImport).GetMethod("CheckOwned", BindingFlags.Static | BindingFlags.NonPublic);
+            AssetDatabase.DisallowAutoRefresh();
+            try
+            {
+                File.WriteAllText(full, "Foreign unimported source sentinel");
+                Assert.That(AssetDatabase.AssetPathToGUID(relative), Is.Empty, "The regression must exercise the actual unimported-file branch.");
+                var error = Assert.Throws<TargetInvocationException>(() => check.Invoke(null, new object[] { new Newtonsoft.Json.Linq.JObject(), relative }));
+                Assert.That(error.InnerException, Is.TypeOf<InvalidDataException>()); Assert.That(File.ReadAllText(full), Is.EqualTo("Foreign unimported source sentinel"));
+                File.Delete(full); File.WriteAllText(full + ".meta", "Foreign orphan metadata sentinel");
+                error = Assert.Throws<TargetInvocationException>(() => check.Invoke(null, new object[] { new Newtonsoft.Json.Linq.JObject(), relative }));
+                Assert.That(error.InnerException, Is.TypeOf<InvalidDataException>()); Assert.That(File.ReadAllText(full + ".meta"), Is.EqualTo("Foreign orphan metadata sentinel"));
+            }
+            finally { if (File.Exists(full)) File.Delete(full); if (File.Exists(full + ".meta")) File.Delete(full + ".meta"); AssetDatabase.AllowAutoRefresh(); }
+        }
+
         [Test] public void UnexpectedActionFailureLogsOnceAndKeepsPinnedResult()
         {
             var window = ScriptableObject.CreateInstance<AudioWindow>();
