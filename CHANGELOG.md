@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.2
+
+- New optional FMOD0.2.2 recipe/import destinations use exactly three Naming segments. Role, variant and bounded hash remain within Description; previously published0.2/0.2.1 and original generated paths remain preservation aliases. Existing recipe paths, asset/event GUIDs and authored values are retained without automatic migration.
+- Explicit new creation rejects occupied published sound destinations and orphan metadata. Native source52/52 and actual attached authoring27/27 pass; actual importer verifies new structure and original/published GUID preservation. Fresh Windows and coordinated immutable installer acceptance is recorded in the current scoped authoring evidence before publication.
+- God0.33.1 remains the minimum. Supported SDK2.03.14 vendor lifetime, full rendered/physical/listening/devices and external Studio Apply/Build scopes remain explicitly unverified. Users install manually.
 ## 0.8.1
 
 - Reject foreign unimported Unity .asset files and orphan .meta files before writes, even when AssetDatabase has not assigned a GUID. Preserve original owned-removed guidance, registered asset identity, stale/conflict/Undo admission and normal import behavior.

@@ -1,3 +1,12 @@
+# FMOD0.2.2 exactly-three-segment new names and preserved identities
+
+Candidateb9a3934aec55528c360881965b9059819fbb27c1 changes new controlled output names to the normative three-segment form and keeps role/variant/hash inside Description. Published0.2/0.2.1 and original generated destinations are lookup-only preservation aliases; existing recipes/GUIDs/event IDs are retained. Creation rejects occupied published sound paths and raw asset/metafile conflicts before writes.
+
+Native root/nested52/52 and attached authoring27/27 passedexit0. Fresh Editor backend174/controller40 and bothWindowsMonoLow/IL2CPPHigh174/40 passedexit0. FMOD-absent25 native plus88 real operations and bothWindows88 passed. Actual importer creates six correctly structured assets and native restart verifies unchanged published/original paths and allsix GUIDs without duplicates, including old long-hash sound names. Initial immediate-move Outcome and stale old-name harness assertions are retained as failed attempts; successful continuations are separately identified in root source-owned JSON. Synthetic records derived from real banks prove Unity import, not Studio Apply/Build.
+
+The exact final frozen integration/root installer graph belongs to the root publication evidence. SDK2.03.14 vendor lifetime, full rendered/physical/device/listening and external Studio execution remain unverified; no full compliance certificate or licensed vendor patch is claimed. Users install manually.
+
+## Retained0.2.1 record
 # FMOD0.2.1 destination preservation
 
 Patch sourceeb0dec619cba39fd9d45ed34f105a8af4e380332 rejects foreign unimported .asset and orphan .meta destinations before writes, including actual GUID-empty native cases with preserved sentinel bytes. Root/nested Editor51/51 and attached authoring27/27 passedexit0; real Editor and freshWindowsMonoLow/IL2CPPHigh backend174/controller40 checks passed. Native public import preserves original six GUIDs/legacy paths without duplicates. Exact frozen/root installer/graph publication readback belongs to the root current AuthoringValidation evidence. The historical0.2 record below is retained separately; no previous player result is relabelled. Supported SDK2.03.14 vendor lifetime, full rendered/physical/device/listening and external Studio Apply/Build/cancellation remain unverified.

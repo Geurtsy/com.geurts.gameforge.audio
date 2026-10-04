@@ -1,11 +1,11 @@
 {
   "finalCandidateValidated": true,
-  "candidate": "eb0dec619cba39fd9d45ed34f105a8af4e380332",
-  "version": "0.8.1",
-  "fmodVersion": "0.2.1",
+  "candidate": "b9a3934aec55528c360881965b9059819fbb27c1",
+  "version": "0.8.2",
+  "fmodVersion": "0.2.2",
   "documentation": {
-    "commit": "17f6cfe2611fec1301856b0fa054fb60bf1e70f5",
-    "version": "0.44.12"
+    "commit": "c15d04eb5a0f5b00a5e1bc7102fefa05b5da6da7",
+    "version": "0.44.13"
   },
   "unity": "6000.6.3f1",
   "god": {
@@ -17,39 +17,40 @@
     "version": "0.6.0"
   },
   "licensed": {
-    "fmod": "2.03.14",
-    "output": "NOSOUND / NOSOUND_NRT",
+    "quantumConsole": "2.6.7",
     "odin": "4.0.2.4",
-    "quantumConsole": "2.6.7"
+    "output": "NOSOUND / NOSOUND_NRT",
+    "fmod": "2.03.14"
   },
   "productionTrees": {
+    "Integrations~/FMOD/package.json": "5ecd4f8eb9096182774b8abd4e566702e8f7d317",
+    "Integrations~/FMOD/Editor": "f34ca4b28811ccaf1c4b4bf63333e4a344095e23",
+    "Integrations~/FMOD/Tests": "f0a8f0635f2417b3f81e50aa586622a39bf421c8",
     "Tests": "e0e793d682ac29ef3fe332944abde7f2cbc0d544",
-    "Editor": "405f7f4974c4257db954164232340a087174b84b",
-    "Integrations~/FMOD/Tests": "8fc14b7311af99a6adb9c42f4221e6ebfddcc6b9",
-    "Integrations~/FMOD/package.json": "ba1cefc60b387b1213afb83b8315e68cc639cf6d",
+    "Editor": "8c09b9b3ec76da0875592b9c92d59a43f9b23b92",
+    "package.json": "a49f4df672742d320f3bcc9a1443fbe2e53dfcba",
     "Integrations~/FMOD/Runtime": "0c228131a6636179432d4e3653aa171430cea889",
-    "Runtime": "4e51dc3d34ebf94a3eef305ce9fda63cba5f66f5",
-    "Integrations~/FMOD/Editor": "383c5e16a9568d4f341e92437bda5159916ed816",
-    "package.json": "a15a54b63c9cbc5a65eca7f18391c3bdba66422b"
+    "Runtime": "93f93e5479d25dbb22a43c4db965b7d1e9c57e2e"
   },
   "nativeEditor": {
-    "passed": 51,
-    "selected": 51,
+    "sha256": "FE16666682F52C208F69DAB9B450D91B5011F8AE9B7A82F103FFBB8B34AB27AD",
+    "path": "C:\\gf\\cmp\\t\\Evidence\\FmodNamingV1.xml",
     "failed": 0,
-    "path": "C:\\gf\\cmp\\t\\Evidence\\FmodDestinationGuardV1.xml",
-    "sha256": "D3C7FF6BE18EF6B38370E8942EEE3E836D8B9DD2CFDCD58B52F791F81F6D21C2",
+    "passed": 52,
+    "selected": 52,
     "skipped": 0
   },
   "absentEditor": {
+    "sha256": "28C771335ACCE07292011A2901D1D8B165713391B4524BB78BF9D18AA40B4744",
+    "path": "C:\\gf\\cmp\\q\\Evidence\\Audio082AbsentEditor.xml",
+    "failed": 0,
     "passed": 25,
     "selected": 25,
-    "failed": 0,
-    "path": "C:\\gf\\cmp\\q\\Evidence\\Audio081AbsentEditor.xml",
-    "sha256": "F701BAB8BB48C8A9C82CDCA9823A1BC233E07A1D5C3225B7772C7B9AB456F7CA",
     "skipped": 0
   },
   "nativeAuthoring": {
-    "exitCode": 0,
+    "scopeReuse": "Patch-native attached authoring checks run against the new asset/metafile ownership guard. Exact final coordinated graph and native authoring rerun required before publication.",
+    "source": "b9a3934aec55528c360881965b9059819fbb27c1",
     "report": {
       "passed": true,
       "failure": "",
@@ -73,7 +74,7 @@
         "Embedded package actions stay suppressed after reconstruction and standalone keeps explicit installation",
         "Native action attached and enabled: Prepare creation draft",
         "Native action attached and enabled: Create recipe file",
-        "Native no-code explicit review/create writes the bounded typed recipe without building banks or importing assets",
+        "Native no-code explicit review/create writes the bounded exactly-three-segment recipe without building banks or importing assets",
         "Native action attached and enabled: Cancel creation draft",
         "Native cancellation resets its own creation fields and preserves unrelated input",
         "All metadata and recipe actions leave native playback and external jobs unstarted",
@@ -83,248 +84,241 @@
         "Late native panel construction cannot reacquire resources after owner release"
       ],
       "unity": "6000.6.3f1",
-      "audio": "0.8.1",
-      "fmod": "0.2.1"
+      "audio": "0.8.2",
+      "fmod": "0.2.2"
     },
-    "scopeReuse": "Patch-native attached authoring checks run against the new asset/metafile ownership guard. Exact final coordinated graph and native authoring rerun required before publication.",
-    "source": "eb0dec619cba39fd9d45ed34f105a8af4e380332"
+    "exitCode": 0
   },
   "editorPlay": {
+    "source": "b9a3934aec55528c360881965b9059819fbb27c1",
+    "controllerChecks": 40,
     "exitCode": 0,
+    "backend": "C:\\gf\\cmp\\t\\Evidence\\Fmod082BackendEditorV1.operations.txt",
     "backendChecks": 174,
-    "backend": "C:\\gf\\cmp\\t\\Evidence\\Fmod081BackendEditorV1.operations.txt",
-    "source": "eb0dec619cba39fd9d45ed34f105a8af4e380332",
-    "productionRuntimeIdentical": true,
-    "controllers": "C:\\gf\\cmp\\t\\Evidence\\Fmod081ControllersEditorV1.operations.txt",
-    "controllerChecks": 40
+    "freshVersionedEvidence": true,
+    "controllers": "C:\\gf\\cmp\\t\\Evidence\\Fmod082ControllersEditorV1.operations.txt"
   },
   "players": {
     "IL2CPP": {
-      "rawReport": "C:\\gf\\cmp\\t\\Evidence\\Fmod081BackendIL2CPP\\operations.txt",
+      "configuration": "Unity=6000.6.3f1\nAudio=0.8.2\nBackend=IL2CPP\nStripping=High\nScope=Backend\nOutput=NOSOUND\n",
       "passed": true,
-      "reportSha256": "432B3A44ED7B5D4FE6DF961F6AD15A1F7FE9BF5F2398A4E3CE95C5055DABBBE9",
       "exitCode": 0,
       "binaryHashes": [
         {
-          "sha256": "20FC5FC3317C78B4D1178D93DF20D7F171540C073304B68AE60468F02A0D8DAC",
-          "path": "GameAssembly.dll"
+          "path": "GameAssembly.dll",
+          "sha256": "521EFF75FAA833BF0E3C424C8BAE8D9E0F6A48169061FA36744B1FE45CEED4CF"
         },
         {
-          "sha256": "1074FBBD05D465A0604FF4A6D213D602164E03D26CAAD8130FE3AEECC0B1146D",
-          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.Compliance.FmodValidation.Runtime.dll"
+          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.Compliance.FmodValidation.Runtime.dll",
+          "sha256": "E939325157065198FCB1A2F32578C8AE732E35604EAED34ABB76F16F73C677EE"
         },
         {
-          "sha256": "167298B2A7BE7679990BE5054562E61DBAB521C3EDEDE7054CD19144E0631CFE",
-          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.GameForge.Audio.dll"
+          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.GameForge.Audio.dll",
+          "sha256": "FFCCA1A65983F6807A13C1BA3AAB9204E89F49DF4512670F95935A48E62DBD16"
         },
         {
-          "sha256": "E4EEE26EF2CC54E68A511546FD8ABB693C9830761BBB872C07D93133A54E64DB",
-          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.GameForge.Audio.FMOD.dll"
+          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.GameForge.Audio.FMOD.dll",
+          "sha256": "8453F8C232B7AC0CD15C2B10D48E6E193E9746EBEAEDD3F0A6E2480D1ECE91AF"
         },
         {
-          "sha256": "2872B799226968851CE10AC2C0459FF56CFB0C991F0153C3F8792055AD9185B4",
-          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.GameForge.God.dll"
+          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.GameForge.God.dll",
+          "sha256": "2872B799226968851CE10AC2C0459FF56CFB0C991F0153C3F8792055AD9185B4"
         },
         {
-          "sha256": "041B8383A7A21D5D75DC0AEC7BECE50A6A2F969CE802E7E960B18FBA4E4BDCB6",
-          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.GameForge.ObjectPooling.dll"
+          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.GameForge.ObjectPooling.dll",
+          "sha256": "041B8383A7A21D5D75DC0AEC7BECE50A6A2F969CE802E7E960B18FBA4E4BDCB6"
         }
       ],
       "checks": 174,
-      "configuration": "Unity=6000.6.3f1\nAudio=0.8.1\nBackend=IL2CPP\nStripping=High\nScope=Backend\nOutput=NOSOUND\n",
-      "build": "Succeeded\nErrors=0\nWarnings=20"
+      "rawReport": "C:\\gf\\cmp\\t\\Evidence\\Fmod082BackendIL2CPP\\operations.txt",
+      "build": "Succeeded\nErrors=0\nWarnings=20",
+      "reportSha256": "432B3A44ED7B5D4FE6DF961F6AD15A1F7FE9BF5F2398A4E3CE95C5055DABBBE9"
     },
     "Mono2x": {
-      "rawReport": "C:\\gf\\cmp\\t\\Evidence\\Fmod081BackendMono2x\\operations.txt",
+      "configuration": "Unity=6000.6.3f1\nAudio=0.8.2\nBackend=Mono2x\nStripping=Low\nScope=Backend\nOutput=NOSOUND\n",
       "passed": true,
-      "reportSha256": "432B3A44ED7B5D4FE6DF961F6AD15A1F7FE9BF5F2398A4E3CE95C5055DABBBE9",
       "exitCode": 0,
       "binaryHashes": [
         {
-          "sha256": "5F879426017D4CD5EDC8107EAF1DDBD9D44D4A2C68DDF3E4C6DB3285048BAEAB",
-          "path": "AudioValidation_Data\\Managed\\Geurts.Compliance.FmodValidation.Runtime.dll"
+          "path": "AudioValidation_Data\\Managed\\Geurts.Compliance.FmodValidation.Runtime.dll",
+          "sha256": "0596B7BDCD64E4E313424B8396A1489E63913F33CC143D95CBD7E0A44D12B443"
         },
         {
-          "sha256": "1D31BDD5147972E0CCEB9C53CFA083BE61B4711529A606FCB295F522575AC5E1",
-          "path": "AudioValidation_Data\\Managed\\Geurts.GameForge.Audio.dll"
+          "path": "AudioValidation_Data\\Managed\\Geurts.GameForge.Audio.dll",
+          "sha256": "C5D01B477C393ACAE50CCE0B10352AB4C6E59C2D756F93315DD01D9B91486D27"
         },
         {
-          "sha256": "B2424A357B37B7C78CF9D35CBB18E91D11D0E6ADD308E1681956AF401C39E16B",
-          "path": "AudioValidation_Data\\Managed\\Geurts.GameForge.Audio.FMOD.dll"
+          "path": "AudioValidation_Data\\Managed\\Geurts.GameForge.Audio.FMOD.dll",
+          "sha256": "5ED55DEC4480FAD2448D36CC85952EA6B970735777F1AE202667169336F45370"
         },
         {
-          "sha256": "5899EB46F266EAE23D0DB06B703D93C8A2F5F145F536EE7A02D81F59CE7B3C73",
-          "path": "AudioValidation_Data\\Managed\\Geurts.GameForge.God.dll"
+          "path": "AudioValidation_Data\\Managed\\Geurts.GameForge.God.dll",
+          "sha256": "5899EB46F266EAE23D0DB06B703D93C8A2F5F145F536EE7A02D81F59CE7B3C73"
         },
         {
-          "sha256": "E8B4A4777E321B1DBD65A42DF3C53FE51EAED17985E11B2A9D2D3B44F7B086E3",
-          "path": "AudioValidation_Data\\Managed\\Geurts.GameForge.ObjectPooling.dll"
+          "path": "AudioValidation_Data\\Managed\\Geurts.GameForge.ObjectPooling.dll",
+          "sha256": "E8B4A4777E321B1DBD65A42DF3C53FE51EAED17985E11B2A9D2D3B44F7B086E3"
         }
       ],
       "checks": 174,
-      "configuration": "Unity=6000.6.3f1\nAudio=0.8.1\nBackend=Mono2x\nStripping=Low\nScope=Backend\nOutput=NOSOUND\n",
-      "build": "Succeeded\nErrors=0\nWarnings=17"
+      "rawReport": "C:\\gf\\cmp\\t\\Evidence\\Fmod082BackendMono2x\\operations.txt",
+      "build": "Succeeded\nErrors=0\nWarnings=17",
+      "reportSha256": "432B3A44ED7B5D4FE6DF961F6AD15A1F7FE9BF5F2398A4E3CE95C5055DABBBE9"
     }
   },
   "controllerPlayers": {
     "IL2CPP": {
-      "rawReport": "C:\\gf\\cmp\\t\\Evidence\\Fmod081ControllersIL2CPP\\operations.txt",
+      "configuration": "Unity=6000.6.3f1\nAudio=0.8.2\nBackend=IL2CPP\nStripping=High\nScope=Controllers\nOutput=NOSOUND\n",
       "passed": true,
-      "reportSha256": "7C8400F3E7CA06AFB70136256E335CE9E1B17B0F0E06AD1FE20428B17789D188",
       "exitCode": 0,
       "binaryHashes": [
         {
-          "sha256": "20FC5FC3317C78B4D1178D93DF20D7F171540C073304B68AE60468F02A0D8DAC",
-          "path": "GameAssembly.dll"
+          "path": "GameAssembly.dll",
+          "sha256": "521EFF75FAA833BF0E3C424C8BAE8D9E0F6A48169061FA36744B1FE45CEED4CF"
         },
         {
-          "sha256": "1074FBBD05D465A0604FF4A6D213D602164E03D26CAAD8130FE3AEECC0B1146D",
-          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.Compliance.FmodValidation.Runtime.dll"
+          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.Compliance.FmodValidation.Runtime.dll",
+          "sha256": "E939325157065198FCB1A2F32578C8AE732E35604EAED34ABB76F16F73C677EE"
         },
         {
-          "sha256": "167298B2A7BE7679990BE5054562E61DBAB521C3EDEDE7054CD19144E0631CFE",
-          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.GameForge.Audio.dll"
+          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.GameForge.Audio.dll",
+          "sha256": "FFCCA1A65983F6807A13C1BA3AAB9204E89F49DF4512670F95935A48E62DBD16"
         },
         {
-          "sha256": "E4EEE26EF2CC54E68A511546FD8ABB693C9830761BBB872C07D93133A54E64DB",
-          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.GameForge.Audio.FMOD.dll"
+          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.GameForge.Audio.FMOD.dll",
+          "sha256": "8453F8C232B7AC0CD15C2B10D48E6E193E9746EBEAEDD3F0A6E2480D1ECE91AF"
         },
         {
-          "sha256": "2872B799226968851CE10AC2C0459FF56CFB0C991F0153C3F8792055AD9185B4",
-          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.GameForge.God.dll"
+          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.GameForge.God.dll",
+          "sha256": "2872B799226968851CE10AC2C0459FF56CFB0C991F0153C3F8792055AD9185B4"
         },
         {
-          "sha256": "041B8383A7A21D5D75DC0AEC7BECE50A6A2F969CE802E7E960B18FBA4E4BDCB6",
-          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.GameForge.ObjectPooling.dll"
+          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.GameForge.ObjectPooling.dll",
+          "sha256": "041B8383A7A21D5D75DC0AEC7BECE50A6A2F969CE802E7E960B18FBA4E4BDCB6"
         }
       ],
       "checks": 40,
-      "configuration": "Unity=6000.6.3f1\nAudio=0.8.1\nBackend=IL2CPP\nStripping=High\nScope=Controllers\nOutput=NOSOUND\n",
-      "build": "Succeeded\nErrors=0\nWarnings=17"
+      "rawReport": "C:\\gf\\cmp\\t\\Evidence\\Fmod082ControllersIL2CPP\\operations.txt",
+      "build": "Succeeded\nErrors=0\nWarnings=1",
+      "reportSha256": "DDE040AA045C08FC24898FD36C538D21D35F83A7B8ACD924CA992FE30DE6F0CC"
     },
     "Mono2x": {
-      "rawReport": "C:\\gf\\cmp\\t\\Evidence\\Fmod081ControllersMono2x\\operations.txt",
+      "configuration": "Unity=6000.6.3f1\nAudio=0.8.2\nBackend=Mono2x\nStripping=Low\nScope=Controllers\nOutput=NOSOUND\n",
       "passed": true,
-      "reportSha256": "8F6C8F93845FF2ABFCD2FE05BB08497D256232C1C55F53EA006238934D050BD2",
       "exitCode": 0,
       "binaryHashes": [
         {
-          "sha256": "5F879426017D4CD5EDC8107EAF1DDBD9D44D4A2C68DDF3E4C6DB3285048BAEAB",
-          "path": "AudioValidation_Data\\Managed\\Geurts.Compliance.FmodValidation.Runtime.dll"
+          "path": "AudioValidation_Data\\Managed\\Geurts.Compliance.FmodValidation.Runtime.dll",
+          "sha256": "0596B7BDCD64E4E313424B8396A1489E63913F33CC143D95CBD7E0A44D12B443"
         },
         {
-          "sha256": "A983E341A4245570FB730D6A96E720A2A790971D279724AB9A6067936A4B233A",
-          "path": "AudioValidation_Data\\Managed\\Geurts.GameForge.Audio.dll"
+          "path": "AudioValidation_Data\\Managed\\Geurts.GameForge.Audio.dll",
+          "sha256": "D7218022AA8100D1ABBD300D59C163E229B03E0ADA2809C740024B8CA2015A18"
         },
         {
-          "sha256": "8BC1E5600BC6A3E79185D64E8F64E25D3C1C7485E496E7E887B3D5ACBA893917",
-          "path": "AudioValidation_Data\\Managed\\Geurts.GameForge.Audio.FMOD.dll"
+          "path": "AudioValidation_Data\\Managed\\Geurts.GameForge.Audio.FMOD.dll",
+          "sha256": "1E4C6DA0659D07A1129AFF2B58E164F28B9237D139CF966C5136BFB1E34933E0"
         },
         {
-          "sha256": "5899EB46F266EAE23D0DB06B703D93C8A2F5F145F536EE7A02D81F59CE7B3C73",
-          "path": "AudioValidation_Data\\Managed\\Geurts.GameForge.God.dll"
+          "path": "AudioValidation_Data\\Managed\\Geurts.GameForge.God.dll",
+          "sha256": "5899EB46F266EAE23D0DB06B703D93C8A2F5F145F536EE7A02D81F59CE7B3C73"
         },
         {
-          "sha256": "0BB9E8D4996AF4A3D0F1A86C5F05444A5260886197F008831AFCFA04601BBB70",
-          "path": "AudioValidation_Data\\Managed\\Geurts.GameForge.ObjectPooling.dll"
+          "path": "AudioValidation_Data\\Managed\\Geurts.GameForge.ObjectPooling.dll",
+          "sha256": "0BB9E8D4996AF4A3D0F1A86C5F05444A5260886197F008831AFCFA04601BBB70"
         }
       ],
       "checks": 40,
-      "configuration": "Unity=6000.6.3f1\nAudio=0.8.1\nBackend=Mono2x\nStripping=Low\nScope=Controllers\nOutput=NOSOUND\n",
-      "build": "Succeeded\nErrors=0\nWarnings=17"
+      "rawReport": "C:\\gf\\cmp\\t\\Evidence\\Fmod082ControllersMono2x\\operations.txt",
+      "build": "Succeeded\nErrors=0\nWarnings=1",
+      "reportSha256": "F585B7588F24831D9814CE1F7439CB259BA41E17DF932893A1AFA1873FDBE46F"
     }
   },
   "absentPlayers": {
     "IL2CPP": {
-      "rawReport": "C:\\gf\\cmp\\q\\Evidence\\Audio081AbsentIL2CPP\\operations.txt",
+      "configuration": "Unity=6000.6.3f1\nAudio=0.8.2\nBackend=IL2CPP\nStripping=High\nFMOD=absent\n",
       "passed": true,
-      "reportSha256": "C7112A70A7E39881AD887473A753A8969235E46A7B6FBD8DED9B43924C4AA4F9",
       "exitCode": 0,
       "binaryHashes": [
         {
-          "sha256": "FBB2E2F6B801ED714242079C6D3C51351E6E6702143D596130541F8C37BD6BAF",
-          "path": "GameAssembly.dll"
+          "path": "GameAssembly.dll",
+          "sha256": "BDADB27C76B7928E7EA2D2E6AE135BAFEE169D26852E109C07C2D81FA5DD75AE"
         },
         {
-          "sha256": "DE80A173DE166AC2566CF954E2026D1E1A43B66B27337CFDC939EAF8B5F51842",
-          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.Compliance.AudioValidation.Runtime.dll"
+          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.Compliance.AudioValidation.Runtime.dll",
+          "sha256": "CD714884E69A4C3F14E6648D708F51130F1C13EE38564C7D91C4C2807E4B8074"
         },
         {
-          "sha256": "C8A36AAD85C190120E1B4C483C19E86B457A85E07F2A537CF44607D6FB9DE539",
-          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.GameForge.Audio.dll"
+          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.GameForge.Audio.dll",
+          "sha256": "79174DC60D08A83E1E4F22ED599599E14B6E75DAD3065F9A0AEB23CB5FDBB354"
         },
         {
-          "sha256": "D0CB8B70CF72F768D1DD0A8186899BE9A1425F5FB945D27DF8CB11730E1016E7",
-          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.GameForge.God.dll"
+          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.GameForge.God.dll",
+          "sha256": "D0CB8B70CF72F768D1DD0A8186899BE9A1425F5FB945D27DF8CB11730E1016E7"
         },
         {
-          "sha256": "601FCAFAAF04F6047FEC8FA3B4F6BB6AD4B441A8C7C3018FE95E04ACF32AEA1E",
-          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.GameForge.ObjectPooling.dll"
+          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.GameForge.ObjectPooling.dll",
+          "sha256": "601FCAFAAF04F6047FEC8FA3B4F6BB6AD4B441A8C7C3018FE95E04ACF32AEA1E"
         },
         {
-          "sha256": "162B384C78B0D03CDCAB57F2A9D133FF9CC78657E574AB2D5C10EBDEF73AE296",
-          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.GameForge.Settings.dll"
+          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.GameForge.Settings.dll",
+          "sha256": "162B384C78B0D03CDCAB57F2A9D133FF9CC78657E574AB2D5C10EBDEF73AE296"
         }
       ],
       "checks": 88,
-      "configuration": "Unity=6000.6.3f1\nAudio=0.8.1\nBackend=IL2CPP\nStripping=High\nFMOD=absent\n",
-      "build": "Succeeded\nErrors=0\nWarnings=16"
+      "rawReport": "C:\\gf\\cmp\\q\\Evidence\\Audio082AbsentIL2CPP\\operations.txt",
+      "build": "Succeeded\nErrors=0\nWarnings=16",
+      "reportSha256": "C7112A70A7E39881AD887473A753A8969235E46A7B6FBD8DED9B43924C4AA4F9"
     },
     "Mono2x": {
-      "rawReport": "C:\\gf\\cmp\\q\\Evidence\\Audio081AbsentMono2x\\operations.txt",
+      "configuration": "Unity=6000.6.3f1\nAudio=0.8.2\nBackend=Mono2x\nStripping=Low\nFMOD=absent\n",
       "passed": true,
-      "reportSha256": "C7112A70A7E39881AD887473A753A8969235E46A7B6FBD8DED9B43924C4AA4F9",
       "exitCode": 0,
       "binaryHashes": [
         {
-          "sha256": "3FA765ED6C296114F3E9D12276787D8C83B71AE7EC89B292C50F8625D20A5507",
-          "path": "AudioValidation_Data\\Managed\\Geurts.Compliance.AudioValidation.Runtime.dll"
+          "path": "AudioValidation_Data\\Managed\\Geurts.Compliance.AudioValidation.Runtime.dll",
+          "sha256": "911DAE7521DB4E80555C2E42CCAF43D6366BC7A25EE29EF290643CE87AAFC611"
         },
         {
-          "sha256": "59B38FB19A27C8E2A43F0CF3AB09C55B19B5B045A5159273BA18CD5D42DF3CE5",
-          "path": "AudioValidation_Data\\Managed\\Geurts.GameForge.Audio.dll"
+          "path": "AudioValidation_Data\\Managed\\Geurts.GameForge.Audio.dll",
+          "sha256": "80B1DDCD18E5AEEBB95134D31281C0215590F18F0ADAD1554C780BDA3687E88E"
         },
         {
-          "sha256": "E421D4EAA82D14082C17BA026D19B62546CDC6AD8F805866E8E234C259C63EF6",
-          "path": "AudioValidation_Data\\Managed\\Geurts.GameForge.God.dll"
+          "path": "AudioValidation_Data\\Managed\\Geurts.GameForge.God.dll",
+          "sha256": "E421D4EAA82D14082C17BA026D19B62546CDC6AD8F805866E8E234C259C63EF6"
         },
         {
-          "sha256": "D6F6BF06AD3358105AD469F26FC630FBE97FFF58AC4FC12C730D165CABA813B7",
-          "path": "AudioValidation_Data\\Managed\\Geurts.GameForge.ObjectPooling.dll"
+          "path": "AudioValidation_Data\\Managed\\Geurts.GameForge.ObjectPooling.dll",
+          "sha256": "D6F6BF06AD3358105AD469F26FC630FBE97FFF58AC4FC12C730D165CABA813B7"
         },
         {
-          "sha256": "D330198D8F7551DB464CFBED9ABBB04F91586B8DD94276BD0BBC11B81800C215",
-          "path": "AudioValidation_Data\\Managed\\Geurts.GameForge.Settings.dll"
+          "path": "AudioValidation_Data\\Managed\\Geurts.GameForge.Settings.dll",
+          "sha256": "D330198D8F7551DB464CFBED9ABBB04F91586B8DD94276BD0BBC11B81800C215"
         }
       ],
       "checks": 88,
-      "configuration": "Unity=6000.6.3f1\nAudio=0.8.1\nBackend=Mono2x\nStripping=Low\nFMOD=absent\n",
-      "build": "Succeeded\nErrors=0\nWarnings=13"
+      "rawReport": "C:\\gf\\cmp\\q\\Evidence\\Audio082AbsentMono2x\\operations.txt",
+      "build": "Succeeded\nErrors=0\nWarnings=13",
+      "reportSha256": "C7112A70A7E39881AD887473A753A8969235E46A7B6FBD8DED9B43924C4AA4F9"
     }
   },
   "unityImport": {
-    "continuationExit": 0,
-    "initialExit": 1,
-    "initial": "C:\\gf\\cmp\\t\\Evidence\\FmodImportNamingV1.txt",
-    "source": "eb0dec619cba39fd9d45ed34f105a8af4e380332",
-    "scope": "Actual typed asset creation/cancel/repeat/stale/Undo plus six original persistent GUIDs and four legacy paths without duplicates; V1 transient reference equality invalid across native AssetDatabase.MoveAsset reload. Explicit synthetic ownership records derived from real native fixture banks, no Studio Apply/Build claim.",
-    "continuation": "C:\\gf\\cmp\\t\\Evidence\\FmodImportNamingLegacyV2.txt",
-    "patchCompatibility": {
-      "source": "eb0dec619cba39fd9d45ed34f105a8af4e380332",
-      "noTypedLegacyDuplicates": true,
-      "report": "C:\\gf\\cmp\\t\\Evidence\\FmodImportNamingLegacyV3.txt",
-      "exitCode": 0,
-      "preservesOriginalSixGuids": true
-    }
+    "publishedContinuation": "C:\\gf\\cmp\\z\\Evidence\\FmodImportStructurePublishedV3.txt",
+    "newCreation": "C:\\gf\\cmp\\z\\Evidence\\FmodImportStructureV1.txt",
+    "scope": "Actual fresh six exactly-three-segment outputs/cancel/repeat/stale/Undo. Initial immediate move/import Outcome check failed; persistent GUID and Unchanged verified after actual native reload. Original legacy and published0.2/0.2.1 bank/core/snapshot aliases and long-hash sound retained without new-name duplicates. Explicit synthetic ownership records derived from real native banks; Studio Apply/Build remains unverified.",
+    "legacyContinuation": "C:\\gf\\cmp\\z\\Evidence\\FmodImportNamingLegacyV4.txt",
+    "newCreationExit": 1,
+    "publishedContinuationExit": 0,
+    "source": "b9a3934aec55528c360881965b9059819fbb27c1",
+    "publishedLongSound": "C:\\gf\\cmp\\t\\Evidence\\FmodImportNamingLegacyV5.txt",
+    "legacyContinuationExit": 0,
+    "publishedLongSoundExit": 0
   },
   "retainedAttempts": [
-    "FmodAuthoringV1 invalid-data type and unshown event fixture",
-    "FmodAuthoringV3 navigation API/private asmdef reference",
-    "BackendPlayV1 zero inventory",
-    "ControllersPlayV1 disabled service",
-    "ControllersPlayV2 historical host name",
-    "FmodImportNamingV1 transient reference identity",
-    "Audio081AbsentIL2CPPBuild IL postprocessor helper failed before source compile; separate successfulV2"
+    "NativeAuthoringV5 stale old-four-segment filename expectation; corrected normative assertion and nativeV6 passed27",
+    "FmodImportStructureV1 immediate post-MoveAsset reload Outcome assertion; native restartV3 Unchanged and all6 GUIDs passed",
+    "FmodImportStructurePublishedV2 native startup exit-1 before compilation; fresh isolatedV3 succeeded",
+    "Historical0.8/.8.1 reports and rejected attempts retained separately"
   ],
   "unverified": [
     "Full rendered/physical appearance/input/focus/device/listening",
@@ -332,108 +326,5 @@
     "Supported SDK2.03.14 RuntimeManager unavoidable DontDestroyOnLoad compatibility gap; requires compatible integration/release; no full lifetime certification"
   ],
   "manualInstallation": true,
-  "liveConsumersUnchanged": true,
-  "destinationPreservation": {
-    "requiredNativeSource": 51,
-    "discovery": "C:\\gf\\cmp\\t\\Evidence\\FmodRawDestinationDiscovery.txt",
-    "observedGuidEmpty": true,
-    "source": "eb0dec619cba39fd9d45ed34f105a8af4e380332",
-    "preservesForeignAssetAndOrphanMetaBytes": true,
-    "foreignFileAdmittedBeforePatch": true,
-    "nativeRegression": "UnimportedForeignAssetAndMetadataRejectWithoutMutation"
-  },
-  "coordinatedGraph": {
-    "finalRootOnlyDocumentationDelta": true,
-    "root": "9602e457f5760c9cbfc66b34e4eeb67c30fac607",
-    "nativeTests": {
-      "selected": 51,
-      "xml": "C:\\gf\\cmp\\t\\Evidence\\FmodDestinationFinalGraphV1.xml",
-      "failed": 0,
-      "skipped": 0,
-      "exit": 0,
-      "passed": 51
-    },
-    "authoring": {
-      "exit": 0,
-      "report": {
-        "passed": true,
-        "failure": "",
-        "checks": [
-          "Actual immutable Audio0.8/FMOD0.2 and licensed SDK2.03.14 installed",
-          "Standalone and God embedded own independent retained FMOD panels",
-          "Required FMOD actions/results/cancellation remain outside form scrolling and collapsed integration",
-          "Opening both native surfaces does not initialize RuntimeManager or audition",
-          "Actual attached native field events edit the owned creation draft",
-          "Native action attached and enabled: Prepare creation draft",
-          "Explicit native preparation exposes the actual current recipe in the pinned result",
-          "Native action attached and enabled: Create recipe file",
-          "Editing after review rejects creation and retains files until another explicit review",
-          "Native action attached and enabled: Defaults — Checked",
-          "Collapsed native FMOD creation header exposes current invalid ID with a distinct severity icon",
-          "Inactive native Setup tab aggregates FMOD findings while Defaults is active",
-          "Correcting native fields clears stale errors while keeping native execution separately unchecked",
-          "Parent reconstruction retains the exact FMOD owner and creation draft",
-          "Native reconstruction retains the actual controls and operation footer",
-          "Unrelated export input and section expansion survive reconstruction",
-          "Embedded package actions stay suppressed after reconstruction and standalone keeps explicit installation",
-          "Native action attached and enabled: Prepare creation draft",
-          "Native action attached and enabled: Create recipe file",
-          "Native no-code explicit review/create writes the bounded typed recipe without building banks or importing assets",
-          "Native action attached and enabled: Cancel creation draft",
-          "Native cancellation resets its own creation fields and preserves unrelated input",
-          "All metadata and recipe actions leave native playback and external jobs unstarted",
-          "Back to God remains reachable beside owner operation controls",
-          "Native action attached and enabled: Back to God",
-          "Closing embedded FMOD disposes only its own caches/callbacks while standalone remains active",
-          "Late native panel construction cannot reacquire resources after owner release"
-        ],
-        "unity": "6000.6.3f1",
-        "audio": "0.8.1",
-        "fmod": "0.2.1"
-      },
-      "path": "C:\\gf\\cmp\\t\\Evidence\\FmodNativeAuthoringV4.json"
-    },
-    "nestedSubtreeIdentical": true,
-    "optionalInstaller": {
-      "exit": 0,
-      "report": {
-        "stage": "complete",
-        "hash": "40-67-20-9D-76-0F-2E-92-01-69-D2-14-18-BD-0B-BD-40-82-EA-F8-76-69-D3-9B-33-52-68-D7-1E-5D-A9-5B",
-        "failure": "",
-        "started": 639266957405699284,
-        "checks": [
-          "Audio InstallFmod used the existing God package queue",
-          "Optional integration resolved from Audio's exact immutable Git revision and version",
-          "Optional runtime assembly imported successfully",
-          "Unity backend selection and authored configuration/library bytes retained"
-        ]
-      },
-      "rootReadback": {
-        "version": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#9602e457f5760c9cbfc66b34e4eeb67c30fac607",
-        "depth": 0,
-        "source": "git",
-        "dependencies": {
-          "com.unity.nuget.newtonsoft-json": "3.2.2",
-          "com.geurts.gameforge.god": "0.33.1",
-          "com.unity.modules.uielements": "1.0.0",
-          "com.unity.modules.physics": "1.0.0",
-          "com.unity.modules.audio": "1.0.0"
-        },
-        "hash": "9602e457f5760c9cbfc66b34e4eeb67c30fac607"
-      },
-      "path": "C:\\gf\\cmp\\x\\Evidence\\optional-install.json",
-      "nestedReadback": {
-        "version": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git?path=/Integrations~/FMOD#2f91b30e49e34503e50f6a8283212c1bd059602b",
-        "depth": 0,
-        "source": "git",
-        "dependencies": {
-          "com.geurts.gameforge.audio": "0.8.1",
-          "com.geurts.gameforge.god": "0.33.1",
-          "com.unity.nuget.newtonsoft-json": "3.2.2"
-        },
-        "hash": "2f91b30e49e34503e50f6a8283212c1bd059602b"
-      }
-    },
-    "fmod": "2f91b30e49e34503e50f6a8283212c1bd059602b"
-  }
+  "liveConsumersUnchanged": true
 }
