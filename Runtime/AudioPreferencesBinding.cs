@@ -11,11 +11,17 @@ namespace Geurts.GameForge.Audio
     [AddComponentMenu("Geurts Game Forge/Audio/Preferences Binding")]
     public sealed class AudioPreferencesBinding : MonoBehaviour
     {
+        [ForgeSection("Preference connection"), BoxGroup("Preference connection/Values")]
         public FORGE_AUDIO_CATEGORY Category = FORGE_AUDIO_CATEGORY.MASTER;
+        [ForgeSection("Events"), BoxGroup("Events/Values")]
         public UnityEvent<float> CurrentVolume = new UnityEvent<float>();
+        [ForgeSection("Events"), BoxGroup("Events/Values")]
         public UnityEvent<bool> CurrentMuted = new UnityEvent<bool>();
+        [ForgeSection("Events"), BoxGroup("Events/Values")]
         public UnityEvent<bool> AvailabilityChanged = new UnityEvent<bool>();
+        [ForgeSection("Runtime"), BoxGroup("Runtime/Values")]
         [ShowInInspector, ReadOnly] public bool Available => _provider != null;
+        [ForgeSection("Runtime"), BoxGroup("Runtime/Values")]
         [ShowInInspector, ReadOnly] public string LastResult { get; private set; } = "Unavailable";
         private IForgeAudioPreferences _provider;
         private BrickRegistry _registry;

@@ -15,14 +15,18 @@ namespace Geurts.GameForge.Audio
         private static AudioService _lastService;
         private static AudioSoundDefinition _desired;
         private readonly HashSet<Collider> _colliders = new HashSet<Collider>();
+        [ForgeSection("Zone"), BoxGroup("Zone/Values")]
         [Required] public string ZoneId;
+        [ForgeSection("Zone"), BoxGroup("Zone/Values")]
         public int Priority;
+        [ForgeSection("Sound"), BoxGroup("Sound/Values")]
         [Required] public AudioSoundDefinition Ambience;
+        [ForgeSection("Runtime"), BoxGroup("Runtime/Values")]
         [ShowInInspector, ReadOnly] public int ListenerColliderCount { get; private set; }
         private void OnEnable()
         {
             _zones.RemoveAll(zone => !zone);
-            if (string.IsNullOrWhiteSpace(ZoneId) || _zones.Exists(zone => zone != this && zone.ZoneId == ZoneId))
+            if (!AudioSourceRules.ZoneIdentity(ZoneId) || _zones.Exists(zone => zone != this && zone.ZoneId == ZoneId))
             { ForgeLog.Warning("Audio ambience zone needs a unique, nonblank ordinal ID.", FORGE_AUDIENCE.DEVELOPER, this, "Audio"); return; }
             if (!_zones.Contains(this)) _zones.Add(this);
             RefreshDesired();

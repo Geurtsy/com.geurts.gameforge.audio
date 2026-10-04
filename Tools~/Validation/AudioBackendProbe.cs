@@ -76,7 +76,7 @@ public sealed class AudioBackendProbe : MonoBehaviour
         Check(_service.Bind(_binding).Accepted, "Unity binding accepted without native bank configuration");
         yield return Ready();
         Check(_service.BackendId == AudioBackends.UnityId && _service.BankCount == 0, "Exactly Unity is selected with no owned native banks");
-        Check(_bootstrap.transform.Find("audio_runtime") != null, "Audio runtime is a bootstrap child, not a persistent global object");
+        Check(_bootstrap.transform.Find("CTRL_Audio_Runtime") != null, "Audio runtime is a bootstrap child, not a persistent global object");
         yield return Ownership("Unity");
         yield return UnityControllers();
         yield return PoolOwnership("Unity");

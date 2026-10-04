@@ -9,16 +9,16 @@ namespace Geurts.GameForge.Audio
     public sealed class AudioEmitter : MonoBehaviour
     {
         private static readonly System.Collections.Generic.List<AudioEmitter> _registered = new System.Collections.Generic.List<AudioEmitter>();
-        [BoxGroup("Sound"), Required] public AudioSoundDefinition Sound;
-        [BoxGroup("When")] public bool PlayOnEnable;
-        [BoxGroup("Where")] public bool AttachToOwner = true;
-        [FoldoutGroup("Overrides")] public bool OverrideGain;
-        [FoldoutGroup("Overrides"), ShowIf(nameof(OverrideGain)), Range(0, 2)] public float GainMultiplier = 1;
-        [FoldoutGroup("Overrides")] public bool OverrideParameters;
-        [FoldoutGroup("Overrides"), ShowIf(nameof(OverrideParameters))] public AudioParameterValue[] Parameters = System.Array.Empty<AudioParameterValue>();
-        [ShowInInspector, ReadOnly, BoxGroup("Runtime")] public string LastResult { get; private set; } = "Not requested";
-        [ShowInInspector, ReadOnly, BoxGroup("Runtime")] public int ActiveInstances => AudioService.Current?.CountOwner(this) ?? 0;
-        [ShowInInspector, ReadOnly, BoxGroup("Runtime")] public float EffectiveLocalGain => Sound ? Sound.Gain * (OverrideGain ? GainMultiplier : 1) : 0;
+        [ForgeSection("Sound"), BoxGroup("Sound/Values"), Required] public AudioSoundDefinition Sound;
+        [ForgeSection("When"), BoxGroup("When/Values")] public bool PlayOnEnable;
+        [ForgeSection("Where"), BoxGroup("Where/Values")] public bool AttachToOwner = true;
+        [ForgeSection("Overrides"), BoxGroup("Overrides/Values")] public bool OverrideGain;
+        [ForgeSection("Overrides"), BoxGroup("Overrides/Values"), ShowIf(nameof(OverrideGain)), Range(0, 2)] public float GainMultiplier = 1;
+        [ForgeSection("Overrides"), BoxGroup("Overrides/Values")] public bool OverrideParameters;
+        [ForgeSection("Overrides"), BoxGroup("Overrides/Values"), ShowIf(nameof(OverrideParameters))] public AudioParameterValue[] Parameters = System.Array.Empty<AudioParameterValue>();
+        [ShowInInspector, ReadOnly, ForgeSection("Runtime"), BoxGroup("Runtime/Values")] public string LastResult { get; private set; } = "Not requested";
+        [ShowInInspector, ReadOnly, ForgeSection("Runtime"), BoxGroup("Runtime/Values")] public int ActiveInstances => AudioService.Current?.CountOwner(this) ?? 0;
+        [ShowInInspector, ReadOnly, ForgeSection("Runtime"), BoxGroup("Runtime/Values")] public float EffectiveLocalGain => Sound ? Sound.Gain * (OverrideGain ? GainMultiplier : 1) : 0;
         private AudioHandle _last;
         private AudioService _autoService;
         private long _autoRevision;

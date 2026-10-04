@@ -1,5 +1,6 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using Geurts.GameForge.God.Editor;
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 namespace Geurts.GameForge.Audio.Editor
@@ -7,6 +8,7 @@ namespace Geurts.GameForge.Audio.Editor
     /// <summary>Shared themed source editors work with Unity audio and no FMOD package.</summary>
     internal abstract class AudioCommonSourceEditor : ForgeThemedEditor
     {
+        protected override IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring() { foreach (var owner in targets) foreach (var result in AudioAuthoringRules.Evaluate(owner)) yield return result; }
         /// <summary>Retains Odin and Undo while blocking authored-source editing in Play Mode.</summary>
         public override void OnInspectorGUI()
         { using (new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode)) base.OnInspectorGUI(); }
@@ -22,11 +24,13 @@ namespace Geurts.GameForge.Audio.Editor
     [CustomEditor(typeof(AudioPoolCompletion)), CanEditMultipleObjects]
     internal sealed class AudioPoolCompletionEditor : AudioCommonSourceEditor { }
     [CustomEditor(typeof(AudioPreferencesBinding)), CanEditMultipleObjects]
-    internal sealed class AudioPreferencesBindingEditor : ForgeThemedEditor { }
+    internal sealed class AudioPreferencesBindingEditor : AudioCommonSourceEditor { }
     [CustomEditor(typeof(AudioInterfaceBinding)), CanEditMultipleObjects]
     internal sealed class AudioInterfaceBindingEditor : AudioCommonSourceEditor { }
     [CustomEditor(typeof(AudioAmbienceZone)), CanEditMultipleObjects]
     internal sealed class AudioAmbienceZoneEditor : AudioCommonSourceEditor { }
+    [CustomEditor(typeof(DialogueLineDefinition)), CanEditMultipleObjects]
+    internal sealed class DialogueLineDefinitionEditor : AudioCommonSourceEditor { }
     [CustomEditor(typeof(AudioEmitter)), CanEditMultipleObjects]
     internal sealed class AudioEmitterEditor : AudioCommonSourceEditor
     {

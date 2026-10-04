@@ -8,7 +8,9 @@ namespace Geurts.GameForge.Audio
     /// <summary>Optional generation-bound Object Pooling cooperation using the selected Audio backend.</summary>
     public sealed class AudioPoolCompletion : MonoBehaviour, IForgePoolLifecycle, IForgePoolCompletionSource
     {
+        [ForgeSection("Sound"), BoxGroup("Sound/Values")]
         [Required, Tooltip("Shared sound definition with an assignment for the selected backend.")] public AudioSoundDefinition Sound;
+        [ForgeSection("Playback"), BoxGroup("Playback/Values")]
         [Tooltip("Start the selected backend only after the pool activates this lease.")] public bool PlayOnSpawn = true;
         private ForgePoolLease _lease;
         private AudioService _service;

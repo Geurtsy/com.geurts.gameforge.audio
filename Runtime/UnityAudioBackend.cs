@@ -23,20 +23,7 @@ namespace Geurts.GameForge.Audio
         public int BankCount => 0;
         public bool ListenerReady => _listener && _listener.isActiveAndEnabled && _listeners.Count(item => item && item.isActiveAndEnabled) == 1;
         public Component ResolveListener(Component preferred, Component[] additional) => preferred as AudioListener ?? additional?.OfType<AudioListener>().FirstOrDefault();
-        public string Validate(AudioProjectConfiguration configuration, Component listener)
-        {
-            string error = configuration.ValidateShared(); if (error != null) return error;
-            if (!(listener is AudioListener unityListener) || !unityListener.isActiveAndEnabled) return "Assign an enabled Unity AudioListener to this backend's bootstrap binding.";
-            if (configuration.DialogueDuckSnapshot) return "Unity has no FMOD snapshot equivalent. Retain the snapshot assignment and use FMOD, or explicitly clear this optional selection before choosing Unity.";
-            foreach (var sound in configuration.Library.Sounds)
-            {
-                if (!sound.Clip) return "Assign a Unity AudioClip to '" + sound.Id + "'. Its FMOD assignment was retained and cannot be used as a clip.";
-                if (!AudioValidation.Finite(sound.MinimumDistance) || !AudioValidation.Finite(sound.MaximumDistance) || sound.MinimumDistance < 0 || sound.MaximumDistance <= sound.MinimumDistance) return "Fix Unity spatial distances for '" + sound.Id + "'.";
-                if (sound.Parameters.Length != 0) return "'" + sound.Id + "' has FMOD parameter defaults. Unity cannot apply these; choose FMOD or move its defaults to the separate FMOD assignment.";
-                if (sound.Spatial && !(listener is AudioListener)) return "Assign a Unity AudioListener to the bootstrap binding for spatial clips.";
-            }
-            return null;
-        }
+        public string Validate(AudioProjectConfiguration configuration, Component listener) => AudioSourceRules.First(AudioSourceRules.Unity(configuration, listener));
         public Task Initialize(AudioProjectConfiguration configuration, Component listener, Transform root, CancellationToken cancellation)
         { cancellation.ThrowIfCancellationRequested(); _root = root; _preparationTimeout = configuration.PreparationTimeout; _listener = listener as AudioListener; RefreshListeners(); UnityEngine.SceneManagement.SceneManager.sceneLoaded += SceneLoaded; UnityEngine.SceneManagement.SceneManager.sceneUnloaded += SceneUnloaded; return Task.CompletedTask; }
         private void RefreshListeners() => _listeners = UnityEngine.Object.FindObjectsByType<AudioListener>(FindObjectsInactive.Exclude);
@@ -62,7 +49,7 @@ namespace Geurts.GameForge.Audio
             GameObject host = null;
             try
             {
-                host = new GameObject("audio_voice") { hideFlags = HideFlags.DontSave };
+                host = new GameObject("AUD_Audio_Voice") { hideFlags = HideFlags.DontSave };
                 host.transform.SetParent(_root, false);
                 var source = host.AddComponent<AudioSource>(); source.playOnAwake = false;
                 source.clip = sound.Clip; source.loop = sound.Loop; source.outputAudioMixerGroup = sound.Output;

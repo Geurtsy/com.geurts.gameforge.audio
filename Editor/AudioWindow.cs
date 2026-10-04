@@ -2,8 +2,11 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Collections.Generic;
 using Geurts.GameForge.God;
 using Geurts.GameForge.God.Editor;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine;
@@ -29,6 +32,17 @@ namespace Geurts.GameForge.Audio.Editor
         private readonly Slider[] _sliders = new Slider[6];
         private readonly Toggle[] _mutes = new Toggle[6];
         private IVisualElementScheduledItem _refresh;
+        private readonly List<ForgeAuthoringSection> _sections = new List<ForgeAuthoringSection>();
+        private readonly List<ForgeAuthoringValidation> _validation = new List<ForgeAuthoringValidation>();
+        private JObject _defaultsExpected;
+        private float[] _defaultVolumes;
+        private bool[] _defaultMutes;
+        private string _defaultsReadError;
+        private AudioService _observedService;
+        private FORGE_AUDIO_STATE _observedState;
+        private bool _observedPlaying, _observedSettings;
+        private long _observedDefaultsStamp;
+        private bool _released, _lifetimeEnded;
         public static string BankFolder { get => EditorPrefs.GetString("Geurts.Audio.BankFolder." + Application.dataPath, string.Empty); set => EditorPrefs.SetString("Geurts.Audio.BankFolder." + Application.dataPath, value); }
         /// <summary>Opens the single Audio catalogue workspace without starting audio or changing content.</summary>
         [MenuItem("Tools/Geurts Game Forge/Audio"), BrickEditorMenu(AudioBrick.PackageId)]
@@ -36,7 +50,8 @@ namespace Geurts.GameForge.Audio.Editor
         /// <summary>Builds explicit setup controls using God's shared theme.</summary>
         public void CreateGUI()
         {
-            _refresh?.Pause(); _panel?.Dispose(); _panel = null;
+            if (_lifetimeEnded) return;
+            ReleaseView(); _released = false;
             var root = rootVisualElement; root.Clear(); ForgeEditorTheme.ApplyToolkit(root);
             var scroll = new ScrollView { name = "audio_content" }; root.Add(scroll);
             var header = Card(scroll, "Audio", "Set up one playback backend, then manage shared sound levels.", "audio_header");
@@ -46,12 +61,12 @@ namespace Geurts.GameForge.Audio.Editor
                 "Unity audio works without FMOD. Existing FMOD configurations keep their selected backend. Switching retains separate sound assignments and starts only the selected backend.");
             _editState = Text(scroll, string.Empty, "audio_edit_state");
             _editable = new VisualElement(); scroll.Add(_editable);
-            var binding = Card(_editable, "Configuration & scene binding", "Use these shared controls for either integration.", "audio_binding");
+            var binding = Section(_editable, "Configuration & scene binding", "Use these shared controls for either integration. These source checks do not initialize audio or certify native readiness.", "audio_binding", true);
             Callout(binding, "Information · Select before switching", "Choose your configuration and its listener first. Unity needs an AudioListener; FMOD needs a StudioListener. Select the backend only after its content is ready.");
             var configuration = new ObjectField("Audio configuration") { objectType = typeof(AudioProjectConfiguration), value = _configuration, allowSceneObjects = false, name = "audio_configuration" };
             configuration.RegisterValueChangedCallback(e => { _configuration = e.newValue as AudioProjectConfiguration; CreateGUI(); }); binding.Add(configuration);
             var listener = new ObjectField("Bootstrap listener") { objectType = typeof(Component), value = _listener, allowSceneObjects = true, name = "audio_listener" };
-            listener.RegisterValueChangedCallback(e => _listener = e.newValue as Component); binding.Add(listener);
+            listener.RegisterValueChangedCallback(e => { _listener = e.newValue as Component; Invalidate(); }); binding.Add(listener);
             var backend = new DropdownField("Backend", new System.Collections.Generic.List<string> { "Unity audio", "FMOD" }, _configuration && _configuration.BackendId == AudioBackends.FmodId ? 1 : 0) { name = "audio_backend" };
             backend.RegisterValueChangedCallback(e => Act(() =>
             {
@@ -67,13 +82,14 @@ namespace Geurts.GameForge.Audio.Editor
                 }
                 catch { backend.SetValueWithoutNotify(_configuration.BackendId == AudioBackends.FmodId ? "FMOD" : "Unity audio"); throw; }
                 Undo.RecordObject(_configuration, "Select Audio backend"); _configuration.SelectBackend(id); EditorUtility.SetDirty(_configuration);
+                Invalidate();
                 _result.text = "Backend selected with Undo. Save the configuration explicitly. Only this backend starts on the next Audio binding.";
             })); binding.Add(backend);
             Button(binding, "Validate selected configuration", () =>
             {
                 if (!_configuration) throw new InvalidOperationException("Select an Audio configuration.");
                 using (var candidate = AudioBackends.Create(_configuration.BackendId))
-                { string error = candidate.Validate(_configuration, _listener); _result.text = error == null ? "Source configuration valid. " + candidate.Limitations + " Runtime readiness and listening require separate checks." : "Failed · " + error; if (error != null) _result.parent.AddToClassList("forge-error"); }
+                { string error = candidate.Validate(_configuration, _listener); Result(error == null ? "Source configuration valid. " + candidate.Limitations + " Runtime readiness and listening require separate checks." : "Error · " + error, error == null ? HelpBoxMessageType.Info : HelpBoxMessageType.Error); }
             });
             Button(binding, "Bind selected bootstrap object", () => { AudioSetup.BindSelected(Selection.activeGameObject, _configuration, _listener); _result.text = "Bootstrap binding updated with Undo. The scene remains unsaved."; });
             Callout(binding, "Information · Validate, bind, then save", "Select the owner in your retained bootstrap scene. Validate the configuration, then bind that object. Binding supports Undo and leaves the scene unsaved. Save your intended assets and scene yourself.");
@@ -125,20 +141,35 @@ namespace Geurts.GameForge.Audio.Editor
         {
             try
             {
-                var expected = AudioProjectDefaults.Read(); var volumes = new float[6]; var mutes = new bool[6];
+                if (_defaultsExpected == null && _defaultsReadError == null) LoadDefaults();
+                if (_defaultsReadError != null) { Callout(parent, "Unavailable · Shared defaults", _defaultsReadError); Button(parent, "Reload shared defaults", () => { LoadDefaults(); CreateGUI(); }); return; }
                 for (int i = 0; i < 6; i++)
                 {
                     int index = i; string key = ((FORGE_AUDIO_CATEGORY)i).ToString();
-                    volumes[i] = expected[key]?.Value<float?>("volume") ?? (i == 0 ? .8f : 1); mutes[i] = expected[key]?.Value<bool?>("muted") ?? false;
-                    var slider = new Slider("Default " + key, 0, 1) { value = volumes[i], showInputField = true }; slider.RegisterValueChangedCallback(e => volumes[index] = e.newValue); parent.Add(slider);
-                    var mute = new Toggle("Default mute " + key) { value = mutes[i] }; mute.RegisterValueChangedCallback(e => mutes[index] = e.newValue); parent.Add(mute);
+                    var slider = new Slider("Default " + key, 0, 1) { value = _defaultVolumes[i], showInputField = true }; slider.RegisterValueChangedCallback(e => { _defaultVolumes[index] = e.newValue; Invalidate(); }); parent.Add(slider);
+                    var mute = new Toggle("Default mute " + key) { value = _defaultMutes[i] }; mute.RegisterValueChangedCallback(e => { _defaultMutes[index] = e.newValue; Invalidate(); }); parent.Add(mute);
                 }
-                Button(parent, "Save shared defaults for next start", () => { AudioProjectDefaults.Save(expected, volumes, mutes); expected = AudioProjectDefaults.Read(); _result.text = "God's shared defaults saved. Player and Settings overrides were retained."; });
+                Button(parent, "Save shared defaults for next start", () => { string error = AudioProjectDefaults.ValidateSave(_defaultsExpected, _defaultVolumes, _defaultMutes); if (error != null) { Result("Error · " + error, HelpBoxMessageType.Error); Invalidate(); return; } AudioProjectDefaults.Save(_defaultsExpected, _defaultVolumes, _defaultMutes); _defaultsExpected = AudioProjectDefaults.Read(); Invalidate(); Result("God's shared defaults saved. Player and Settings overrides were retained."); });
+                Button(parent, "Reload shared defaults", () => { LoadDefaults(); CreateGUI(); });
+                Callout(parent, "Information · Retained draft", "Changing configuration or collapsing a section retains these unsaved defaults. Reload explicitly discards this draft and reads the current shared defaults. Save rejects a stale snapshot.");
             }
-            catch (Exception error) { Text(parent, error.Message); }
+            catch (Exception error) { _defaultsReadError = error.Message; Callout(parent, "Unavailable · Shared defaults", error.Message); if (!(error is InvalidDataException || error is JsonException || error is ArgumentException || error is InvalidCastException)) ForgeLog.Exception(error, null, "Editor"); }
+        }
+        private void LoadDefaults()
+        {
+            _defaultsReadError = null;
+            try
+            {
+                var expected = AudioProjectDefaults.Read(); var volumes = new float[6]; var mutes = new bool[6];
+                for (int i = 0; i < 6; i++) { string key = ((FORGE_AUDIO_CATEGORY)i).ToString(); volumes[i] = expected[key]?.Value<float?>("volume") ?? (i == 0 ? .8f : 1); mutes[i] = expected[key]?.Value<bool?>("muted") ?? false; }
+                _defaultsExpected = expected; _defaultVolumes = volumes; _defaultMutes = mutes;
+            }
+            catch (Exception error) { _defaultsExpected = null; _defaultsReadError = error.Message; if (!(error is InvalidDataException || error is JsonException || error is ArgumentException || error is InvalidCastException)) ForgeLog.Exception(error, null, "Editor"); }
+            Invalidate();
         }
         private void Refresh()
         {
+            if (_released || _status == null) return;
             var service = AudioService.Current;
             _status.text = service == null ? "Audio " + AudioBrick.PackageVersion + " · runtime unavailable" : service.BackendId + " · " + service.State + " · " + service.ActiveCount + " owned voices · " + service.LastError;
             bool playing = EditorApplication.isPlayingOrWillChangePlaymode;
@@ -148,11 +179,15 @@ namespace Geurts.GameForge.Audio.Editor
             _editable.SetEnabled(!playing && !compiling && !importing && !busy);
             _editState.text = playing ? "Unavailable · Setup requires Edit Mode. Exit Play Mode to edit the configuration." : compiling || importing ? "Unavailable · Unity is compiling or importing. Wait for it to finish before editing setup." : busy ? "Unavailable · A God package operation is running. Wait for its result before editing setup." : "Setup is editable. Opening this window does not install packages or start playback.";
             bool settings = BrickHost.Current != null && BrickHost.Current.TryGet<IForgeSettingsProviderRegistry>(out _);
+            long stamp = File.GetLastWriteTimeUtc(Path.GetFullPath(Path.Combine(Application.dataPath, "../ProjectSettings/GeurtsGameForge/" + AudioBrick.PackageId + ".json"))).Ticks;
+            if (_observedService != service || _observedState != (service?.State ?? FORGE_AUDIO_STATE.UNCONFIGURED) || _observedPlaying != playing || _observedSettings != settings || _observedDefaultsStamp != stamp)
+            { _observedService = service; _observedState = service?.State ?? FORGE_AUDIO_STATE.UNCONFIGURED; _observedPlaying = playing; _observedSettings = settings; _observedDefaultsStamp = stamp; Invalidate(); }
             _mixOwnership.text = settings ? "The Settings System controls sound levels. Use its Sound settings and Apply." : "Player mix changes apply immediately and save to this player's data. Controls require Play Mode and a Ready Audio service.";
             _mix.SetEnabled(Application.isPlaying && service != null && service.State == FORGE_AUDIO_STATE.READY && !settings);
             if (service != null) for (int i = 0; i < 6; i++) { _sliders[i].SetValueWithoutNotify(service.Preferences.GetVolume((FORGE_AUDIO_CATEGORY)i)); _mutes[i].SetValueWithoutNotify(service.Preferences.GetMuted((FORGE_AUDIO_CATEGORY)i)); }
         }
-        private void Act(Action action) { try { _result?.parent.RemoveFromClassList("forge-error"); action(); } catch (Exception error) { if (_result != null) { _result.text = "Failed · " + error.Message; _result.parent.AddToClassList("forge-error"); } } }
+        private void Result(string text, HelpBoxMessageType type = HelpBoxMessageType.Info) { if (_result != null) { _result.text = text; _result.parent.RemoveFromClassList("forge-error"); if (_result.parent is HelpBox box) box.messageType = type; } }
+        private void Act(Action action) { try { Result("Ready for an explicit action."); action(); Invalidate(); } catch (Exception error) { Result("Error · " + error.Message, HelpBoxMessageType.Error); if (!(error is InvalidOperationException || error is ArgumentException || error is InvalidDataException || error is JsonException)) ForgeLog.Exception(error, null, "Editor"); Invalidate(); } }
         private Button Button(VisualElement parent, string label, Action action)
         {
             var button = new Button(() => Act(action)) { text = label }; button.AddToClassList("forge-primary"); parent.Add(button); return button;
@@ -162,25 +197,63 @@ namespace Geurts.GameForge.Audio.Editor
             var card = new VisualElement { name = name }; card.AddToClassList("forge-card");
             Text(card, title).AddToClassList("forge-title"); Text(card, description).AddToClassList("forge-secondary"); parent.Add(card); return card;
         }
-        private static VisualElement Section(VisualElement parent, string title, string description, string name, bool expanded)
+        private VisualElement Section(VisualElement parent, string title, string description, string name, bool expanded)
         {
-            var foldout = new Foldout { text = title, value = expanded, name = name, viewDataKey = name };
-            foldout.AddToClassList("forge-card"); parent.Add(foldout);
-            var heading = foldout.Q<Toggle>(); if (heading != null) { heading.style.unityFontStyleAndWeight = FontStyle.Bold; var label = heading.Q<Label>(); if (label != null) label.style.color = ForgeEditorTheme.Green; }
-            Text(foldout, description).AddToClassList("forge-secondary"); return foldout;
+            var cache = new ForgeAuthoringValidation(() => EvaluateSection(name)); _validation.Add(cache);
+            var section = new ForgeAuthoringSection(title, "", cache, expanded, name); section.Root.name = name; _sections.Add(section); parent.Add(section.Root);
+            Text(section.Controls, description).AddToClassList("forge-secondary"); return section.Controls;
         }
+        private IEnumerable<ForgeAuthoringObjectResult> EvaluateSection(string name)
+        {
+            if (name == "audio_binding" || name == "audio_unity_integration")
+            {
+                if (name == "audio_unity_integration" && _configuration && _configuration.BackendId != AudioBackends.UnityId) { yield return new ForgeAuthoringObjectResult("Unity integration", FORGE_AUTHORING_STATE.NOT_CHECKED, detail: "Unity is not this project's selected backend. Authored assignments are retained."); yield break; }
+                yield return AudioAuthoringRules.Binding(_configuration, _listener);
+                if (name == "audio_binding" && Selection.activeGameObject)
+                {
+                    string ownership = AudioSourceRules.BindingOwnership(Selection.activeGameObject);
+                    yield return ForgeAuthoringObjectResult.Checked(Selection.activeGameObject, ownership == null ? Array.Empty<ForgeAuthoringFinding>() : new[] { new ForgeAuthoringFinding("", "Selected owner scene", ownership) });
+                }
+                yield break;
+            }
+            if (name == "audio_fmod_integration")
+            {
+                if (_configuration && _configuration.BackendId == AudioBackends.FmodId) yield return AudioAuthoringRules.Binding(_configuration, _listener);
+                else yield return new ForgeAuthoringObjectResult("FMOD integration", FORGE_AUTHORING_STATE.NOT_CHECKED, detail: "FMOD is optional and is not the selected backend. Vendor-specific authoring and native lifetime acceptance are separate; opening this section does not install or initialize it.");
+                yield break;
+            }
+            if (name == "audio_defaults")
+            {
+                if (_defaultsExpected == null && _defaultsReadError == null) LoadDefaults();
+                if (_defaultsReadError != null) { yield return new ForgeAuthoringObjectResult("Shared defaults", FORGE_AUTHORING_STATE.UNAVAILABLE, detail: _defaultsReadError); yield break; }
+                string error;
+                try { error = AudioProjectDefaults.ValidateSave(_defaultsExpected, _defaultVolumes, _defaultMutes); }
+                catch (InvalidDataException readError) { error = readError.Message; }
+                catch (JsonException readError) { error = readError.Message; }
+                yield return new ForgeAuthoringObjectResult("Shared defaults draft", FORGE_AUTHORING_STATE.CHECKED, error == null ? null : new[] { new ForgeAuthoringFinding("", "Defaults", error) }); yield break;
+            }
+            if (name == "audio_pooling")
+            {
+                if (!AudioSetup.PoolingAvailable(out string reason)) { yield return new ForgeAuthoringObjectResult("Optional Object Pooling", FORGE_AUTHORING_STATE.UNAVAILABLE, detail: reason); yield break; }
+                yield return new ForgeAuthoringObjectResult("Optional Object Pooling", FORGE_AUTHORING_STATE.NOT_CHECKED, detail: reason + " Select the intended opened prefab/scene object, then configure Completion Sources and Return On Completion. Source availability alone does not certify its lease workflow."); yield break;
+            }
+            yield return new ForgeAuthoringObjectResult("Live audio", FORGE_AUTHORING_STATE.NOT_CHECKED, detail: "These controls expose actual runtime ownership. They do not start a health check or certify physical listening/device acceptance.");
+        }
+        private void Invalidate() { foreach (var cache in _validation) cache.Invalidate(); }
         private static Label Callout(VisualElement parent, string title, string message, string name = null)
         {
             var box = new HelpBox(string.Empty, HelpBoxMessageType.Info);
             box.style.flexDirection = FlexDirection.Column;
-            // The native HelpBox row is replaced by readable title/body lines; the shared callout styling remains.
+            // Retain the native distinct severity icon beside readable custom title/body lines.
             var nativeLabel = box.Q<Label>(); if (nativeLabel != null) nativeLabel.style.display = DisplayStyle.None;
-            var nativeIcon = box.Q(className: "unity-help-box__icon"); if (nativeIcon != null) nativeIcon.style.display = DisplayStyle.None;
             parent.Add(box);
             var heading = Text(box, title); heading.style.unityFontStyleAndWeight = FontStyle.Bold; return Text(box, message, name);
         }
         private static Label Text(VisualElement parent, string value, string name = null) { var label = new Label(value) { name = name }; label.style.whiteSpace = WhiteSpace.Normal; parent.Add(label); return label; }
         private static void Require(ForgeAudioResult result) { if (!result.Accepted) throw new InvalidOperationException(result.Explanation ?? result.Status.ToString()); }
-        private void OnDisable() { _refresh?.Pause(); _panel?.Dispose(); _panel = null; }
+        private void ReleaseView() { _released = true; _refresh?.Pause(); _refresh = null; _panel?.Dispose(); _panel = null; foreach (var section in _sections) section.Dispose(); _sections.Clear(); foreach (var cache in _validation) cache.Dispose(); _validation.Clear(); }
+        private void ReleaseResources() { _lifetimeEnded = true; ReleaseView(); }
+        private void OnEnable() { _lifetimeEnded = false; AssemblyReloadEvents.beforeAssemblyReload += ReleaseResources; EditorApplication.quitting += ReleaseResources; }
+        private void OnDisable() { AssemblyReloadEvents.beforeAssemblyReload -= ReleaseResources; EditorApplication.quitting -= ReleaseResources; ReleaseResources(); }
     }
 }

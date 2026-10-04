@@ -1,6 +1,7 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.Linq;
+using System.IO;
 using Geurts.GameForge.God.Editor;
 using UnityEditor;
 using UnityEngine;
@@ -24,21 +25,43 @@ namespace Geurts.GameForge.Audio.Editor
         /// <summary>Creates one Unity configuration and library at an explicitly chosen project path.</summary>
         public static AudioProjectConfiguration CreateConfiguration()
         {
-            RequireEdit(); string path = EditorUtility.SaveFilePanelInProject("Create Unity Audio configuration", "audio_configuration", "asset", "Choose a project-owned Audio folder", "Assets/Resources/GeurtsGameForge/Audio"); if (string.IsNullOrEmpty(path)) return null;
-            var configuration = ScriptableObject.CreateInstance<AudioProjectConfiguration>(); var library = ScriptableObject.CreateInstance<SoundLibrary>(); library.name = "sound_library";
-            AssetDatabase.CreateAsset(configuration, path); AssetDatabase.AddObjectToAsset(library, configuration); configuration.Library = library; EditorUtility.SetDirty(configuration); AssetDatabase.SaveAssetIfDirty(configuration); return configuration;
+            RequireEdit(); string path = EditorUtility.SaveFilePanelInProject("Create Unity Audio configuration", "DATA_Audio_UnityConfiguration", "asset", "Choose a project-owned Audio folder", "Assets/Resources/GeurtsGameForge/Audio"); if (string.IsNullOrEmpty(path)) return null;
+            return CreateConfiguration(path);
+        }
+        /// <summary>The same explicit creation route as the window, with a caller-chosen new project asset path.</summary>
+        public static AudioProjectConfiguration CreateConfiguration(string path)
+        {
+            RequireEdit(); RequireNewAssetPath(path);
+            var configuration = ScriptableObject.CreateInstance<AudioProjectConfiguration>(); var library = ScriptableObject.CreateInstance<SoundLibrary>(); library.name = "DATA_Audio_SoundLibrary";
+            try { AssetDatabase.CreateAsset(configuration, path); AssetDatabase.AddObjectToAsset(library, configuration); configuration.Library = library; EditorUtility.SetDirty(configuration); AssetDatabase.SaveAssetIfDirty(configuration); return configuration; }
+            catch { if (!AssetDatabase.Contains(library)) UnityEngine.Object.DestroyImmediate(library); if (!AssetDatabase.Contains(configuration)) UnityEngine.Object.DestroyImmediate(configuration); throw; }
         }
         /// <summary>Creates a definition from a selected clip without changing any library or scene.</summary>
         public static AudioSoundDefinition CreateSound(AudioClip clip)
         {
             RequireEdit(); if (!clip) throw new InvalidOperationException("Select an AudioClip first.");
-            string path = EditorUtility.SaveFilePanelInProject("Create Unity sound", "sound_definition", "asset", "Choose a project-owned Audio folder", "Assets/Resources/GeurtsGameForge/Audio"); if (string.IsNullOrEmpty(path)) return null;
-            var sound = ScriptableObject.CreateInstance<AudioSoundDefinition>(); sound.Id = System.Text.RegularExpressions.Regex.Replace(clip.name.ToLowerInvariant(), "[^a-z0-9]+", "_").Trim('_'); if (string.IsNullOrEmpty(sound.Id)) sound.Id = "new_sound"; sound.DisplayName = clip.name; sound.Clip = clip; AssetDatabase.CreateAsset(sound, path); return sound;
+            string path = EditorUtility.SaveFilePanelInProject("Create Unity sound", "DATA_Audio_UnitySound", "asset", "Choose a project-owned Audio folder", "Assets/Resources/GeurtsGameForge/Audio"); if (string.IsNullOrEmpty(path)) return null;
+            return CreateSound(clip, path);
+        }
+        /// <summary>The window's sound creation route with an explicit new project asset destination.</summary>
+        public static AudioSoundDefinition CreateSound(AudioClip clip, string path)
+        {
+            RequireEdit(); if (!clip) throw new InvalidOperationException("Select an AudioClip first."); RequireNewAssetPath(path);
+            var sound = ScriptableObject.CreateInstance<AudioSoundDefinition>(); sound.Id = System.Text.RegularExpressions.Regex.Replace(clip.name.ToLowerInvariant(), "[^a-z0-9]+", "_").Trim('_'); if (string.IsNullOrEmpty(sound.Id)) sound.Id = "new_sound"; sound.DisplayName = clip.name; sound.Clip = clip;
+            try { AssetDatabase.CreateAsset(sound, path); return sound; } catch { if (!AssetDatabase.Contains(sound)) UnityEngine.Object.DestroyImmediate(sound); throw; }
+        }
+        private static void RequireNewAssetPath(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path) || !path.StartsWith("Assets/", StringComparison.Ordinal) || path.Contains("\\") || path.Split('/').Any(part => string.IsNullOrEmpty(part) || part == "." || part == "..") || !path.EndsWith(".asset", StringComparison.OrdinalIgnoreCase)) throw new ArgumentException("Choose a new .asset path inside Assets.", nameof(path));
+            string project = Path.GetFullPath(Path.Combine(Application.dataPath, "..")); string full = Path.GetFullPath(Path.Combine(project, path));
+            if (full.Length >= 260 || File.Exists(full) || File.Exists(full + ".meta") || !AssetDatabase.IsValidFolder(Path.GetDirectoryName(path).Replace('\\', '/'))) throw new InvalidOperationException("Choose an unused asset path in an existing project folder with a supported Windows path length. Existing files and identities were retained.");
+            for (string folder = Path.GetDirectoryName(full); folder != null && folder.StartsWith(Application.dataPath, StringComparison.OrdinalIgnoreCase); folder = Path.GetDirectoryName(folder)) if ((File.GetAttributes(folder) & FileAttributes.ReparsePoint) != 0) throw new InvalidOperationException("Choose a project-owned asset folder without linked or redirected directories.");
         }
         /// <summary>Updates only the selected bootstrap binding with Undo and leaves scene saving to its owner.</summary>
         public static void BindSelected(GameObject owner, AudioProjectConfiguration configuration, Component listener)
         {
             RequireEdit(); if (!owner || EditorUtility.IsPersistent(owner) || !configuration) throw new InvalidOperationException("Select a bootstrap scene object and Audio configuration.");
+            string ownership = AudioSourceRules.BindingOwnership(owner); if (ownership != null) throw new InvalidOperationException(ownership);
             using (var backend = AudioBackends.Create(configuration.BackendId)) { string error = backend.Validate(configuration, listener); if (error != null) throw new InvalidOperationException(error); }
             var binding = owner.GetComponent<AudioBootstrapBinding>() ?? Undo.AddComponent<AudioBootstrapBinding>(owner); Undo.RecordObject(binding, "Configure Audio bootstrap");
             if (binding.Listener && binding.Listener != listener) binding.BackendListeners = (binding.BackendListeners ?? Array.Empty<Component>()).Concat(new[] { binding.Listener }).Distinct().ToArray();

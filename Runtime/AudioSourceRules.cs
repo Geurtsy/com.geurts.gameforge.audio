@@ -1,0 +1,106 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Linq;
+using Geurts.GameForge.God;
+using UnityEngine;
+namespace Geurts.GameForge.Audio
+{
+    /// <summary>Immutable shared source finding; it never loads audio, repairs data or logs.</summary>
+    public sealed class AudioSourceIssue
+    {
+        public string Section { get; }
+        public string Field { get; }
+        public string Message { get; }
+        public AudioSourceIssue(string section, string field, string message) { Section = section; Field = field; Message = message; }
+    }
+    /// <summary>Collected read-only source rules shared by authoring and existing fail-first runtime APIs.</summary>
+    public static class AudioSourceRules
+    {
+        /// <summary>Existing interface-cue admission, shared without executing a cue.</summary>
+        public static bool InterfaceCue(AudioSoundDefinition sound) => sound && sound.Category == FORGE_AUDIO_CATEGORY.INTERFACE && !sound.Loop && !sound.Spatial;
+        /// <summary>Existing zone identity admission; ordinal uniqueness depends on the loaded owner context.</summary>
+        public static bool ZoneIdentity(string id) => !string.IsNullOrWhiteSpace(id);
+        /// <summary>Checks the authored loaded binding owner before any shared service resource is acquired.</summary>
+        public static string BindingOwnership(GameObject owner)
+        {
+            if (!owner || !owner.scene.IsValid() || !owner.scene.isLoaded) return "Select an Audio binding owner in the loaded ordinary bootstrap scene.";
+            try { return owner.scene == ForgeBootstrap.RequireOwnershipScene() ? null : "Audio binding must belong to the retained ordinary bootstrap scene. Existing content was retained; move the intended binding explicitly with Undo before starting Audio."; }
+            catch (InvalidOperationException error) { return error.Message; }
+        }
+        private static ReadOnlyCollection<AudioSourceIssue> Freeze(List<AudioSourceIssue> issues) => issues.AsReadOnly();
+        public static string First(IEnumerable<AudioSourceIssue> issues) => issues.FirstOrDefault()?.Message;
+        /// <summary>Checks common sound identity and limits independently of selected native backend.</summary>
+        public static IReadOnlyList<AudioSourceIssue> Sound(AudioSoundDefinition sound)
+        {
+            var issues = new List<AudioSourceIssue>();
+            if (!sound) { issues.Add(new AudioSourceIssue("Sound", "Sound", "Select a sound definition.")); return Freeze(issues); }
+            if (string.IsNullOrWhiteSpace(sound.Id) || sound.Id != sound.Id.Trim()) issues.Add(new AudioSourceIssue("Identity", "Id", "Assign a stable sound ID without surrounding spaces."));
+            if (!Enum.IsDefined(typeof(AUDIO_PLAYBACK_MODE), sound.Mode) || !AudioValidation.Category(sound.Category) || sound.Category == FORGE_AUDIO_CATEGORY.MASTER) issues.Add(new AudioSourceIssue("Playback", "Mode / Category", "Choose a valid playback mode and content category."));
+            if (!AudioValidation.Gain(sound.Gain) || sound.ConcurrentLimit < 1 || sound.ConcurrentLimit > 256) issues.Add(new AudioSourceIssue("Playback", "Gain / ConcurrentLimit", "Gain or voice limit is invalid."));
+            if (sound.Parameters == null || sound.BackendAssignments == null) issues.Add(new AudioSourceIssue("Backend assignments", "Parameters / BackendAssignments", "Assignment and parameter lists cannot be null."));
+            if (sound.Parameters != null) for (int i = 0; i < sound.Parameters.Length; i++)
+            {
+                var parameter = sound.Parameters[i];
+                if (string.IsNullOrWhiteSpace(parameter.Name) || !AudioValidation.Finite(parameter.Value) || !Enum.IsDefined(typeof(AUDIO_PARAMETER_VALUE_KIND), parameter.Kind) || (parameter.Kind == AUDIO_PARAMETER_VALUE_KIND.LABEL && string.IsNullOrEmpty(parameter.Label))) issues.Add(new AudioSourceIssue("Backend assignments", "Parameters[" + i + "]", "Use finite parameter values or exact labels with valid names."));
+                for (int j = 0; j < i; j++) if (sound.Parameters[j].Name == parameter.Name) { issues.Add(new AudioSourceIssue("Backend assignments", "Parameters[" + i + "]", "Duplicate parameter: " + parameter.Name)); break; }
+            }
+            return Freeze(issues);
+        }
+        /// <summary>Checks every library entry without constructing, caching or changing its authored lookup.</summary>
+        public static IReadOnlyList<AudioSourceIssue> Library(SoundLibrary library)
+        {
+            var issues = new List<AudioSourceIssue>();
+            if (!library) { issues.Add(new AudioSourceIssue("Library", "Library", "Assign a sound library.")); return Freeze(issues); }
+            if (library.Sounds == null) { issues.Add(new AudioSourceIssue("Library", "Sounds", "Sound list is null.")); return Freeze(issues); }
+            var ids = new HashSet<string>(StringComparer.Ordinal);
+            for (int i = 0; i < library.Sounds.Length; i++)
+            {
+                var sound = library.Sounds[i];
+                if (!sound) { issues.Add(new AudioSourceIssue("Library", "Sounds[" + i + "]", "Library contains a missing sound.")); continue; }
+                var source = Sound(sound);
+                foreach (var issue in source) issues.Add(new AudioSourceIssue("Library", "Sounds[" + i + "] / " + issue.Field, issue.Message));
+                // Existing TryBuild admits identities only after their common sound checks pass.
+                if (source.Count == 0 && !ids.Add(sound.Id)) issues.Add(new AudioSourceIssue("Library", "Sounds[" + i + "]", "Duplicate sound ID: " + sound.Id));
+            }
+            return Freeze(issues);
+        }
+        /// <summary>Checks project fields and every referenced common library entry without backend initialization.</summary>
+        public static IReadOnlyList<AudioSourceIssue> Project(AudioProjectConfiguration configuration)
+        {
+            var issues = new List<AudioSourceIssue>();
+            if (!configuration) { issues.Add(new AudioSourceIssue("Configuration", "Project", "Select an Audio configuration.")); return Freeze(issues); }
+            issues.AddRange(Library(configuration.Library));
+            if (configuration.ManagedCapacity < 1 || configuration.ManagedCapacity > 256 || !AudioValidation.Finite(configuration.PreparationTimeout) || configuration.PreparationTimeout <= 0) issues.Add(new AudioSourceIssue("Runtime policy", "ManagedCapacity / PreparationTimeout", "Capacity or preparation deadline is invalid."));
+            if (configuration.BackendConfigurations == null) issues.Add(new AudioSourceIssue("Backend", "BackendConfigurations", "Backend configuration list cannot be null."));
+            if (configuration.DefaultAmbience && (configuration.DefaultAmbience.Category != FORGE_AUDIO_CATEGORY.AMBIENCE || configuration.DefaultAmbience.Spatial || !configuration.DefaultAmbience.Loop)) issues.Add(new AudioSourceIssue("Ambience", "DefaultAmbience", "Default ambience needs a 2D ambience loop."));
+            return Freeze(issues);
+        }
+        /// <summary>Checks Unity source capabilities and listener binding; no native voice or audio data is created.</summary>
+        public static IReadOnlyList<AudioSourceIssue> Unity(AudioProjectConfiguration configuration, Component listener)
+        {
+            var issues = new List<AudioSourceIssue>(Project(configuration));
+            if (!configuration) return Freeze(issues);
+            if (!(listener is AudioListener unityListener) || !unityListener.isActiveAndEnabled) issues.Add(new AudioSourceIssue("Binding", "Listener", "Assign an enabled Unity AudioListener to this backend's bootstrap binding."));
+            if (configuration.DialogueDuckSnapshot) issues.Add(new AudioSourceIssue("Ambience", "DialogueDuckSnapshot", "Unity has no FMOD snapshot equivalent. Retain the snapshot assignment and use FMOD, or explicitly clear this optional selection before choosing Unity."));
+            if (configuration.Library && configuration.Library.Sounds != null) foreach (var sound in configuration.Library.Sounds)
+            {
+                if (!sound) continue;
+                if (!sound.Clip) issues.Add(new AudioSourceIssue("Unity source", "Clip / " + sound.Id, "Assign a Unity AudioClip to '" + sound.Id + "'. Its FMOD assignment was retained and cannot be used as a clip."));
+                if (!AudioValidation.Finite(sound.MinimumDistance) || !AudioValidation.Finite(sound.MaximumDistance) || sound.MinimumDistance < 0 || sound.MaximumDistance <= sound.MinimumDistance) issues.Add(new AudioSourceIssue("Unity source", "Distances / " + sound.Id, "Fix Unity spatial distances for '" + sound.Id + "'."));
+                if (sound.Parameters != null && sound.Parameters.Length != 0) issues.Add(new AudioSourceIssue("Backend assignments", "Parameters / " + sound.Id, "'" + sound.Id + "' has FMOD parameter defaults. Unity cannot apply these; choose FMOD or move its defaults to the separate FMOD assignment."));
+            }
+            return Freeze(issues);
+        }
+        /// <summary>Existing dialogue admission, collected without queueing, rendering or playing a line.</summary>
+        public static IReadOnlyList<AudioSourceIssue> Dialogue(DialogueLineDefinition line)
+        {
+            var issues = new List<AudioSourceIssue>();
+            if (!line) { issues.Add(new AudioSourceIssue("Line", "Line", "Select a dialogue line.")); return Freeze(issues); }
+            if (!line.Sound || line.Sound.Validate() != null || line.Sound.Loop || line.Sound.Category != FORGE_AUDIO_CATEGORY.DIALOGUE) issues.Add(new AudioSourceIssue("Line", "Sound", "Select a valid Dialogue one-shot."));
+            if (string.IsNullOrWhiteSpace(line.Channel) || line.Channel.Length > 64 || !Enum.IsDefined(typeof(AUDIO_DIALOGUE_POLICY), line.Policy)) issues.Add(new AudioSourceIssue("Channel", "Channel / Policy", "Choose a channel of 1 to 64 characters and a valid admission policy."));
+            return Freeze(issues);
+        }
+    }
+}

@@ -1,6 +1,6 @@
 {
   "name": "com.geurts.gameforge.audio",
-  "version": "0.6.3",
+  "version": "0.7.0",
   "displayName": "Geurts Game Forge Audio",
   "description": "Shared owned audio with Unity clips by default and an explicit optional FMOD integration. Requires separately licensed Odin Inspector and Quantum Console.",
   "unity": "6000.6",
@@ -17,7 +17,7 @@
   "changelogUrl": "https://github.com/Geurtsy/com.geurts.gameforge.audio/blob/main/CHANGELOG.md",
   "dependencies": {
     "com.unity.nuget.newtonsoft-json": "3.2.2",
-    "com.geurts.gameforge.god": "0.27.0",
+    "com.geurts.gameforge.god": "0.33.0",
     "com.unity.modules.uielements": "1.0.0",
     "com.unity.modules.physics": "1.0.0",
     "com.unity.modules.audio": "1.0.0"

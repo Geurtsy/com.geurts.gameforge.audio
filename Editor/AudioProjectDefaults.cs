@@ -21,6 +21,17 @@ namespace Geurts.GameForge.Audio.Editor
             if (value != null && !(value is JObject)) throw new InvalidDataException("Shared audioDefaults must be an object.");
             return (JObject)(value?.DeepClone() ?? new JObject());
         }
+        /// <summary>Existing Save admission inspected without writing, replacing snapshots or repairing data.</summary>
+        public static string ValidateSave(JObject expected, float[] volumes, bool[] muted)
+        {
+            if (expected == null || volumes == null || muted == null || volumes.Length != 6 || muted.Length != 6) return "Six explicit category defaults are required.";
+            if (!ValidVolumes(volumes)) return "Default volumes must be finite values from zero to one.";
+            var current = Read();
+            if (!JToken.DeepEquals(current, expected)) return "Shared defaults changed since opening. Reload defaults explicitly before applying your edits.";
+            for (int i = 0; i < 6; i++) if (current[((FORGE_AUDIO_CATEGORY)i).ToString()] != null && !(current[((FORGE_AUDIO_CATEGORY)i).ToString()] is JObject)) return "Malformed category defaults were retained.";
+            return null;
+        }
+        private static bool ValidVolumes(float[] volumes) { foreach (float value in volumes) if (!AudioValidation.Finite(value) || value < 0 || value > 1) return false; return true; }
         /// <summary>Reads the explicit optional pooling setup without writing or initialising FMOD.</summary>
         public static bool ReadFmodPoolingEnabled()
         {
@@ -44,7 +55,7 @@ namespace Geurts.GameForge.Audio.Editor
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Shared defaults are edited only in Edit Mode.");
             if (expected == null || volumes == null || muted == null || volumes.Length != 6 || muted.Length != 6) throw new ArgumentException("Six explicit category defaults are required.");
-            foreach (float value in volumes) if (!AudioValidation.Finite(value) || value < 0 || value > 1) throw new ArgumentException("Default volumes must be finite values from zero to one.");
+            if (!ValidVolumes(volumes)) throw new ArgumentException("Default volumes must be finite values from zero to one.");
             var payload = Payload(); var current = payload["audioDefaults"] as JObject ?? new JObject();
             if (payload["audioDefaults"] != null && !(payload["audioDefaults"] is JObject)) throw new InvalidDataException("Malformed shared defaults were retained.");
             if (!JToken.DeepEquals(current, expected)) throw new InvalidOperationException("Shared defaults changed since opening. Reopen the Audio window before applying your edits.");

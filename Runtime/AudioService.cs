@@ -103,6 +103,8 @@ namespace Geurts.GameForge.Audio
             if (!Application.isPlaying) return Result(FORGE_AUDIO_STATUS.AUDIO_NOT_READY, "Audio binding requires Play Mode.");
             if (_cleanupFailed) return Result(FORGE_AUDIO_STATUS.NATIVE_FAILURE, "Previous backend cleanup failed. Restart Audio after resolving the reported native error before acquiring new playback.");
             if (!owner || !owner.Project) return Result(FORGE_AUDIO_STATUS.INVALID_CONFIGURATION, "Assign an Audio Project Definition.");
+            string ownership = AudioSourceRules.BindingOwnership(owner.gameObject);
+            if (ownership != null) return Result(FORGE_AUDIO_STATUS.INVALID_CONFIGURATION, ownership);
             if (_binding) return _binding == owner ? Result(FORGE_AUDIO_STATUS.ACCEPTED) : Result(FORGE_AUDIO_STATUS.INVALID_CONFIGURATION, "Audio is already bound by " + _binding.name + "; rejected " + owner.name + ".");
             IAudioBackend backend;
             try { backend = AudioBackends.Create(owner.Project.BackendId); }
@@ -114,9 +116,12 @@ namespace Geurts.GameForge.Audio
 
         private ForgeAudioResult BeginBinding(AudioBootstrapBinding owner, IAudioBackend backend)
         {
+            GameObject host = null;
+            try
+            {
             _binding = owner; _project = owner.Project; _backend = backend; _activeListener = backend.ResolveListener(owner.Listener, owner.BackendListeners); BindingRevision++; LastError = string.Empty;
             _project.Library.TryBuild(out _library, out _);
-            var host = new GameObject("audio_runtime") { hideFlags = HideFlags.DontSave };
+            host = ForgeBootstrap.CreateRuntimeHost("CTRL_Audio_Runtime"); host.hideFlags = HideFlags.DontSave;
             host.transform.SetParent(owner.transform, false);
             _driver = host.AddComponent<AudioDriver>(); _driver.Service = this;
             Music = new MusicController(this, _driver);
@@ -125,6 +130,14 @@ namespace Geurts.GameForge.Audio
             _preparation = new CancellationTokenSource();
             SetState(FORGE_AUDIO_STATE.INITIALISING); _ = Prepare(_preparation.Token);
             return Result(FORGE_AUDIO_STATUS.ACCEPTED);
+            }
+            catch (Exception error)
+            {
+                // If adding the driver failed, the host is not yet tracked by ReleaseContent.
+                if (host && !_driver) UnityEngine.Object.Destroy(host);
+                ReleaseContent(); LastError = error.Message; SetState(FORGE_AUDIO_STATE.FAILED); LogFailure("Audio binding", error);
+                return Result(FORGE_AUDIO_STATUS.NATIVE_FAILURE, error.Message);
+            }
         }
 
         private async Task Prepare(CancellationToken token)
@@ -148,6 +161,8 @@ namespace Geurts.GameForge.Audio
         {
             CheckThread();
             if (!_binding || State != FORGE_AUDIO_STATE.READY) return Result(FORGE_AUDIO_STATUS.AUDIO_NOT_READY);
+            string ownership = AudioSourceRules.BindingOwnership(_binding.gameObject);
+            if (ownership != null) return Result(FORGE_AUDIO_STATUS.INVALID_CONFIGURATION, ownership);
             if (id == BackendId) return Result(FORGE_AUDIO_STATUS.ACCEPTED);
             IAudioBackend candidate;
             try { candidate = AudioBackends.Create(id); }

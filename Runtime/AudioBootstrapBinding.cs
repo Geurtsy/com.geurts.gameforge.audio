@@ -10,8 +10,11 @@ namespace Geurts.GameForge.Audio
     public sealed class AudioBootstrapBinding : MonoBehaviour
     {
         private static readonly List<AudioBootstrapBinding> _bindings = new List<AudioBootstrapBinding>();
+        [ForgeSection("Binding"), BoxGroup("Binding/Values")]
         [Required] public AudioProjectConfiguration Project;
+        [ForgeSection("Binding"), BoxGroup("Binding/Values")]
         [Required, InfoBox("Select the single local listener for the selected backend. Two-dimensional sounds remain usable without one.")] public Component Listener;
+        [ForgeSection("Binding"), BoxGroup("Binding/Values")]
         [Tooltip("Explicit alternative backend listeners retained when switching. Audio never creates or deletes listeners.")] public Component[] BackendListeners = System.Array.Empty<Component>();
         private void OnEnable()
         {

@@ -1,20 +1,29 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using Sirenix.OdinInspector;
+using Geurts.GameForge.God;
 using UnityEngine;
 namespace Geurts.GameForge.Audio
 {
     /// <summary>Shared configuration. Empty new configurations select Unity; legacy FMOD subclasses retain FMOD.</summary>
-    [CreateAssetMenu(menuName = "Geurts Game Forge/Audio/Unity Configuration")]
+    [CreateAssetMenu(menuName = "Geurts Game Forge/Audio/Unity Configuration", fileName = "DATA_Audio_UnityConfiguration")]
     public class AudioProjectConfiguration : ScriptableObject
     {
+        [ForgeSection("Backend"), BoxGroup("Backend/Values")]
         [SerializeField, ReadOnly, Tooltip("Explicit backend selection. Empty legacy FMOD assets retain FMOD.")] private string backendId;
+        [ForgeSection("Library"), BoxGroup("Library/Values")]
         [Required, Tooltip("Shared sound identities and separate backend assignments.")] public SoundLibrary Library;
+        [ForgeSection("Runtime policy"), BoxGroup("Runtime policy/Values")]
         [Range(1, 256), Tooltip("Maximum owned voices.")] public int ManagedCapacity = 256;
+        [ForgeSection("Runtime policy"), BoxGroup("Runtime policy/Values")]
         [MinValue(.1f), Tooltip("Backend preparation deadline in seconds.")] public float PreparationTimeout = 15;
+        [ForgeSection("Runtime policy"), BoxGroup("Runtime policy/Values")]
         [Tooltip("Temporary local focus envelope; never changes global listener settings.")] public bool MuteWhenUnfocused = true;
+        [ForgeSection("Ambience"), BoxGroup("Ambience/Values")]
         [Tooltip("Optional two-dimensional ambience loop.")] public AudioSoundDefinition DefaultAmbience;
+        [ForgeSection("Ambience"), BoxGroup("Ambience/Values")]
         [Tooltip("Optional FMOD snapshot. Unity has no equivalent and rejects this assignment.")] public AudioSoundDefinition DialogueDuckSnapshot;
+        [ForgeSection("Backend"), BoxGroup("Backend/Values")]
         [Tooltip("Optional backend-specific configuration assets. Switching retains these references.")] public ScriptableObject[] BackendConfigurations = Array.Empty<ScriptableObject>();
         protected virtual string LegacyBackend => AudioBackends.UnityId;
         public string BackendId => string.IsNullOrEmpty(backendId) ? LegacyBackend : backendId;
@@ -23,14 +32,6 @@ namespace Geurts.GameForge.Audio
         /// <summary>Checks shared configuration without loading native content.</summary>
         public virtual string Validate() => ValidateShared();
         /// <summary>Checks shared configuration independently of the chosen backend.</summary>
-        public string ValidateShared()
-        {
-            if (!Library) return "Assign a sound library.";
-            if (!Library.TryBuild(out _, out string error)) return error;
-            if (ManagedCapacity < 1 || ManagedCapacity > 256 || !AudioValidation.Finite(PreparationTimeout) || PreparationTimeout <= 0) return "Capacity or preparation deadline is invalid.";
-            if (BackendConfigurations == null) return "Backend configuration list cannot be null.";
-            if (DefaultAmbience && (DefaultAmbience.Category != Geurts.GameForge.God.FORGE_AUDIO_CATEGORY.AMBIENCE || DefaultAmbience.Spatial || !DefaultAmbience.Loop)) return "Default ambience needs a 2D ambience loop.";
-            return null;
-        }
+        public string ValidateShared() => AudioSourceRules.First(AudioSourceRules.Project(this));
     }
 }

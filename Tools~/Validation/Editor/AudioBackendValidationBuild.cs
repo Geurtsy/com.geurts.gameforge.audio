@@ -38,6 +38,8 @@ public static class AudioBackendValidationBuild
         if (previous) { EditorUtility.CopySerialized(definition, previous); UnityEngine.Object.DestroyImmediate(definition); definition = previous; EditorUtility.SetDirty(definition); } else AssetDatabase.CreateAsset(definition, folder + "/audio_pool.asset");
         AssetDatabase.SaveAssets(); AssetDatabase.ImportAsset(folder + "/audio_pool.asset", ImportAssetOptions.ForceSynchronousImport);
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); var probe = new GameObject("audio_validation_probe", typeof(AudioBackendProbe)).GetComponent<AudioBackendProbe>();
+        var bootstrap = new GameObject("CTRL_Audio_ValidationBootstrap").AddComponent<ForgeBootstrap>();
+        var bootstrapState = new SerializedObject(bootstrap); bootstrapState.FindProperty("_loadOnStart").boolValue = false; bootstrapState.ApplyModifiedPropertiesWithoutUndo();
         var referencedDefinition = AssetDatabase.LoadAssetAtPath<ObjectPoolObject>(folder + "/audio_pool.asset"); if (!referencedDefinition) throw new InvalidOperationException("Fixture pool asset did not import.");
         var probeState = new SerializedObject(probe); probeState.FindProperty("_poolDefinition").objectReferenceValue = referencedDefinition; probeState.ApplyModifiedPropertiesWithoutUndo();
 #if GEURTS_AUDIO_FMOD_VALIDATION

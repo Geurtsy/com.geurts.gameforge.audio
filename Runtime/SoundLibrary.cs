@@ -2,13 +2,15 @@
 using System;
 using System.Collections.Generic;
 using Sirenix.OdinInspector;
+using Geurts.GameForge.God;
 using UnityEngine;
 
 namespace Geurts.GameForge.Audio
 {
-    [CreateAssetMenu(menuName = "Geurts Game Forge/Audio/Sound Library")]
+    [CreateAssetMenu(menuName = "Geurts Game Forge/Audio/Sound Library", fileName = "DATA_Audio_SoundLibrary")]
     public sealed class SoundLibrary : ScriptableObject
     {
+        [ForgeSection("Library"), BoxGroup("Library/Values")]
         [Searchable, ListDrawerSettings(ShowIndexLabels = false)] public AudioSoundDefinition[] Sounds = Array.Empty<AudioSoundDefinition>();
         /// <summary>Builds one ordinal lookup per binding. Invalid content never silently wins.</summary>
         public bool TryBuild(out Dictionary<string, AudioSoundDefinition> lookup, out string error)
