@@ -30,7 +30,7 @@ public static class AudioBackendValidationBuild
         EditorUtility.SetDirty(settings);
         FMODUnity.EventManager.RefreshBanks();
 #endif
-        Directory.CreateDirectory(Path.Combine(Application.dataPath, "_Project/Testing/Audio"));
+        Directory.CreateDirectory(Path.Combine(Application.dataPath, "_Project/Data/Audio/Validation")); Directory.CreateDirectory(Path.Combine(Application.dataPath, "_Project/Scenes/Test")); AssetDatabase.Refresh();
         const string folder = "Assets/_Project/Data/Audio/Validation";
         var prefabSource = new GameObject("PROP_Audio_PoolValidation"); var completion = prefabSource.AddComponent<AudioPoolCompletion>();
         var prefab = PrefabUtility.SaveAsPrefabAsset(prefabSource, folder + "/PROP_Audio_PoolValidation.prefab"); UnityEngine.Object.DestroyImmediate(prefabSource);
