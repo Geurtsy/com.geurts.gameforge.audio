@@ -118,14 +118,18 @@ namespace Geurts.GameForge.Audio.Editor
             var fmod = Section(_setupView, "FMOD integration", "Optional · licensed FMOD for Unity 2.03.14", "audio_fmod_integration", _configuration != null && _configuration.BackendId == AudioBackends.FmodId);
             Callout(fmod, "1 · Import the licensed vendor", "Choose your FMOD for Unity 2.03.14 .unitypackage below. Installation is explicit and Unity audio stays available without it.");
 
-            Button(fmod, "Import licensed FMOD Unity package…", () =>
+            var importVendor = Button(fmod, "Import licensed FMOD Unity package…", () =>
             {
                 string path = EditorUtility.OpenFilePanel("Choose licensed FMOD Unity 2.03.14 package", string.Empty, "unitypackage");
                 if (!string.IsNullOrEmpty(path)) AssetDatabase.ImportPackage(path, true);
             });
             Callout(fmod, "2 · Install Audio's FMOD integration", "After Unity finishes importing the vendor, install the optional integration. God manages the package operation. Use the standalone Audio window for package installation; God's embedded view hides package actions. Installation does not change your selected backend.");
             var install = Button(fmod, "Install optional FMOD integration", () => AudioSetup.InstallFmod());
-            install.AddToClassList("forge-package-management");
+            importVendor.AddToClassList("forge-package-management"); install.AddToClassList("forge-package-management");
+            // God creates its independent owner with HideAndDontSave. Retain that context across
+            // configuration/reload rebuilds so a rebuilt view cannot restore package operations.
+            if ((hideFlags & HideFlags.HideAndDontSave) == HideFlags.HideAndDontSave)
+            { importVendor.RemoveFromHierarchy(); install.RemoveFromHierarchy(); }
             Callout(fmod, "3 · Prepare content, then select FMOD", "Use the FMOD setup below to verify banks and bind your project with a StudioListener. Existing FMOD projects retain their selection. For another configuration, explicitly select FMOD above after its assignments validate.");
             var installedPanel = TypeCache.GetTypesDerivedFrom<IAudioEditorPanel>().FirstOrDefault(type => !type.IsAbstract && type.GetConstructor(Type.EmptyTypes) != null);
             if (installedPanel != null) { _panel = (IAudioEditorPanel)Activator.CreateInstance(installedPanel); var panelRoot = new VisualElement { name = "audio_fmod_setup" }; fmod.Add(panelRoot); _panel.Build(panelRoot, this); }

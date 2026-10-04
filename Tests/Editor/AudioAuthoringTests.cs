@@ -79,6 +79,23 @@ namespace Geurts.GameForge.Audio.Tests
             }
             finally { Object.DestroyImmediate(window); Object.DestroyImmediate(listenerOwner); Object.DestroyImmediate(project); Object.DestroyImmediate(library); Object.DestroyImmediate(sound); }
         }
+        [Test] public void EmbeddedOwnerRebuildCannotRestorePackageOperationsAndStandaloneKeepsThem()
+        {
+            var embedded = ScriptableObject.CreateInstance<AudioWindow>(); var standalone = ScriptableObject.CreateInstance<AudioWindow>();
+            try
+            {
+                embedded.hideFlags = HideFlags.HideAndDontSave;
+                embedded.CreateGUI(); standalone.CreateGUI();
+                Assert.That(embedded.rootVisualElement.Query<VisualElement>(className: "forge-package-management").ToList(), Is.Empty);
+                Assert.That(standalone.rootVisualElement.Query<VisualElement>(className: "forge-package-management").ToList().Count, Is.EqualTo(2));
+                var oldCaches = ((IEnumerable)Field(embedded, "_validation")).Cast<ForgeAuthoringValidation>().ToArray();
+                embedded.CreateGUI();
+                Assert.That(embedded.rootVisualElement.Query<VisualElement>(className: "forge-package-management").ToList(), Is.Empty);
+                Assert.Throws<ObjectDisposedException>(() => oldCaches[0].Refresh());
+                Assert.That(standalone.rootVisualElement.Query<VisualElement>(className: "forge-package-management").ToList().Count, Is.EqualTo(2));
+            }
+            finally { Object.DestroyImmediate(embedded); Object.DestroyImmediate(standalone); }
+        }
         [Test] public void RelevantUndoCorrectsCachedOwnerFindingsAndMultipleSelectionsKeepNames()
         {
             var first = new GameObject("AUD_Audio_FirstOwner"); var second = new GameObject("AUD_Audio_SecondOwner"); var sound = ScriptableObject.CreateInstance<AudioSoundDefinition>(); UnityEditor.Editor editor = null;
