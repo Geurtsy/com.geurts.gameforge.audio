@@ -1,95 +1,67 @@
-# Audio runtime API 0.3.0
+# Audio runtime API 0.7.0
 
-All calls run on Unity's main thread. God is the only mandatory Geurts brick. Resolve optional contracts again when the registry/capability changes; do not keep a stopped provider as if it were available. The service's state is independent of God's Running registration state.
+All playback calls require Unity's main thread. God 0.33.0 is the sole mandatory Geurts brick. Audio starts without acquired backend resources; Running registration does not certify a configured, Ready service. Resolve optional capabilities after registry changes and never retain a stopped provider.
 
 ## Optional consumers
 
-```csharp
-using Geurts.GameForge.God;
+Use God's IForgeAudioPlayback facade for optional one-shot consumers without an Audio or FMOD assembly reference. Resolve it with BrickHost.Current.TryGet<IForgeAudioPlayback>, then call PlayOneShot(new ForgeAudioRequest("button_click", "menu_confirm")). Inspect Accepted and Status; admission is not proof of audible output. Definitions must be in the bound SoundLibrary. Identifiers are ordinal and case sensitive; new authored IDs use lower_snake_case, while existing IDs remain intact. Accepted facade one-shots stay service-owned after their originating view closes.
 
-if (BrickHost.Current != null &&
-    BrickHost.Current.TryGet<IForgeAudioPlayback>(out var audio))
-{
-    ForgeAudioResult result = audio.PlayOneShot(
-        new ForgeAudioRequest("Interface.Confirm", "menu-confirm"));
-    // Inspect result.Accepted / Status. Acceptance is not proof of audible output.
-}
-```
+## Binding and preparation
 
-Identifiers are ordinal and case sensitive. The shared facade accepts one-shots only. Accepted shared one-shots remain owned by Audio after a view closes. The same definition must be in the bound SoundLibrary. FMOD event GUIDs, rather than guessed paths, determine native identity.
+AudioBootstrapBinding.Project accepts AudioProjectConfiguration; Listener accepts the selected backend's compatible Component. Unity configurations use an enabled AudioListener and AudioClips. Optional native configurations and listeners remain in BackendConfigurations and BackendListeners, resolved only for the selected backend.
 
-## Explicit banks and handles
+The binding owner must be in the loaded ordinary bootstrap returned by ForgeBootstrap.RequireOwnershipScene(). Content-scene owners reject before backend acquisition or runtime-host creation. Audio's controller and voice objects stay in that bootstrap without first-party DontDestroyOnLoad. Asset/scene identities and saves remain explicit. Unloading the bootstrap releases owned playback.
 
-```csharp
-using System.Threading;
-using System.Threading.Tasks;
-using Geurts.GameForge.Audio;
-using Geurts.GameForge.God;
-using UnityEngine;
+Use AudioService.Current.PrepareSoundAsync(AudioSoundDefinition, cancellation) and retain its disposable preparation interest while needed. Call TryPlay(sound, new AudioPlayRequest { Owner = owner, Attachment = owner.transform, Gain = 1, OwnerLimit = 4 }, out AudioHandle handle). Accepted voices retain their own resource interests after the caller's preparation lease closes. TryPlay never implicitly prepares missing content. Native IO may occur synchronously at explicit preparation; awaiting readiness does not promise nonblocking native IO. Cancellation releases only the caller's interest.
 
-public static class PreparedAudioExample
-{
-    public static async Task<ForgeAudioResult> Play(
-        SoundDefinition sound, GameObject owner, CancellationToken cancellation)
-    {
-        AudioService audio = AudioService.Current;
-        if (audio == null) return new ForgeAudioResult(FORGE_AUDIO_STATUS.AUDIO_UNAVAILABLE);
-        using (AudioBankLease prepared = await audio.AcquireBankGroupAsync(sound.BankGroup, cancellation))
-        {
-            return audio.TryPlay(sound, new AudioPlayRequest {
-                Owner = owner, Attachment = owner.transform,
-                HasPosition = true, Position = owner.transform.position,
-                Gain = 1, OwnerLimit = sound.Loop ? 1 : 4
-            }, out AudioHandle handle);
-        }
-    }
-}
-```
+TryStop, TryPause, TrySetVolume, numeric/exact-label TrySetParameter and IsActive validate service and slot generations. Stale handles cannot control replacement voices. TryStop(handle, true) requests immediate owned release; authored fade behavior depends on the backend. Owner/scene release, binding loss, backend replacement and shutdown release owned resources. Completion observers cannot prevent cleanup.
 
-The native instance retains its own bank interest after the preparation lease is released. Metadata IO occurs synchronously at the explicit preparation boundary; the asynchronous method waits for sample readiness and does not promise nonblocking native IO. Cancellation releases only the caller's interest. `TryPlay` never implicitly loads banks.
+The service preallocates 256 managed slots; configurations can select a smaller capacity. Default definition capacity is 16; emitters default to four one-shots or one loop. Overflow rejects the newest request. Definition, emitter, request and transition gains remain separate, including valid zero gain. Collected source rules retain runtime first-failure admission contracts without repair or playback.
 
-Keep the returned handle when subsequent control is required. `TryStop(handle)` allows authored fadeout; `TryStop(handle, true)` releases immediately. `TryPause`, `TrySetVolume`, numeric/exact-label `TrySetParameter` and `IsActive` validate the service and slot generation. Old handles cannot control a reused slot. Completion is normally observed on the 50 ms maintenance interval plus frame scheduling; immediate owner/service cleanup completes synchronously. Callback failures are isolated from cleanup.
+## Backends and native API migration
 
-The 256 preallocated managed slots include loops, fading transitions, one-shots and snapshots. Default per-definition capacity is 16; emitters allow four one-shots or one loop. Overflow rejects the newest request. Definition gain, emitter multiplier, request multiplier and transition envelope remain separate. Zero is a real value.
+New common configurations select AudioBackends.UnityId (unity_audio). Source selection is explicit outside Play, validates before saving and retains alternative assignments. SwitchBackend(id) is runtime-only: source rejection retains existing playback; accepted replacement stops owned resources before initializing one candidate. Native initialization failure reports failure without silent fallback. Saved asset selection is unchanged.
 
-Local parameter metadata is cached for a loaded-bank lifetime. Unknown, duplicate, automatic, read-only, global, non-finite, fractional discrete, out-of-range and wrong-label local parameters reject before playback. Global numeric/label setters are separate explicit APIs. Releasing banks invalidates metadata caches.
+Unity uses owned AudioSources/AudioClips and optional AudioMixer routing. It multiplies master/category/local gains and clamps final source volume to one. It never changes global AudioListener volume/pause or exposed mixer parameters. Native local/global parameters and snapshots reject explicitly. Stop has no authored FMOD fade. Clip Inspector audition is available in Edit Mode; runtime playback requires Play.
 
-## Category behavior
+FMOD-specific SoundDefinition, AudioProjectDefinition, AudioBankGroup, AudioBankLease and native bank extension methods live in the optional Geurts.GameForge.Audio.FMOD assembly under Integrations~/FMOD. They require the separately licensed supported vendor and built banks. Existing native script GUIDs/types remain assignable to common base classes. Direct native consumers must reference the optional assembly; core consumers do not need it. Event GUIDs, built spatial/loop metadata and exact parameters govern admission. Unknown, duplicate, automatic, read-only, global, nonfinite, fractional discrete, out-of-range and wrong-label local parameters reject before playback; global setters are separate explicit APIs. Releasing banks invalidates metadata caches.
 
-`Music.PlayCue(sound)` and `Ambience.Play(sound)` prepare incoming banks before replacing the current cue. They use at most two active/fading layers. New requests replace pending requests; the same active cue does not restart. Music fades over 1.5 seconds, ambience over one second. `Music.PlayCue(sound, authoredTransition: true)` delegates transitions to FMOD instead of adding wrapper fades. `SetIntensity` changes an actual named local parameter.
+The audited FMOD Unity 2.03.14 RuntimeManager internally uses DontDestroyOnLoad without a supported disabling setting found in installed source. This remains a vendor lifetime compatibility gap. First-party bootstrap ownership does not certify vendor compliance. Other vendor versions, listening and physical devices remain unverified.
 
-`AudioAmbienceZone` counts designated-listener colliders, selects highest priority, then ordinal ZoneId, and falls back to Project.DefaultAmbience. It does not select arbitrary cameras. One startup discovery restores registries for reload-disabled operation; normal changes use registrations and bounded maintenance.
+## Controllers and no-code adapters
 
-`DialogueLineDefinition.CreateRequest(owner, attachment)` produces a request with channel, subtitle key and Queue/Reject/Interrupt policy. `Dialogue.Enqueue` preserves submission order while preparing banks. The controller supports at most 16 channel identities per service binding, one playing line and eight queued/preparing lines per channel. Full capacity rejects the newest request, including an interrupt when no preparation slot is free. `CancelOwner` cancels owned queued/preparing/active lines. Started/Completed callbacks carry subtitle keys; Audio implements no conversation logic or subtitle renderer.
+Music.PlayCue and Ambience.Play prepare incoming content before replacing a cue, retain at most two active/fading layers and do not restart an identical active cue. New requests replace pending requests. Wrapper transitions are 1.5 seconds for Music and one second for Ambience. Authored native transitions/intensity require a supporting backend.
 
-Generated content includes an authored `GeurtsDialogueDuck` snapshot: Music -6 dB, Ambience -3 dB, 100 ms attack and 350 ms release. Dialogue takes reference-counted interests; the last speaker releases ducking. Player preference values remain independent. Put the snapshot bank in a prepared group; generated Core does so. `AcquireSnapshot` also supports explicitly authored two-dimensional controlled snapshots.
+AudioAmbienceZone counts designated-listener colliders, selects highest priority then ordinal ZoneId and falls back to Project.DefaultAmbience. It does not select arbitrary cameras. Startup discovery restores registrations with reload disabled; subsequent work uses registrations and bounded maintenance.
 
-`AudioInterfaceBinding` exposes Click, Confirm, Back and optional Hover. Hover is disabled initially. Each cue is throttled to 50 ms per binding. Accepted interface one-shots survive view closure.
+DialogueLineDefinition.CreateRequest supplies channel, subtitle key and Queue/Reject/Interrupt policy. Dialogue.Enqueue retains order while preparing content. A binding supports 16 channel identities, one playing line and eight queued/preparing lines per channel. Full capacity rejects the newest request. CancelOwner releases owned queued/preparing/active lines. Started/Completed expose subtitle keys without implementing conversations or rendering. Authored ducking snapshots require a supporting native backend; Unity does not acquire an unsupported snapshot.
 
-## Mixing and persistence
+AudioInterfaceBinding supplies Click, Confirm, Back and optional Hover. Hover starts disabled; only enabled hover requires a cue. Each cue is throttled to 50 ms per binding. Accepted one-shots survive view closure. AudioEmitter supplies playback events and transient runtime controls. AudioPoolCompletion uses God's optional pool contract with a current exact lease and assigned prepared sound; only natural completion returns a configured object. Pause, waiting, failure and requested stop do not imply natural completion. Loops need explicit return/lifetime policy.
 
-Master starts at 0.8; all five content categories start at 1; mute starts false. `IForgeAudioPreferences` accepts finite normalized values from zero to one. Mute retains the chosen volume. Changes apply immediately; saves coalesce for 500 ms. `SaveState` and `SaveStateChanged` distinguish Pending, Saved and Failed. A failed save does not undo the in-memory mix or cause automatic retry every frame; `Flush` explicitly retries.
+## Mixing, pause and persistence
 
-Shared defaults live in the Audio God record's `audioDefaults` object. The Audio window edits them only in Edit Mode; export them through God's ordinary settings build mechanism. Player values live in `audioPlayerOverrides` under `Application.persistentDataPath/GeurtsGameForge`, including Editor Play. Example category content is `"MUSIC": { "volume": 0.7, "muted": false }`. Unknown JSON fields and the current enabled flag are retained. Malformed records are reported, never silently replaced. Reset removes only owned override keys, exposing the currently loaded defaults. Restart the service after changing project defaults.
+Master defaults to 0.8, all five content categories to one and mute false. IForgeAudioPreferences accepts finite normalized values from zero to one. Mute retains volume. Changes apply immediately; saves coalesce for 500 ms. SaveState and SaveStateChanged distinguish Pending, Saved and Failed. Save failure retains the in-memory mix without retrying every frame; Flush explicitly retries.
 
-`AudioPreferencesBinding` adapts typed UnityEvents to sliders and toggles without a UI package dependency. Connect CurrentVolume/CurrentMuted to controls' silent setters where available; hydration is also guarded against synchronous callback loops. AvailabilityChanged can disable unavailable controls. UI Foundations can wire its typed channels to these same methods; it is not required by Audio.
+Project defaults occupy Audio's audioDefaults object in its God project record. The Defaults workflow saves in Edit Mode using an expected snapshot, preserving foreign keys and enabled state. Configuration changes retain unsaved drafts; Reload discards them explicitly. Stale/malformed records are reported without replacement. Export defaults through God's normal settings build workflow and restart Audio to load changed defaults.
 
-Acquire a pause lease with `AcquirePause(categories)` and dispose only that lease on resume. The default pauses Sound Effects, Ambience and Dialogue; Music and Interface continue. Time scale does not pause audio. Focus loss fades only Audio-owned event instance envelopes over 200 ms and retains the VCA base gains and preferences. `UNITY_SERVER` suppresses native initialization before binding.
+Standalone overrides occupy audioPlayerOverrides under Application.persistentDataPath/GeurtsGameForge, including Editor Play. Reset removes only owned keys. AudioPreferencesBinding connects typed UnityEvents without requiring a UI package; use silent setters where available. Hydration guards synchronous callback loops, and AvailabilityChanged can disable unavailable controls.
 
-For Scene Loading cooperation, prepare the destination's required bank group before allowing gameplay, retain its lease until the owning scene is done, and cancel preparation with the scene operation. Scene unload releases nonpersistent owned instances; Music remains service-owned. Core Audio has no concrete Scene Loading, UI, Settings, Diagnostics, Save or Pooling reference.
+AcquirePause returns an owned disposable lease; its default pauses Sound Effects, Ambience and Dialogue while Music and Interface continue. Dispose only your lease to resume its interest. Time scale does not pause audio. Focus changes affect owned envelopes while retaining category preferences. UNITY_SERVER suppresses backend initialization before binding.
 
-## Inspector and command surfaces
+For optional Scene Loading cooperation, explicitly prepare destination content, retain its interest while needed and cancel it with the operation. Scene unload releases nonpersistent voices; service-owned controller work stays in the bootstrap. Core Audio has no mandatory Scene Loading, UI, Settings, Diagnostics, Save or Object Pooling assembly reference.
 
-Source authoring is disabled during Play for definitions, libraries, projects and bootstrap bindings. Runtime emitter controls are transient. Player preferences are the deliberate persistent exception. Native metadata inspection is silent and explicit; preview owns an independent FMOD system, defaults to 25% gain, allows one audition, times out after 30 seconds and stops on owning surface closure, import, project change, reload or Play transition.
+## Optional Settings
 
-Quantum Console exposes `GeurtsGameForge.Audio.Status`, `ListSounds`, `ListBanks`, `ListActiveSounds`, `Validate` as Developer commands; `SetVolume`, `SetMuted`, `ResetPreferences` as Player commands. Existing God/Diagnostics invocation policy applies; no alternate fallback evaluator or development network port is enabled.
+Audio publishes immutable float descriptors geurts.audio.masterVolume, geurts.audio.musicVolume, geurts.audio.soundEffectsVolume, geurts.audio.ambienceVolume, geurts.audio.interfaceVolume and geurts.audio.dialogueVolume. Each ranges from zero to one, uses the authored default and applies after explicit Apply. Settings owns pending/committed/persisted proposals. Adapters read/apply/restore the selected backend's actual owned category control, checking cancellation, readiness and readback. FMOD reads VCA base gain excluding downstream snapshot modulation; Unity reads its owned mix control.
 
-## Optional Settings integration (0.3.0)
+Construction, registration, Stage, preset selection and hydration do not write mixer state. Readiness refreshes the one provider registration so Settings can apply saved values at its initialization boundary. Registration releases before backend shutdown. While Settings owns the registry, legacy standalone SetVolume/SetMuted/Reset/Flush reject and files remain intact. Arrival/withdrawal preserves the current mix; withdrawal hydrates compatibility values without effects/files. Avoid competing writers. No device-switch, speaker-layout or DSP-reinitialization capability is implied.
 
-Audio publishes six immutable float descriptors through God: `geurts.audio.masterVolume`, `geurts.audio.musicVolume`, `geurts.audio.soundEffectsVolume`, `geurts.audio.ambienceVolume`, `geurts.audio.interfaceVolume` and `geurts.audio.dialogueVolume`. Each ranges from 0 to 1, uses an authored project default and applies after explicit Apply. Generated Settings UI uses sliders. The optional Settings brick owns pending, committed and persisted proposals.
+## Editor and diagnostics
 
-The adapter reads the actual native VCA base gain, the controllable value FMOD `VCA.getVolume(out volume)` returns. It is not an Audio cache and does not report the final snapshot-modulated or focus-attenuated amplitude as a user preference. Apply and Restore validate cancellation, availability, native result and matching readback. Restore uses the actual captured native gain. Stopped services, missing content and invalid native handles remain unavailable.
+Setup, Defaults and Runtime use God's canonical theme and independent read-only caches. Closed headers and inactive tabs expose highest severity with a distinct icon. Common source checks remain separate from native readiness, wiring and listening. Relevant Undo/selection/project/object/reload/context changes invalidate owned evidence. Close/reload/quit release caches and optional panel resources; late creation cannot reacquire them. God's independent hidden view retains package-action suppression after reconstruction, while standalone Audio preserves explicit import/install actions.
 
-Construction, registration, Stage, preset selection and hydration never write mixer state. When native startup banks become READY, Audio refreshes its one provider registration so Settings can activate saved desired values through its explicit initialization boundary. Descriptor identities remain stable and Settings retains pending drafts. Audio owns one capability subscription and one disposable registration, releasing the latter before its backend stops.
+Definitions, libraries, configurations and bindings are disabled for source editing during Play. Runtime emitter/mix operations are transient except explicit preference persistence. Native metadata/audition belongs to the optional integration; its preview is independent, bounded and released on closure and affected project/Play transitions.
 
-While the Settings registry is present, legacy Audio preference SetVolume/SetMuted/Reset/Flush calls reject and standalone preference writes are dormant. Existing standalone files remain untouched. Provider arrival and withdrawal preserve the current native mix; withdrawal hydrates compatibility values without writing effects or files. Later standalone edits may explicitly change and persist them. Do not wire both the legacy preference UI and the Settings controls as competing writers. No voice, audio-device switch, speaker-layout or DSP reinitialization capability is implied.
+Quantum Console offers GeurtsGameForge.Audio.Status, ListSounds, ListBanks, ListActiveSounds and Validate as Developer commands; SetVolume, SetMuted and ResetPreferences as Player commands. Existing God/Diagnostics invocation policy applies, with no alternate evaluator or development network port.
+
+See [current implementation status](ImplementationStatus.md), [authoring evidence](AuthoringValidation.md), [repeatable validation](../Tools~/Validation/README.md) and [historical 0.3 API](History/RuntimeAPI-0.3.0.md).

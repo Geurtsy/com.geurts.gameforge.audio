@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0
+
+- Adopt God0.33.0 cached shared source findings, boxed collapsible Odin/Toolkit authoring and Setup/Defaults/Runtime tabs with visible inactive severity and distinct icons. Retain unsaved defaults across rebuilds, explicit reload/stale-save rejection, reachable Save controls and pinned action/navigation results.
+- Share collected sound/project/Unity/dialogue predicates with existing runtime fail-first APIs; preserve serialized fields, authored IDs, asset GUIDs and playback interfaces. Native readiness, custom event wiring and physical listening remain separate evidence scopes.
+- Reject content-scene Audio binding before backend/host acquisition; create runtime resources in the ordinary retained bootstrap and clean partial failures. Explicit authoring binding uses the same ownership rule; no scene or asset migration runs automatically.
+- Apply Naming to new asset suggestions and internal runtime objects. Expose the window's explicit source-creation route through Editor APIs with safe new project paths and preservation of existing identities. Update marked native fixtures for current ownership, restart cleanup and Windows MonoLow/IL2CPPHigh checks.
+- Preserve God's embedded owner context across configuration rebuilds so package actions remain suppressed; standalone import/install actions remain explicit. Refresh current backend API/implementation/validation guidance and retain historical FMOD-specific records.
+- Record exact scoped evidence and retained attempts in AuthoringValidation. Full rendered Editor and physical input/audio/device acceptance remains unverified; FMOD vendor lifetime limitations remain separate.
+
 ## 0.6.3 - 2026-10-01
 
 - Improve Audio workspace readability with separate Unity/FMOD integration sections, numbered information callouts, shared theme green accents and collapsible controls. Preserve explicit setup actions, playback selection and authored assets.

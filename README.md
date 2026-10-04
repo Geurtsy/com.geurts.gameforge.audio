@@ -1,18 +1,20 @@
 # Geurts Game Forge Audio
 
-**Version:** 0.6.3 · **Unity:** 6000.6.3f1 · **Package:** `com.geurts.gameforge.audio`
+**Version:** 0.7.0 · **Unity:** 6000.6.3f1 · **Package:** `com.geurts.gameforge.audio`
 
-One Audio brick owns playback handles, lifetimes, reusable sound identities, music/ambience transitions, dialogue queues, six category controls and setup. New configurations use Unity AudioClips with no FMOD installation. God is the sole mandatory Geurts brick (0.27.0); licensed Odin Inspector and Quantum Console remain required external tools. Settings, UI, Object Pooling and Scene Loading are optional peers using God contracts.
+One Audio brick owns playback handles, lifetimes, reusable sound identities, music/ambience transitions, dialogue queues, six category controls and setup. New configurations use Unity AudioClips with no FMOD installation. God is the sole mandatory Geurts brick (0.33.0); licensed Odin Inspector and Quantum Console remain required external tools. Settings, UI, Object Pooling and Scene Loading are optional peers using God contracts.
 
 Install the published immutable Git release through God. Source checkouts are separate authoring repositories, never embedded consumer packages. Consumer updates remain explicit.
 
 ## Audio workspace
 
-Separate **Unity integration** and **FMOD integration** sections explain setup in numbered information callouts. Expand the integration you need; inspecting it never selects a backend. Shared configuration/binding stays above both, with project defaults, live player mix and optional pooling in separate foldouts. Green accents reuse God's theme. Disabled setup explains Play Mode, import/compilation or package-operation blockers.
+**Setup**, **Defaults** and **Runtime** separate the existing workflows. Tabs and boxed collapsible sections show cached source findings and their highest severity with distinct icons before opening; unavailable and not-checked scopes remain explicit. Unity/FMOD setup stays separate and inspecting a section never selects a backend. Save/reload defaults remain reachable when their fields are collapsed; the action result and God navigation stay outside owner scrolling. Changing configuration retains the unsaved volume-default draft; Reload explicitly discards it, while Save rejects stale shared defaults. Green accents reuse God's theme. Disabled setup explains Play Mode, import/compilation or package-operation blockers.
+
+Shared read-only rules preserve existing runtime first-failure and normalization contracts. Common sound/project rules do not certify selected-backend preparation, parameter metadata, event wiring or physical listening. Scene binding uses the actual loaded ordinary bootstrap; a content-scene owner is rejected before creating a backend or runtime host. Existing bindings/scenes are retained, and any intended move remains explicit with Undo. See [the scoped authoring validation](Documentation~/AuthoringValidation.md) for exact evidence and remaining rendered/physical acceptance.
 
 ## First Unity sound
 
-1. Open **Tools > Geurts Game Forge > Audio**. Create a Unity configuration at a project-owned Audio asset path; it includes an empty library.
+1. Open **Tools > Geurts Game Forge > Audio**, then **Setup**. Create a Unity configuration at a project-owned Audio asset path; it includes an empty library. New filename suggestions use `DATA_Audio_UnityConfiguration`, `DATA_Audio_SoundLibrary` and `DATA_Audio_UnitySound`; existing asset identities are preserved.
 2. Select an imported AudioClip and choose **Create Unity sound from selected clip**. Set a unique lower_snake_case ID, content category and 2D/3D one-shot/loop mode. Add the definition to the configuration's library. Set Unity spatial distances and optional mixer output explicitly.
 3. Keep the bootstrap scene loaded. Select its owner, configuration and enabled Unity AudioListener, then **Validate selected configuration** and **Bind selected bootstrap object**. Binding supports Undo and leaves the scene unsaved. Save your intended assets and scene explicitly.
 4. Start Audio through God. Brick registration does not start playback; the binding prepares the selected backend. Use AudioEmitter, shared God one-shot requests or the owned controllers. No first-party Audio object uses DontDestroyOnLoad.
@@ -65,4 +67,4 @@ Unity controls its owned AudioSources and multiplies master/category/local gains
 
 FMOD validates built event 2D/3D and one-shot/loop metadata, exact parameters, banks and snapshots. Category control reads native VCA base gains, excluding downstream snapshot modulation; shutdown restores original owned gains. The vendor 2.03.14 RuntimeManager internally uses DontDestroyOnLoad without a supported disabling option in the installed source. This is a vendor compatibility limitation; Audio does not patch or own that vendor system, and all first-party Audio runtime objects stay in the bootstrap scene.
 
-See [repeatable validation](Tools~/Validation/README.md) and [release evidence](Documentation~/Validation.md). Automated compilation/operation results do not certify listening, visual interaction or physical devices.
+See [repeatable validation](Tools~/Validation/README.md), [current runtime API](Documentation~/RuntimeAPI.md), [current authoring evidence](Documentation~/AuthoringValidation.md) and [historical 0.3 evidence](Documentation~/Validation.md). Automated compilation/operation results do not certify listening, visual interaction or physical devices.
