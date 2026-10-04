@@ -22,6 +22,7 @@ public sealed class AudioBackendProbe : MonoBehaviour
     private readonly List<UnityEngine.Object> _assets = new List<UnityEngine.Object>();
     private AudioService _service;
     private GameObject _bootstrap, _owner;
+    private Scene _content;
     private AudioBootstrapBinding _binding;
     private AudioSoundDefinition _sound;
     private AudioProjectConfiguration _configuration;
@@ -48,6 +49,7 @@ public sealed class AudioBackendProbe : MonoBehaviour
             yield return current;
         }
         _service?.Dispose(); if (_bootstrap) Destroy(_bootstrap); if (_owner) Destroy(_owner); foreach (var asset in _assets) if (asset) Destroy(asset);
+        if (_content.IsValid() && _content.isLoaded) yield return SceneManager.UnloadSceneAsync(_content);
         Complete = true;
         string report = Environment.GetEnvironmentVariable("GEURTS_AUDIO_PLAYER_EVIDENCE");
         if (!string.IsNullOrEmpty(report)) File.WriteAllText(report, JsonUtility.ToJson(new Report { unity = Application.unityVersion, failure = Failure, checks = _checks.ToArray(), backend =
@@ -68,7 +70,13 @@ public sealed class AudioBackendProbe : MonoBehaviour
         _sound.Clip = AudioClip.Create("validation_tone", 44100, 1, 44100, false); _assets.Add(_sound.Clip);
         var samples = new float[44100]; for (int i = 0; i < samples.Length; i++) samples[i] = .01f * Mathf.Sin(i * 2 * Mathf.PI * 440 / 44100); _sound.Clip.SetData(samples, 0);
         library.Sounds = new[] { _sound }; _configuration.Library = library;
-        _bootstrap = new GameObject("validation_bootstrap"); _bootstrap.SetActive(false); var listener = _bootstrap.AddComponent<AudioListener>();
+        Scene bootstrapScene = ForgeBootstrap.RequireOwnershipScene();
+        _content = SceneManager.CreateScene("SCN_Audio_ValidationContent"); SceneManager.SetActiveScene(_content);
+        var wrong = new GameObject("CTRL_Audio_RejectedBinding"); wrong.SetActive(false); var wrongBinding = wrong.AddComponent<AudioBootstrapBinding>(); wrongBinding.Project = _configuration;
+        var rejected = _service.Bind(wrongBinding);
+        Check(!rejected.Accepted && rejected.Status == FORGE_AUDIO_STATUS.INVALID_CONFIGURATION && _service.State == FORGE_AUDIO_STATE.UNCONFIGURED && !wrong.transform.Find("CTRL_Audio_Runtime"), "Content-scene binding rejects before acquiring a backend or runtime host");
+        Destroy(wrong); yield return null;
+        _bootstrap = new GameObject("CTRL_Audio_ValidationBinding"); _bootstrap.SetActive(false); SceneManager.MoveGameObjectToScene(_bootstrap, bootstrapScene); var listener = _bootstrap.AddComponent<AudioListener>();
         _binding = _bootstrap.AddComponent<AudioBootstrapBinding>(); _binding.Project = _configuration; _binding.Listener = listener;
         _bootstrap.SetActive(true);
         _owner = new GameObject("validation_sound_owner");
@@ -77,6 +85,7 @@ public sealed class AudioBackendProbe : MonoBehaviour
         yield return Ready();
         Check(_service.BackendId == AudioBackends.UnityId && _service.BankCount == 0, "Exactly Unity is selected with no owned native banks");
         Check(_bootstrap.transform.Find("CTRL_Audio_Runtime") != null, "Audio runtime is a bootstrap child, not a persistent global object");
+        Check(_bootstrap.transform.Find("CTRL_Audio_Runtime").gameObject.scene == bootstrapScene && SceneManager.GetActiveScene() == _content, "Audio runtime belongs to the ordinary retained bootstrap while content is active");
         yield return Ownership("Unity");
         yield return UnityControllers();
         yield return PoolOwnership("Unity");
@@ -114,8 +123,12 @@ public sealed class AudioBackendProbe : MonoBehaviour
 #endif
         _sound.Mode = AUDIO_PLAYBACK_MODE.LOOP_2D;
         Check(_service.TryPlay(_sound, new AudioPlayRequest { Owner = _owner }, out var stopHandle).Accepted, "Shutdown loop starts");
-        _service.Dispose(); Check(!_service.IsActive(stopHandle) && _service.ActiveCount == 0 && _service.State == FORGE_AUDIO_STATE.STOPPED, "Service shutdown releases voices and invalidates handles");
+        BrickHost.Current.SetEnabled(AudioBrick.PackageId, false); Check(!_service.IsActive(stopHandle) && _service.ActiveCount == 0 && _service.State == FORGE_AUDIO_STATE.STOPPED && AudioService.Current == null, "God disable releases voices, withdraws Audio capability and invalidates handles");
         yield return null; Check(_bootstrap.transform.childCount == 0, "Bootstrap runtime child is destroyed on shutdown");
+        BrickHost.Current.SetEnabled(AudioBrick.PackageId, true); var restarted = AudioService.Current;
+        Check(restarted != null && restarted != _service && _bootstrap.transform.childCount == 1, "God re-enable reacquires one fresh bootstrap-owned Audio service and runtime host");
+        BrickHost.Current.SetEnabled(AudioBrick.PackageId, false); yield return null;
+        Check(_bootstrap.transform.childCount == 0 && AudioService.Current == null, "Second God disable releases only the reacquired Audio resources");
     }
     private IEnumerator Ready() { while (_service.State == FORGE_AUDIO_STATE.INITIALISING) yield return null; Check(_service.State == FORGE_AUDIO_STATE.READY, "Selected backend reaches readiness: " + _service.LastError); }
     private IEnumerator Ownership(string backend)

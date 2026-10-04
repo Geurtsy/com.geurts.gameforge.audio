@@ -66,9 +66,15 @@ namespace Geurts.GameForge.Audio.Tests
                 Set(window, "_configuration", project); Set(window, "_listener", listenerOwner.AddComponent<AudioListener>()); window.CreateGUI();
                 var root = window.rootVisualElement; var binding = root.Q<Foldout>("audio_binding"); binding.value = false;
                 Assert.That(binding.text, Does.Contain("Error")); Assert.That(binding.Q<Toggle>().Q<Image>().image, Is.Not.Null); Assert.That(root.Q<Label>("audio_result").text, Does.Contain("explicit action"));
+                Set(window, "_activeTab", 2); Call(window, "RefreshTabs");
+                Assert.That(root.Q<Button>("audio_tab_0").text, Does.Contain("Error")); Assert.That(root.Q<Button>("audio_tab_0").Q<Image>().image, Is.Not.Null);
+                var saveDefaults = root.Query<Button>().ToList().Single(button => button.text == "Save shared defaults for next start");
+                Assert.That(saveDefaults.GetFirstAncestorOfType<Foldout>(), Is.Null); Assert.That(root.Q<Label>("audio_result").GetFirstAncestorOfType<ScrollView>(), Is.Null);
                 var oldCaches = ((IEnumerable)Field(window, "_validation")).Cast<ForgeAuthoringValidation>().ToArray();
                 var volumes = (float[])Field(window, "_defaultVolumes"); volumes[2] = .37f; window.CreateGUI();
                 Assert.That(((float[])Field(window, "_defaultVolumes"))[2], Is.EqualTo(.37f)); Assert.Throws<ObjectDisposedException>(() => oldCaches[0].Refresh());
+                ((float[])Field(window, "_defaultVolumes"))[3] = float.NaN; Call(window, "Invalidate"); Call(window, "RefreshTabs");
+                Assert.That(root.Q<Button>("audio_tab_1").text, Does.Contain("Error"), "An invalid hidden defaults draft remains discoverable while Runtime is selected.");
                 Assert.That(AudioService.Current, Is.SameAs(service)); Assert.That(service?.ActiveCount, Is.EqualTo(voices));
             }
             finally { Object.DestroyImmediate(window); Object.DestroyImmediate(listenerOwner); Object.DestroyImmediate(project); Object.DestroyImmediate(library); Object.DestroyImmediate(sound); }

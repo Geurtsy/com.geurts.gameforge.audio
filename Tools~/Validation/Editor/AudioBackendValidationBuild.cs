@@ -20,6 +20,7 @@ public static class AudioBackendValidationBuild
     {
         string root = Path.GetDirectoryName(Application.dataPath); if (!File.Exists(Path.Combine(root, "AUDIO_BACKEND_VALIDATION_ONLY.txt"))) throw new InvalidOperationException("Disposable fixture marker required.");
         var store = new BrickSettingsStore(Path.Combine(root, "ProjectSettings/GeurtsGameForge")); store.SetEnabled("com.geurts.gameforge.audio", true); store.SetEnabled("com.geurts.gameforge.objectpooling", true); store.SetEnabled("com.geurts.gameforge.settings", false); store.SetEnabled("com.geurts.gameforge.userinterface", false);
+        store.SetEnabled("com.geurts.gameforge.diagnostics", false); store.SetEnabled("com.geurts.gameforge.sceneloading", false);
         PlayerSettings.companyName = "GeurtsValidation"; PlayerSettings.productName = "audio_backend_validation_" + Guid.NewGuid().ToString("N");
 #if GEURTS_AUDIO_FMOD_VALIDATION
         store.SaveJson("com.geurts.gameforge.audio", "{\"fmodObjectPoolingEnabled\":true}");
