@@ -105,20 +105,20 @@ namespace Geurts.GameForge.Audio.Tests
         }
         [Test] public void AuthoredOwnerOutsideBootstrapRejectsBeforeSceneOrBackendMutation()
         {
-            Scene previous = SceneManager.GetActiveScene(); Scene temporary = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+            Scene previous = SceneManager.GetActiveScene(); Scene temporary = EditorSceneManager.NewPreviewScene();
             GameObject owner = null, bootstrapObject = null;
             try
             {
                 Scene bootstrap;
                 try { bootstrap = ForgeBootstrap.RequireOwnershipScene(); }
-                catch (InvalidOperationException) { bootstrapObject = new GameObject("CTRL_Audio_TestBootstrap"); SceneManager.MoveGameObjectToScene(bootstrapObject, temporary); bootstrapObject.AddComponent<ForgeBootstrap>(); bootstrap = temporary; }
+                catch (InvalidOperationException) { bootstrapObject = new GameObject("CTRL_Audio_TestBootstrap"); SceneManager.MoveGameObjectToScene(bootstrapObject, previous); bootstrapObject.AddComponent<ForgeBootstrap>(); bootstrap = previous; }
                 owner = new GameObject("CTRL_Audio_TestOwner"); SceneManager.MoveGameObjectToScene(owner, bootstrap);
                 Assert.That(AudioSourceRules.BindingOwnership(owner), Is.Null);
-                Scene wrong = temporary == bootstrap ? previous : temporary;
+                Scene wrong = temporary;
                 SceneManager.MoveGameObjectToScene(owner, wrong); int roots = wrong.rootCount;
                 Assert.That(AudioSourceRules.BindingOwnership(owner), Is.Not.Null); Assert.That(wrong.rootCount, Is.EqualTo(roots)); Assert.That(owner.scene, Is.EqualTo(wrong));
             }
-            finally { if (owner) Object.DestroyImmediate(owner); if (bootstrapObject) Object.DestroyImmediate(bootstrapObject); EditorSceneManager.CloseScene(temporary, true); if (previous.IsValid() && previous.isLoaded) SceneManager.SetActiveScene(previous); }
+            finally { if (owner) Object.DestroyImmediate(owner); if (bootstrapObject) Object.DestroyImmediate(bootstrapObject); EditorSceneManager.ClosePreviewScene(temporary); }
         }
         [Test] public void PublicAssetCreationPersistsLibraryAndRefusesExistingIdentityOrOutsidePaths()
         {
