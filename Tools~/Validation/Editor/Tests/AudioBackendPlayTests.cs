@@ -7,6 +7,16 @@ using UnityEngine.TestTools;
 /// <summary>Background Editor operation checks; no desktop input, visual acceptance or listening claim.</summary>
 public sealed class AudioBackendPlayTests
 {
+#if GEURTS_AUDIO_FMOD_VALIDATION
+    /// <summary>Restores only the marked fixture's enabled services after a preceding shutdown/restart acceptance probe.</summary>
+    [SetUp] public void PrepareEnabledNativeFixture()
+    {
+        string root = System.IO.Path.GetDirectoryName(Application.dataPath);
+        if (!System.IO.File.Exists(System.IO.Path.Combine(root, "AUDIO_BACKEND_VALIDATION_ONLY.txt"))) throw new System.InvalidOperationException("Explicit isolated fixture marker required.");
+        var store = new Geurts.GameForge.God.BrickSettingsStore(System.IO.Path.Combine(root, "ProjectSettings/GeurtsGameForge"));
+        store.SetEnabled("com.geurts.gameforge.audio", true); store.SetEnabled("com.geurts.gameforge.objectpooling", true);
+    }
+#endif
     /// <summary>Requires every production-service ownership observation to complete successfully.</summary>
     [UnityTest]
     public IEnumerator SelectedBackendsOwnAndCleanTheirPlayback()
