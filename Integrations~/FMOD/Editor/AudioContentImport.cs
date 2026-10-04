@@ -158,7 +158,7 @@ namespace Geurts.GameForge.Audio.Editor
             AudioPreview.Stop();
             string soundPath = draft.Recipe.Value<string>("soundDefinitionPath"), libraryPath = draft.Recipe.Value<string>("libraryPath");
             string bankName = draft.Recipe.Value<string>("bankName");
-            string bankPath = AudioOutputPaths.Generated(draft.Imported, "Assets/_Project/Data/Audio/Banks/" + bankName + ".asset", "Assets/_Project/Data/Audio/Banks/DATA_Audio_FmodBankGroup_" + bankName + ".asset");
+            string bankPath = AudioOutputPaths.Generated(draft.Imported, "Assets/_Project/Data/Audio/Banks/" + bankName + ".asset", "Assets/_Project/Data/Audio/Banks/" + AudioOutputPaths.TypedName("DATA_Audio_FmodBankGroup", bankName) + ".asset");
             string corePath = AudioOutputPaths.Generated(draft.Imported, "Assets/_Project/Data/Audio/Banks/Core.asset", "Assets/_Project/Data/Audio/Banks/DATA_Audio_FmodBankGroup_Core.asset");
             string projectPath = AudioOutputPaths.Generated(draft.Imported, "Assets/_Project/Data/Audio/AudioProject.asset", "Assets/_Project/Data/Audio/DATA_Audio_FmodProject.asset");
             string duckPath = AudioOutputPaths.Generated(draft.Imported, "Assets/_Project/Data/Audio/Sounds/DialogueDuckSnapshot.asset", "Assets/_Project/Data/Audio/Sounds/DATA_Audio_FmodSound_DialogueDuckSnapshot.asset");

@@ -278,7 +278,11 @@ namespace Geurts.GameForge.Audio.Editor
             try { return File.Exists(path) ? JObject.Parse(File.ReadAllText(path)).Value<string>(key) ?? fallback : fallback; } catch { return fallback; }
         }
         private static bool ExpectedGuidance(Exception error) => error is InvalidDataException || error is FileNotFoundException || error is ArgumentException || (error is InvalidOperationException && new[] { "Prepare a current draft in Edit Mode.", "Prepare content in Edit Mode.", "An authoring job is already running.", "Authoring is unavailable in Play Mode.", "Create source content in Edit Mode.", "Select a valid Audio project in Edit Mode.", "Configure banks in Edit Mode.", "Configure the binding in Edit Mode.", "Select and edit a prefab in Edit Mode.", "Enable FMOD Object Pooling first.", "Select the intended pooled object or open its prefab first.", "Open the prefab in Prefab Mode before adding its FMOD component.", "Select the intended bootstrap object in a loaded scene.", "Assign a valid Audio project and the intended scene listener.", "FMOD settings contain unsaved edits. Save or undo those edits before configuring Audio." }.Contains(error.Message));
-        internal static void ReportOperationFailure(Exception error, UnityEngine.Object owner) { if (!ExpectedGuidance(error)) ForgeLog.Exception(error, owner, "Audio"); }
+        internal static void ReportOperationFailure(Exception error, UnityEngine.Object owner)
+        {
+            bool staleParameters = error is InvalidOperationException && error.Message == "Selected event or built content changed. Validate metadata again before editing parameters.";
+            if (!ExpectedGuidance(error) && !staleParameters) ForgeLog.Exception(error, owner, "Audio");
+        }
         private void FeedbackChanged() => FindingsChanged?.Invoke();
         private void Invalidate() { if (_disposed) return; foreach (var validation in _validation) validation.Invalidate(); FindingsChanged?.Invoke(); }
         public IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring()

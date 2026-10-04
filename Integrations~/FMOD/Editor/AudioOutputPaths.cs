@@ -12,12 +12,13 @@ namespace Geurts.GameForge.Audio.Editor
     /// <summary>New Unity outputs use bounded typed names. Authored paths and existing generated identities are retained.</summary>
     internal static class AudioOutputPaths
     {
-        public static string SoundName(string id)
+        public static string SoundName(string id) => TypedName("DATA_Audio_FmodSound", id);
+        public static string TypedName(string prefix, string description)
         {
-            string words = string.Concat((id ?? "").Split('_').Where(word => word.Length > 0).Select(word => char.ToUpperInvariant(word[0]) + word.Substring(1)));
-            string name = "DATA_Audio_FmodSound_" + words;
+            string words = string.Concat(System.Text.RegularExpressions.Regex.Split(description ?? "", "[^A-Za-z0-9]+").Where(word => word.Length > 0).Select(word => char.ToUpperInvariant(word[0]) + word.Substring(1)));
+            string name = prefix + "_" + words;
             if (name.Length <= 64) return name;
-            using (var hash = SHA256.Create()) return name.Substring(0, 51) + "_" + BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(id ?? ""))).Replace("-", "").Substring(0, 12);
+            using (var hash = SHA256.Create()) return name.Substring(0, 51) + "_" + BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(description ?? ""))).Replace("-", "").Substring(0, 12);
         }
         public static string Generated(JObject ownership, string legacy, string typed) => ownership[legacy] != null || !string.IsNullOrEmpty(AssetDatabase.AssetPathToGUID(legacy)) || File.Exists(AudioContentImport.Resolve(legacy, "Assets/_Project/Data/Audio")) ? legacy : typed;
         public static string RequireUnityOutput(string path)
