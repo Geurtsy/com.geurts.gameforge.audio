@@ -61,7 +61,7 @@ namespace Geurts.GameForge.Audio.Editor
                         EditorGUILayout.LabelField("Identity", sound.Id ?? "", EditorStyles.wordWrappedLabel);
                         EditorGUILayout.SelectableLabel(sound.Event.Guid.ToString(), EditorStyles.textField, GUILayout.Height(EditorGUIUtility.singleLineHeight));
                         if (GUILayout.Button("Copy Sound Identifier")) EditorGUIUtility.systemCopyBuffer = sound.Id ?? "";
-                        if (GUILayout.Button("Locate Bank Group")) EditorUtility.PingObject(sound.BankGroup);
+                        if (GUILayout.Button("Locate Bank Group")) EditorGUIUtility.PingObject(sound.BankGroup);
                         if (GUILayout.Button("Locate FMOD Event"))
                         {
                             // The integration's event picker remains the source of native navigation and linking.
