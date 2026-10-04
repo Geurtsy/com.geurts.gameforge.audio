@@ -66,6 +66,9 @@ public sealed class AudioBackendProbe : MonoBehaviour
         yield return null;
         _service = AudioService.Current; Check(_service != null, "God owns the running production Audio service");
         _configuration = Asset<AudioProjectConfiguration>(); _sound = Asset<AudioSoundDefinition>(); var library = Asset<SoundLibrary>();
+        // This hidden operation fixture verifies category gain independently of desktop focus.
+        // Physical focus/output-device behavior remains a separate acceptance requirement.
+        _configuration.MuteWhenUnfocused = false;
         _sound.Id = "validation_clip"; _sound.Category = FORGE_AUDIO_CATEGORY.INTERFACE;
         _sound.Clip = AudioClip.Create("SND_Audio_ValidationTone", 44100, 1, 44100, false); _assets.Add(_sound.Clip);
         var samples = new float[44100]; for (int i = 0; i < samples.Length; i++) samples[i] = .01f * Mathf.Sin(i * 2 * Mathf.PI * 440 / 44100); _sound.Clip.SetData(samples, 0);
