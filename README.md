@@ -1,8 +1,8 @@
 # Geurts Game Forge Audio
 
-**Version:** 0.7.0 · **Unity:** 6000.6.3f1 · **Package:** `com.geurts.gameforge.audio`
+**Version:** 0.8.0 · **Unity:** 6000.6.3f1 · **Package:** `com.geurts.gameforge.audio`
 
-One Audio brick owns playback handles, lifetimes, reusable sound identities, music/ambience transitions, dialogue queues, six category controls and setup. New configurations use Unity AudioClips with no FMOD installation. God is the sole mandatory Geurts brick (0.33.0); licensed Odin Inspector and Quantum Console remain required external tools. Settings, UI, Object Pooling and Scene Loading are optional peers using God contracts.
+One Audio brick owns playback handles, lifetimes, reusable sound identities, music/ambience transitions, dialogue queues, six category controls and setup. New configurations use Unity AudioClips with no FMOD installation. God is the sole mandatory Geurts brick (0.33.1); licensed Odin Inspector and Quantum Console remain required external tools. Settings, UI, Object Pooling and Scene Loading are optional peers using God contracts.
 
 Install the published immutable Git release through God. Source checkouts are separate authoring repositories, never embedded consumer packages. Consumer updates remain explicit.
 
@@ -39,7 +39,7 @@ Prepare optional content with `using (await service.PrepareSoundAsync(definition
 
 ## Optional FMOD
 
-FMOD-specific source, references, banks, event metadata, native preview and Studio authoring tools live in the Audio-maintained package `com.geurts.gameforge.audio.fmod` **0.1.2**, at `Integrations~/FMOD` in this repository. It is an optional integration, with no IBrick or top-level God catalogue entry.
+FMOD-specific source, references, banks, event metadata, native preview and Studio authoring tools live in the Audio-maintained package `com.geurts.gameforge.audio.fmod` **0.2.0**, at `Integrations~/FMOD` in this repository. It is an optional integration, with no IBrick or top-level God catalogue entry.
 
 Import your separately licensed **FMOD for Unity 2.03.14** explicitly using Audio's package-import action or the vendor-supported import workflow. This project neither downloads nor redistributes the licensed vendor. Then choose **Install optional FMOD integration** in Audio; it submits an exact Git installation to God's existing queue. Installation does not select FMOD or rewrite assets. Source and native checks use FMOD 2.03.14; other versions are not certified. See [FMOD 2.03 integration guide](https://fmod.com/docs/2.03/unity/user-guide.html).
 
@@ -49,7 +49,7 @@ For a new common configuration, put a native `AudioProjectDefinition` in `Backen
 
 ## Existing FMOD projects and API migration
 
-Audio 0.5.0 was FMOD-specific. Update God to 0.27.0 first. With the existing vendor installed, use God's reusable `PackageOperations.BeginTogether` from an explicit Editor automation to install Audio 0.6.0 and Audio FMOD 0.1.0 at their verified immutable Git commits in one transaction. This avoids an intermediate package graph with missing FMOD asset types. Do not install the optional package beside Audio 0.5.0: the legacy classes would collide. Do not remove vendor or assignment assets as part of the update. A consumer update must be authorized separately.
+Audio 0.5.0 was FMOD-specific. Update God to 0.33.1 first. With the existing vendor installed, use God's reusable `PackageOperations.BeginTogether` from an explicit Editor automation to install Audio 0.8.0 and Audio FMOD 0.2.0 at their verified immutable Git commits in one transaction. This avoids an intermediate package graph with missing FMOD asset types. Do not install the optional package beside Audio 0.5.0: the legacy classes would collide. Do not remove vendor or assignment assets as part of the update. A consumer update must be authorized separately.
 
 Legacy `SoundDefinition`, `AudioProjectDefinition`, bank group and `ObjectPoolFmodCompletion` script GUIDs and fully qualified types are retained in the optional assembly. Shared serialized field names now live in base classes, and bootstrap `Project`/`Listener` fields accept those existing objects. A legacy FMOD configuration with no new selection field continues selecting FMOD; vendor presence never changes a new Unity configuration. No asset rewrite is required. Missing integration yields actionable setup failure, never automatic Unity fallback. Preserve existing assets until the integration is installed; Unity retains missing script references for recovery.
 
@@ -67,4 +67,4 @@ Unity controls its owned AudioSources and multiplies master/category/local gains
 
 FMOD validates built event 2D/3D and one-shot/loop metadata, exact parameters, banks and snapshots. Category control reads native VCA base gains, excluding downstream snapshot modulation; shutdown restores original owned gains. The vendor 2.03.14 RuntimeManager internally uses DontDestroyOnLoad without a supported disabling option in the installed source. This is a vendor compatibility limitation; Audio does not patch or own that vendor system, and all first-party Audio runtime objects stay in the bootstrap scene.
 
-See [repeatable validation](Tools~/Validation/README.md), [current runtime API](Documentation~/RuntimeAPI.md), [current authoring evidence](Documentation~/AuthoringValidation.md) and [historical 0.3 evidence](Documentation~/Validation.md). Automated compilation/operation results do not certify listening, visual interaction or physical devices.
+See [repeatable validation](Tools~/Validation/README.md), [current runtime API](Documentation~/RuntimeAPI.md), [current authoring evidence](Documentation~/AuthoringValidation.md) and [historical 0.6 evidence](Documentation~/Validation.md). Automated compilation/operation results do not certify listening, visual interaction or physical devices.

@@ -1,396 +1,329 @@
 {
   "finalCandidateValidated": true,
-  "candidate": "c8622e75bb9a5b5cb6f3c89eff093e541ee0fc46",
-  "version": "0.7.0",
+  "candidate": "6d242257afe5796f6e16eda33b31434259c483f9",
+  "version": "0.8.0",
+  "fmodVersion": "0.2.0",
   "documentation": {
-    "version": "0.44.7",
-    "commit": "15944beae7a04f28ebb7772e7396318de98d8675"
+    "version": "0.44.12",
+    "commit": "17f6cfe2611fec1301856b0fa054fb60bf1e70f5"
   },
-  "dependencies": {
-    "sceneLoading": "Absent",
-    "unity": "6000.6.3f1",
-    "fmod": "Absent",
-    "userInterface": "Absent",
-    "god": {
-      "version": "0.33.0",
-      "commit": "2aef855a42603fdeadfd182d9fe6c024fa355c4f"
-    },
+  "unity": "6000.6.3f1",
+  "god": {
+    "version": "0.33.1",
+    "commit": "b42012288c26e3b7a3ab72834f37026859b6f925"
+  },
+  "objectPooling": {
+    "version": "0.6.0",
+    "commit": "3e50267f7e9a879b7ad191b29186cc1352f54091"
+  },
+  "licensed": {
+    "fmod": "2.03.14",
+    "output": "NOSOUND / NOSOUND_NRT",
     "quantumConsole": "2.6.7",
-    "testFramework": "1.8.0",
-    "diagnostics": "Absent",
-    "settings": "Absent",
-    "pooling": {
-      "version": "0.6.0",
-      "commit": "3e50267f7e9a879b7ad191b29186cc1352f54091"
-    },
     "odin": "4.0.2.4"
   },
+  "productionTrees": {
+    "Integrations~/FMOD/Runtime": "0c228131a6636179432d4e3653aa171430cea889",
+    "Integrations~/FMOD/package.json": "bcc8e49e0d763a3e105367d9d37a7dd477135aa1",
+    "Editor": "7669f8c913b9cc487c506e2fd6aebaae71dbc7bf",
+    "Integrations~/FMOD/Tests": "7db4cd97e48e6931a4527f0b10ca0756ced2d460",
+    "Runtime": "913cc1de27cf940073f2a3b05537fd8e726f0449",
+    "package.json": "3443c7ab213f50d9d2ab4d4fb5b8daa35a4b00e9",
+    "Integrations~/FMOD/Editor": "d77e6d01a0f99b54bee42461bf465962693ac68d",
+    "Tests": "e0e793d682ac29ef3fe332944abde7f2cbc0d544"
+  },
   "nativeEditor": {
-    "passed": 25,
-    "failed": 0,
-    "audioAssemblyPassed": 24,
-    "exitCode": 0,
-    "source": "AudioAuthoringFinalTestsV5.xml",
-    "newAuthoringRegressions": 8,
-    "selected": 25,
     "skipped": 0,
-    "editorPlayTests": 1
+    "selected": 50,
+    "failed": 0,
+    "path": "C:\\gf\\cmp\\t\\Evidence\\FmodAuthoringV5.xml",
+    "passed": 50,
+    "sha256": "9DBEB4CD330815CBFDB82F4A13512426BD2957C5A3A2758B7CB94DFEA79AB237"
   },
-  "editorPlay": {
-    "unity": "6000.6.3f1",
-    "backend": "Unity without FMOD",
-    "failure": "",
-    "checks": [
-      "God owns the running production Audio service",
-      "Content-scene binding rejects before acquiring a backend or runtime host",
-      "New configuration selects Unity even when FMOD is installed",
-      "Unity binding accepted without native bank configuration",
-      "Selected backend reaches readiness: ",
-      "Exactly Unity is selected with no owned native banks",
-      "Audio runtime is a bootstrap child, not a persistent global object",
-      "Audio runtime belongs to the ordinary retained bootstrap while content is active",
-      "Unity owned one-shot starts",
-      "Unity pause accepted",
-      "Unity paused one-shot is not completed",
-      "Unity local gain and resume accepted",
-      "Unity natural completion fires once and invalidates its handle",
-      "Unity stale stop is rejected",
-      "Unity explicitly authored loop starts",
-      "Unity category gain reads back actual owned control",
-      "Unity category and master controls reach the actual owned AudioSource",
-      "Unity mute retains chosen volume while output control is zero",
-      "Unity mute silences the actual owned AudioSource",
-      "Unity unmute restores chosen volume",
-      "Unity immediate stop releases only owned voice",
-      "Unity replacement voice starts",
-      "Unity owner release cleans its voice",
-      "Unity scene-owned voice starts",
-      "Unity scene unload releases scene-owned voice",
-      "Unity music prepares and starts a clip cue",
-      "Unity music replacement owns at most two voices",
-      "Unity music returns its outgoing voice",
-      "Unity music rejects FMOD intensity instead of inventing a mixer parameter",
-      "Unity ambience prepares a clip bed",
-      "Unity dialogue prepares its first line",
-      "Unity dialogue prepares its second line",
-      "Unity dialogue preserves order and releases both clip voices without a snapshot",
-      "Unity optional Object Pooling provider is present",
-      "Unity shared Audio completion starts after successful pool activation",
-      "Unity active pooled generation resolves",
-      "Unity pooled selected-backend voice pauses",
-      "Unity pause prevents automatic pool completion",
-      "Unity pooled voice resumes",
-      "Unity natural selected-backend completion returns the lease",
-      "Unity pooled reuse 0",
-      "Unity explicit pooled return 0",
-      "Unity pooled reuse 1",
-      "Unity explicit pooled return 1",
-      "Unity pooled reuse 2",
-      "Unity explicit pooled return 2",
-      "Unity pooled reuse 3",
-      "Unity explicit pooled return 3",
-      "Unity pooled reuse 4",
-      "Unity explicit pooled return 4",
-      "Unity pooled reuse 5",
-      "Unity explicit pooled return 5",
-      "Unity pooled reuse 6",
-      "Unity explicit pooled return 6",
-      "Unity pooled reuse 7",
-      "Unity explicit pooled return 7",
-      "Unity pooled reuse 8",
-      "Unity explicit pooled return 8",
-      "Unity pooled reuse 9",
-      "Unity explicit pooled return 9",
-      "Unity pooled reuse 10",
-      "Unity explicit pooled return 10",
-      "Unity pooled reuse 11",
-      "Unity explicit pooled return 11",
-      "Unity pooled reuse 12",
-      "Unity explicit pooled return 12",
-      "Unity pooled reuse 13",
-      "Unity explicit pooled return 13",
-      "Unity pooled reuse 14",
-      "Unity explicit pooled return 14",
-      "Unity pooled reuse 15",
-      "Unity explicit pooled return 15",
-      "Unity pooled reuse 16",
-      "Unity explicit pooled return 16",
-      "Unity pooled reuse 17",
-      "Unity explicit pooled return 17",
-      "Unity pooled reuse 18",
-      "Unity explicit pooled return 18",
-      "Unity pooled reuse 19",
-      "Unity explicit pooled return 19",
-      "Unity repeated pooled returns leave no owned voices",
-      "Unity loop starts before backend-switch test",
-      "Rejected selection retains existing playback, selection and clip assignment",
-      "Shutdown loop starts",
-      "God disable releases voices, withdraws Audio capability and invalidates handles",
-      "Bootstrap runtime child is destroyed on shutdown",
-      "God re-enable reacquires one fresh bootstrap-owned Audio service and runtime host",
-      "Second God disable releases only the reacquired Audio resources"
-    ]
+  "absentEditor": {
+    "skipped": 0,
+    "selected": 25,
+    "failed": 0,
+    "path": "C:\\gf\\cmp\\q\\Evidence\\Audio08AbsentEditor.xml",
+    "passed": 25,
+    "sha256": "D59BA9B109405FCD967514B1F5144422F8ADA466F516D80FCFDF80F0DBE6C91D"
   },
-  "editorPlayExitCode": 0,
-  "editorPlaySource": "AudioFinalEditorPlayProbeV6.json",
-  "embedded": {
-    "productionAndTestsIdenticalToFinal": true,
+  "nativeAuthoring": {
+    "exitCode": 0,
+    "scopeReuse": "Relevant root retention/panel/metadata source unchanged; later delta bounded generated bank naming and stale parameter guidance. Exact final coordinated graph and native authoring rerun required before publication.",
     "report": {
       "passed": true,
       "failure": "",
       "checks": [
-        "God creates an independent Audio view while preserving the standalone window",
-        "Pinned Back to God remains outside owner scrolling",
-        "Native views retain six independent owned source validation caches",
-        "Closed native binding exposes actual missing listener and clip severity with its distinct icon",
-        "Inactive Setup retains highest shared-rule severity while Runtime is selected",
-        "Action result stays outside owner scrolling",
-        "Shared default Save remains reachable while its fields are collapsed",
-        "God embedding suppresses both package actions after rebuilding while the standalone owner preserves them",
-        "Native navigation retains backend selection and authored missing assignment without installing or repairing it",
-        "Back navigation disposes the embedded Audio owner and all source caches",
-        "Back navigation preserves the independent standalone owner and source caches"
+        "Actual immutable Audio0.8/FMOD0.2 and licensed SDK2.03.14 installed",
+        "Standalone and God embedded own independent retained FMOD panels",
+        "Required FMOD actions/results/cancellation remain outside form scrolling and collapsed integration",
+        "Opening both native surfaces does not initialize RuntimeManager or audition",
+        "Actual attached native field events edit the owned creation draft",
+        "Native action attached and enabled: Prepare creation draft",
+        "Explicit native preparation exposes the actual current recipe in the pinned result",
+        "Native action attached and enabled: Create recipe file",
+        "Editing after review rejects creation and retains files until another explicit review",
+        "Native action attached and enabled: Defaults — Checked",
+        "Collapsed native FMOD creation header exposes current invalid ID with a distinct severity icon",
+        "Inactive native Setup tab aggregates FMOD findings while Defaults is active",
+        "Correcting native fields clears stale errors while keeping native execution separately unchecked",
+        "Parent reconstruction retains the exact FMOD owner and creation draft",
+        "Native reconstruction retains the actual controls and operation footer",
+        "Unrelated export input and section expansion survive reconstruction",
+        "Embedded package actions stay suppressed after reconstruction and standalone keeps explicit installation",
+        "Native action attached and enabled: Prepare creation draft",
+        "Native action attached and enabled: Create recipe file",
+        "Native no-code explicit review/create writes the bounded typed recipe without building banks or importing assets",
+        "Native action attached and enabled: Cancel creation draft",
+        "Native cancellation resets its own creation fields and preserves unrelated input",
+        "All metadata and recipe actions leave native playback and external jobs unstarted",
+        "Back to God remains reachable beside owner operation controls",
+        "Native action attached and enabled: Back to God",
+        "Closing embedded FMOD disposes only its own caches/callbacks while standalone remains active",
+        "Late native panel construction cannot reacquire resources after owner release"
       ],
-      "unity": "6000.6.3f1"
+      "unity": "6000.6.3f1",
+      "audio": "0.8.0",
+      "fmod": "0.2.0"
     },
-    "source": "AudioEmbeddedGodProbeV3.json",
-    "candidate": "b206a7be5bb516a44f92b3a957299a3aa08de916",
-    "exitCode": 0
+    "source": "d77dfa30158e39c7d747e24d580d6bd51266b2f0"
+  },
+  "editorPlay": {
+    "controllers": "C:\\gf\\cmp\\t\\Evidence\\FmodAuthoringControllersPlayV3.operations.txt",
+    "controllerChecks": 40,
+    "backendChecks": 174,
+    "backend": "C:\\gf\\cmp\\t\\Evidence\\FmodAuthoringBackendPlayV2.operations.txt",
+    "backendSource": "d77dfa30158e39c7d747e24d580d6bd51266b2f0",
+    "controllerProbeSource": "27cf7181394274f8227725ab93e823fae744fab4",
+    "productionRuntimeIdentical": true
   },
   "players": {
-    "IL2CPP": {
-      "productionRuntimeAndManifestIdenticalToFinal": true,
-      "exitCode": 0,
-      "build": "Succeeded\nErrors=0\nWarnings=16",
-      "probe": {
-        "unity": "6000.6.3f1",
-        "backend": "Unity without FMOD",
-        "failure": "",
-        "checks": [
-          "God owns the running production Audio service",
-          "Content-scene binding rejects before acquiring a backend or runtime host",
-          "New configuration selects Unity even when FMOD is installed",
-          "Unity binding accepted without native bank configuration",
-          "Selected backend reaches readiness: ",
-          "Exactly Unity is selected with no owned native banks",
-          "Audio runtime is a bootstrap child, not a persistent global object",
-          "Audio runtime belongs to the ordinary retained bootstrap while content is active",
-          "Unity owned one-shot starts",
-          "Unity pause accepted",
-          "Unity paused one-shot is not completed",
-          "Unity local gain and resume accepted",
-          "Unity natural completion fires once and invalidates its handle",
-          "Unity stale stop is rejected",
-          "Unity explicitly authored loop starts",
-          "Unity category gain reads back actual owned control",
-          "Unity category and master controls reach the actual owned AudioSource",
-          "Unity mute retains chosen volume while output control is zero",
-          "Unity mute silences the actual owned AudioSource",
-          "Unity unmute restores chosen volume",
-          "Unity immediate stop releases only owned voice",
-          "Unity replacement voice starts",
-          "Unity owner release cleans its voice",
-          "Unity scene-owned voice starts",
-          "Unity scene unload releases scene-owned voice",
-          "Unity music prepares and starts a clip cue",
-          "Unity music replacement owns at most two voices",
-          "Unity music returns its outgoing voice",
-          "Unity music rejects FMOD intensity instead of inventing a mixer parameter",
-          "Unity ambience prepares a clip bed",
-          "Unity dialogue prepares its first line",
-          "Unity dialogue prepares its second line",
-          "Unity dialogue preserves order and releases both clip voices without a snapshot",
-          "Unity optional Object Pooling provider is present",
-          "Unity shared Audio completion starts after successful pool activation",
-          "Unity active pooled generation resolves",
-          "Unity pooled selected-backend voice pauses",
-          "Unity pause prevents automatic pool completion",
-          "Unity pooled voice resumes",
-          "Unity natural selected-backend completion returns the lease",
-          "Unity pooled reuse 0",
-          "Unity explicit pooled return 0",
-          "Unity pooled reuse 1",
-          "Unity explicit pooled return 1",
-          "Unity pooled reuse 2",
-          "Unity explicit pooled return 2",
-          "Unity pooled reuse 3",
-          "Unity explicit pooled return 3",
-          "Unity pooled reuse 4",
-          "Unity explicit pooled return 4",
-          "Unity pooled reuse 5",
-          "Unity explicit pooled return 5",
-          "Unity pooled reuse 6",
-          "Unity explicit pooled return 6",
-          "Unity pooled reuse 7",
-          "Unity explicit pooled return 7",
-          "Unity pooled reuse 8",
-          "Unity explicit pooled return 8",
-          "Unity pooled reuse 9",
-          "Unity explicit pooled return 9",
-          "Unity pooled reuse 10",
-          "Unity explicit pooled return 10",
-          "Unity pooled reuse 11",
-          "Unity explicit pooled return 11",
-          "Unity pooled reuse 12",
-          "Unity explicit pooled return 12",
-          "Unity pooled reuse 13",
-          "Unity explicit pooled return 13",
-          "Unity pooled reuse 14",
-          "Unity explicit pooled return 14",
-          "Unity pooled reuse 15",
-          "Unity explicit pooled return 15",
-          "Unity pooled reuse 16",
-          "Unity explicit pooled return 16",
-          "Unity pooled reuse 17",
-          "Unity explicit pooled return 17",
-          "Unity pooled reuse 18",
-          "Unity explicit pooled return 18",
-          "Unity pooled reuse 19",
-          "Unity explicit pooled return 19",
-          "Unity repeated pooled returns leave no owned voices",
-          "Unity loop starts before backend-switch test",
-          "Rejected selection retains existing playback, selection and clip assignment",
-          "Shutdown loop starts",
-          "God disable releases voices, withdraws Audio capability and invalidates handles",
-          "Bootstrap runtime child is destroyed on shutdown",
-          "God re-enable reacquires one fresh bootstrap-owned Audio service and runtime host",
-          "Second God disable releases only the reacquired Audio resources"
-        ]
-      },
-      "candidate": "3063280556010f10ed21cb392ce9ab4b920c6db7",
-      "passed": true
-    },
     "Mono2x": {
-      "productionRuntimeAndManifestIdenticalToFinal": true,
-      "exitCode": 0,
-      "build": "Succeeded\nErrors=0\nWarnings=13",
-      "probe": {
-        "unity": "6000.6.3f1",
-        "backend": "Unity without FMOD",
-        "failure": "",
-        "checks": [
-          "God owns the running production Audio service",
-          "Content-scene binding rejects before acquiring a backend or runtime host",
-          "New configuration selects Unity even when FMOD is installed",
-          "Unity binding accepted without native bank configuration",
-          "Selected backend reaches readiness: ",
-          "Exactly Unity is selected with no owned native banks",
-          "Audio runtime is a bootstrap child, not a persistent global object",
-          "Audio runtime belongs to the ordinary retained bootstrap while content is active",
-          "Unity owned one-shot starts",
-          "Unity pause accepted",
-          "Unity paused one-shot is not completed",
-          "Unity local gain and resume accepted",
-          "Unity natural completion fires once and invalidates its handle",
-          "Unity stale stop is rejected",
-          "Unity explicitly authored loop starts",
-          "Unity category gain reads back actual owned control",
-          "Unity category and master controls reach the actual owned AudioSource",
-          "Unity mute retains chosen volume while output control is zero",
-          "Unity mute silences the actual owned AudioSource",
-          "Unity unmute restores chosen volume",
-          "Unity immediate stop releases only owned voice",
-          "Unity replacement voice starts",
-          "Unity owner release cleans its voice",
-          "Unity scene-owned voice starts",
-          "Unity scene unload releases scene-owned voice",
-          "Unity music prepares and starts a clip cue",
-          "Unity music replacement owns at most two voices",
-          "Unity music returns its outgoing voice",
-          "Unity music rejects FMOD intensity instead of inventing a mixer parameter",
-          "Unity ambience prepares a clip bed",
-          "Unity dialogue prepares its first line",
-          "Unity dialogue prepares its second line",
-          "Unity dialogue preserves order and releases both clip voices without a snapshot",
-          "Unity optional Object Pooling provider is present",
-          "Unity shared Audio completion starts after successful pool activation",
-          "Unity active pooled generation resolves",
-          "Unity pooled selected-backend voice pauses",
-          "Unity pause prevents automatic pool completion",
-          "Unity pooled voice resumes",
-          "Unity natural selected-backend completion returns the lease",
-          "Unity pooled reuse 0",
-          "Unity explicit pooled return 0",
-          "Unity pooled reuse 1",
-          "Unity explicit pooled return 1",
-          "Unity pooled reuse 2",
-          "Unity explicit pooled return 2",
-          "Unity pooled reuse 3",
-          "Unity explicit pooled return 3",
-          "Unity pooled reuse 4",
-          "Unity explicit pooled return 4",
-          "Unity pooled reuse 5",
-          "Unity explicit pooled return 5",
-          "Unity pooled reuse 6",
-          "Unity explicit pooled return 6",
-          "Unity pooled reuse 7",
-          "Unity explicit pooled return 7",
-          "Unity pooled reuse 8",
-          "Unity explicit pooled return 8",
-          "Unity pooled reuse 9",
-          "Unity explicit pooled return 9",
-          "Unity pooled reuse 10",
-          "Unity explicit pooled return 10",
-          "Unity pooled reuse 11",
-          "Unity explicit pooled return 11",
-          "Unity pooled reuse 12",
-          "Unity explicit pooled return 12",
-          "Unity pooled reuse 13",
-          "Unity explicit pooled return 13",
-          "Unity pooled reuse 14",
-          "Unity explicit pooled return 14",
-          "Unity pooled reuse 15",
-          "Unity explicit pooled return 15",
-          "Unity pooled reuse 16",
-          "Unity explicit pooled return 16",
-          "Unity pooled reuse 17",
-          "Unity explicit pooled return 17",
-          "Unity pooled reuse 18",
-          "Unity explicit pooled return 18",
-          "Unity pooled reuse 19",
-          "Unity explicit pooled return 19",
-          "Unity repeated pooled returns leave no owned voices",
-          "Unity loop starts before backend-switch test",
-          "Rejected selection retains existing playback, selection and clip assignment",
-          "Shutdown loop starts",
-          "God disable releases voices, withdraws Audio capability and invalidates handles",
-          "Bootstrap runtime child is destroyed on shutdown",
-          "God re-enable reacquires one fresh bootstrap-owned Audio service and runtime host",
-          "Second God disable releases only the reacquired Audio resources"
-        ]
-      },
-      "candidate": "3063280556010f10ed21cb392ce9ab4b920c6db7",
-      "passed": true
+      "binaryHashes": [
+        {
+          "sha256": "2DC92663542B04BB5B6CDBD97135788AA9CA900BA512B3C62CC64E31ED5CEB87",
+          "path": "AudioValidation_Data\\Managed\\Geurts.Compliance.FmodValidation.Runtime.dll"
+        },
+        {
+          "sha256": "8E506BDC8C2099B30C37DD09C8BB0A24F42EB1D24B8D54EBEE014CF46DE924BF",
+          "path": "AudioValidation_Data\\Managed\\Geurts.GameForge.Audio.dll"
+        },
+        {
+          "sha256": "9DED100C1D0D23659E6EC504AC64DEB51110499A9E3D072CFC17840F7B4B2D87",
+          "path": "AudioValidation_Data\\Managed\\Geurts.GameForge.Audio.FMOD.dll"
+        },
+        {
+          "sha256": "5899EB46F266EAE23D0DB06B703D93C8A2F5F145F536EE7A02D81F59CE7B3C73",
+          "path": "AudioValidation_Data\\Managed\\Geurts.GameForge.God.dll"
+        },
+        {
+          "sha256": "E8B4A4777E321B1DBD65A42DF3C53FE51EAED17985E11B2A9D2D3B44F7B086E3",
+          "path": "AudioValidation_Data\\Managed\\Geurts.GameForge.ObjectPooling.dll"
+        }
+      ],
+      "build": "Succeeded\nErrors=0\nWarnings=17",
+      "configuration": "Unity=6000.6.3f1\nAudio=0.8.0\nBackend=Mono2x\nStripping=Low\nScope=Backend\nOutput=NOSOUND\n",
+      "checks": 174,
+      "rawReport": "C:\\gf\\cmp\\t\\Evidence\\Fmod08BackendMono2x\\operations.txt",
+      "passed": true,
+      "reportSha256": "432B3A44ED7B5D4FE6DF961F6AD15A1F7FE9BF5F2398A4E3CE95C5055DABBBE9",
+      "exitCode": 0
+    },
+    "IL2CPP": {
+      "binaryHashes": [
+        {
+          "sha256": "6A98A6ED2CA40BE0ED8D8A1127DA0529A9E0DFBC6CDC7DB81260E5199855BBC8",
+          "path": "GameAssembly.dll"
+        },
+        {
+          "sha256": "32FEE833A519525BC39FE388DE8F55B60D3BF53D6B40334B58F34DE01185351B",
+          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.Compliance.FmodValidation.Runtime.dll"
+        },
+        {
+          "sha256": "6BD21100016C413FAEC318F855A95687445FF875E1A21A048D13EC50D638113D",
+          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.GameForge.Audio.dll"
+        },
+        {
+          "sha256": "70F0FDBC16D5511FEA4185048CB55799B85475104EC10BB2EBC30F21AF87D3D0",
+          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.GameForge.Audio.FMOD.dll"
+        },
+        {
+          "sha256": "2872B799226968851CE10AC2C0459FF56CFB0C991F0153C3F8792055AD9185B4",
+          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.GameForge.God.dll"
+        },
+        {
+          "sha256": "041B8383A7A21D5D75DC0AEC7BECE50A6A2F969CE802E7E960B18FBA4E4BDCB6",
+          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.GameForge.ObjectPooling.dll"
+        }
+      ],
+      "build": "Succeeded\nErrors=0\nWarnings=20",
+      "configuration": "Unity=6000.6.3f1\nAudio=0.8.0\nBackend=IL2CPP\nStripping=High\nScope=Backend\nOutput=NOSOUND\n",
+      "checks": 174,
+      "rawReport": "C:\\gf\\cmp\\t\\Evidence\\Fmod08BackendIL2CPP\\operations.txt",
+      "passed": true,
+      "reportSha256": "432B3A44ED7B5D4FE6DF961F6AD15A1F7FE9BF5F2398A4E3CE95C5055DABBBE9",
+      "exitCode": 0
     }
   },
-  "sourceEquivalence": {
-    "note": "3063280 to b206a7b changes Editor-only embedded package suppression and adds its native regression; c8622e7 changes only the hidden Tools operation probe to disable authored focus muting on its new in-memory configuration. Full final native25/25 and88 operations validate that harness. Runtime, manifest and peer pins are unchanged; previous Windows88/88 exit0 evidence remains applicable to identical production algorithms. Physical focus is unverified.",
-    "playerRuntimeTree": "a28c5c5c13efd040a628e61b0fd71b7884e82024",
-    "runtimeTree": "a28c5c5c13efd040a628e61b0fd71b7884e82024"
+  "controllerPlayers": {
+    "Mono2x": {
+      "binaryHashes": [
+        {
+          "sha256": "2DC92663542B04BB5B6CDBD97135788AA9CA900BA512B3C62CC64E31ED5CEB87",
+          "path": "AudioValidation_Data\\Managed\\Geurts.Compliance.FmodValidation.Runtime.dll"
+        },
+        {
+          "sha256": "9BAF935C53EB4C89311ABEC923E8A603E18FD988DC5550119EDF2FD9D197C2BD",
+          "path": "AudioValidation_Data\\Managed\\Geurts.GameForge.Audio.dll"
+        },
+        {
+          "sha256": "DC37B60792B6F4C85EC4BE899A27C9ED25344AD768119538EACBB4F8932A51B5",
+          "path": "AudioValidation_Data\\Managed\\Geurts.GameForge.Audio.FMOD.dll"
+        },
+        {
+          "sha256": "5899EB46F266EAE23D0DB06B703D93C8A2F5F145F536EE7A02D81F59CE7B3C73",
+          "path": "AudioValidation_Data\\Managed\\Geurts.GameForge.God.dll"
+        },
+        {
+          "sha256": "0BB9E8D4996AF4A3D0F1A86C5F05444A5260886197F008831AFCFA04601BBB70",
+          "path": "AudioValidation_Data\\Managed\\Geurts.GameForge.ObjectPooling.dll"
+        }
+      ],
+      "build": "Succeeded\nErrors=0\nWarnings=17",
+      "configuration": "Unity=6000.6.3f1\nAudio=0.8.0\nBackend=Mono2x\nStripping=Low\nScope=Controllers\nOutput=NOSOUND\n",
+      "checks": 40,
+      "rawReport": "C:\\gf\\cmp\\t\\Evidence\\Fmod08ControllersMono2x\\operations.txt",
+      "passed": true,
+      "reportSha256": "D1B17969A1A8B9987C37DFBEA66882CE940BC45FDF00D566436EF9A9F9C6A343",
+      "exitCode": 0
+    },
+    "IL2CPP": {
+      "binaryHashes": [
+        {
+          "sha256": "6A98A6ED2CA40BE0ED8D8A1127DA0529A9E0DFBC6CDC7DB81260E5199855BBC8",
+          "path": "GameAssembly.dll"
+        },
+        {
+          "sha256": "32FEE833A519525BC39FE388DE8F55B60D3BF53D6B40334B58F34DE01185351B",
+          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.Compliance.FmodValidation.Runtime.dll"
+        },
+        {
+          "sha256": "6BD21100016C413FAEC318F855A95687445FF875E1A21A048D13EC50D638113D",
+          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.GameForge.Audio.dll"
+        },
+        {
+          "sha256": "70F0FDBC16D5511FEA4185048CB55799B85475104EC10BB2EBC30F21AF87D3D0",
+          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.GameForge.Audio.FMOD.dll"
+        },
+        {
+          "sha256": "2872B799226968851CE10AC2C0459FF56CFB0C991F0153C3F8792055AD9185B4",
+          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.GameForge.God.dll"
+        },
+        {
+          "sha256": "041B8383A7A21D5D75DC0AEC7BECE50A6A2F969CE802E7E960B18FBA4E4BDCB6",
+          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.GameForge.ObjectPooling.dll"
+        }
+      ],
+      "build": "Succeeded\nErrors=0\nWarnings=17",
+      "configuration": "Unity=6000.6.3f1\nAudio=0.8.0\nBackend=IL2CPP\nStripping=High\nScope=Controllers\nOutput=NOSOUND\n",
+      "checks": 40,
+      "rawReport": "C:\\gf\\cmp\\t\\Evidence\\Fmod08ControllersIL2CPP\\operations.txt",
+      "passed": true,
+      "reportSha256": "7508861418A2F8BF26AEA1953F41815E27D7C30489E88169E9F53B7F230A4699",
+      "exitCode": 0
+    }
   },
-  "sha256": {
-    "monoAudio": "B1B5DBDCFC84A00CC1567E3541C8C53992DE593A0B7A9029695B20D03D48ACE1",
-    "il2cppGameAssembly": "97F287485466DB703CE5033EEAABB9C6E92668BBC4883E92E25E98998AAF813C"
+  "absentPlayers": {
+    "Mono2x": {
+      "binaryHashes": [
+        {
+          "sha256": "9F59E7B39B8459F650C39E7A094ED02C38EDCD1D41970A1606BAD2EC89BECE65",
+          "path": "AudioValidation_Data\\Managed\\Geurts.Compliance.AudioValidation.Runtime.dll"
+        },
+        {
+          "sha256": "6FFEAE09CD8D67ED5B320A8E2F3146A11849E10773590FAF0BB4A3C38F84CAE3",
+          "path": "AudioValidation_Data\\Managed\\Geurts.GameForge.Audio.dll"
+        },
+        {
+          "sha256": "E421D4EAA82D14082C17BA026D19B62546CDC6AD8F805866E8E234C259C63EF6",
+          "path": "AudioValidation_Data\\Managed\\Geurts.GameForge.God.dll"
+        },
+        {
+          "sha256": "D6F6BF06AD3358105AD469F26FC630FBE97FFF58AC4FC12C730D165CABA813B7",
+          "path": "AudioValidation_Data\\Managed\\Geurts.GameForge.ObjectPooling.dll"
+        },
+        {
+          "sha256": "D330198D8F7551DB464CFBED9ABBB04F91586B8DD94276BD0BBC11B81800C215",
+          "path": "AudioValidation_Data\\Managed\\Geurts.GameForge.Settings.dll"
+        }
+      ],
+      "build": "Succeeded\nErrors=0\nWarnings=13",
+      "configuration": "Unity=6000.6.3f1\nAudio=0.8.0\nBackend=Mono2x\nStripping=Low\nFMOD=absent\n",
+      "checks": 88,
+      "rawReport": "C:\\gf\\cmp\\q\\Evidence\\Audio08AbsentMono2x\\operations.txt",
+      "passed": true,
+      "reportSha256": "C7112A70A7E39881AD887473A753A8969235E46A7B6FBD8DED9B43924C4AA4F9",
+      "exitCode": 0
+    },
+    "IL2CPP": {
+      "binaryHashes": [
+        {
+          "sha256": "D4C9FE1A94ED9B1D2F536C6938F864BD3F8707897BED058728B0C11940108418",
+          "path": "GameAssembly.dll"
+        },
+        {
+          "sha256": "D19F01CE885A3305284F398CBDA2C22D4B8C2A677CE1D1C9AF308A54543278AB",
+          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.Compliance.AudioValidation.Runtime.dll"
+        },
+        {
+          "sha256": "22AA088E68F669028768E56BB4EA13738E7D9B23251911DD1D8F6660A54A6270",
+          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.GameForge.Audio.dll"
+        },
+        {
+          "sha256": "D0CB8B70CF72F768D1DD0A8186899BE9A1425F5FB945D27DF8CB11730E1016E7",
+          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.GameForge.God.dll"
+        },
+        {
+          "sha256": "601FCAFAAF04F6047FEC8FA3B4F6BB6AD4B441A8C7C3018FE95E04ACF32AEA1E",
+          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.GameForge.ObjectPooling.dll"
+        },
+        {
+          "sha256": "162B384C78B0D03CDCAB57F2A9D133FF9CC78657E574AB2D5C10EBDEF73AE296",
+          "path": "AudioValidation_BackUpThisFolder_ButDontShipItWithYourGame\\Managed\\Geurts.GameForge.Settings.dll"
+        }
+      ],
+      "build": "Succeeded\nErrors=0\nWarnings=16",
+      "configuration": "Unity=6000.6.3f1\nAudio=0.8.0\nBackend=IL2CPP\nStripping=High\nFMOD=absent\n",
+      "checks": 88,
+      "rawReport": "C:\\gf\\cmp\\q\\Evidence\\Audio08AbsentIL2CPP\\operations.txt",
+      "passed": true,
+      "reportSha256": "C7112A70A7E39881AD887473A753A8969235E46A7B6FBD8DED9B43924C4AA4F9",
+      "exitCode": 0
+    }
+  },
+  "unityImport": {
+    "continuation": "C:\\gf\\cmp\\t\\Evidence\\FmodImportNamingLegacyV2.txt",
+    "initialExit": 1,
+    "initial": "C:\\gf\\cmp\\t\\Evidence\\FmodImportNamingV1.txt",
+    "scope": "Actual typed asset creation/cancel/repeat/stale/Undo plus six original persistent GUIDs and four legacy paths without duplicates; V1 transient reference equality invalid across native AssetDatabase.MoveAsset reload. Explicit synthetic ownership records derived from real native fixture banks, no Studio Apply/Build claim.",
+    "source": "6d242257afe5796f6e16eda33b31434259c483f9",
+    "continuationExit": 0
   },
   "retainedAttempts": [
-    "edd3 initial22/23: additive unsaved Editor scene fixture; test-only preview-scene isolation fixed without weakening assertions",
-    "3063280 native24/24 andbothWindows88/88 exit0 retained",
-    "EmbeddedV1 failed after7checks: configuration reconstruction restored hidden integration installation; b206a7b preserves God owner context and suppresses vendor/import actions too",
-    "EmbeddedV2 11/11 passed but immediate fixture exit left age1/lifetime4 native TextGeneration/ICU JobTempAlloc allocations; diagnostic raw stacks retained. V3 waits8updates/.5seconds after owner closure:11/11 exit0 and no such warnings",
-    "FinalV2 all25passed, process exit unavailable from late process acquisition",
-    "FinalV3 24/25: prior probe deliberately disabled fixture Audio; unchanged native Setup restored settings",
-    "FinalV4 24/25: hidden Editor focus muted an otherwise correct category-gain probe; c8622e7 fixture-only MuteWhenUnfocused=false separates gain from physical focus acceptance; finalV5 retained"
+    "FmodAuthoringV1 invalid-data type and unshown event fixture",
+    "FmodAuthoringV3 navigation API/private asmdef reference",
+    "BackendPlayV1 zero inventory",
+    "ControllersPlayV1 disabled service",
+    "ControllersPlayV2 historical host name",
+    "FmodImportNamingV1 transient reference identity",
+    "Audio08AbsentIL2CPPBuild IL postprocessor helper failed before source compile; separate successfulV2"
   ],
   "unverified": [
-    "Full rendered Editor appearance matrix: normal/narrow, floating/docked, light/dark, normal/high scaling, long messages, scrolling/focus and affected states",
-    "Listening, physical input, desktop focus and output-device acceptance",
-    "FMOD optional integration present-path and supported-vendor lifetime compliance for this scoped core release",
-    "Whole framework certification and remaining owner adoption"
+    "Full rendered/physical appearance/input/focus/device/listening",
+    "FMOD Studio external Apply/Build/complete job cancellation",
+    "Supported SDK2.03.14 RuntimeManager unavoidable DontDestroyOnLoad compatibility gap; requires compatible integration/release; no full lifetime certification"
   ],
-  "boundaries": [
-    "No live consumer manifest, lockfile, installed package or project-local Commandments changed",
-    "Licensed vendor and installed package cache source unmodified",
-    "Users install published immutable releases manually",
-    "Historical FMOD and runtime reports remain separate"
-  ]
+  "manualInstallation": true,
+  "liveConsumersUnchanged": true
 }

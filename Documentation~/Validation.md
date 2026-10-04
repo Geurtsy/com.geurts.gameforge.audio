@@ -1,3 +1,5 @@
+Historical Audio0.6 / FMOD0.1 evidence follows unchanged. For current Audio0.8 / FMOD0.2 acceptance see [AuthoringValidation](AuthoringValidation.md); none of these older results are relabelled as current checks.
+
 # Audio 0.6.0 / optional FMOD 0.1.0 validation
 
 **Record version:** 1.4.0 · **Date:** 1 October 2026

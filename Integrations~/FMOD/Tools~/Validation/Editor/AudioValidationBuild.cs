@@ -13,7 +13,7 @@ public static class AudioValidationBuild
 {
     /// <summary>Runs the Windows x64 Mono acceptance build.</summary>
     public static void BuildMono() => Build(ScriptingImplementation.Mono2x);
-    /// <summary>Runs the Windows x64 IL2CPP acceptance build with Medium managed stripping.</summary>
+    /// <summary>Runs the Windows x64 IL2CPP acceptance build with High managed stripping.</summary>
     public static void BuildIl2Cpp() => Build(ScriptingImplementation.IL2CPP);
     private static void Build(ScriptingImplementation backend)
     {
@@ -40,11 +40,12 @@ public static class AudioValidationBuild
             bootstrapOwner.SetActive(true);
             new GameObject("Audio acceptance", typeof(AudioPlayerProbe));
             EditorSceneManager.SaveScene(scene, "Assets/AudioValidation/Validation.unity");
-            PlayerSettings.companyName = "GeurtsValidation"; PlayerSettings.productName = "Geurts Audio Validation";
+            PlayerSettings.companyName = "GeurtsValidation"; PlayerSettings.productName = "audio_fmod_validation_" + Guid.NewGuid().ToString("N");
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, backend);
-            PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.Standalone, ManagedStrippingLevel.Medium);
+            var stripping = backend == ScriptingImplementation.IL2CPP ? ManagedStrippingLevel.High : ManagedStrippingLevel.Low;
+            PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.Standalone, stripping);
             PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
-            File.WriteAllText(Path.Combine(evidence, "configuration.txt"), "Unity=" + Application.unityVersion + "\nPlatform=Windows64\nBackend=" + backend + "\nStripping=Medium\nScene=Assets/AudioValidation/Validation.unity\nOutput=NOSOUND\nBankOnlyConsumer=true\n");
+            File.WriteAllText(Path.Combine(evidence, "configuration.txt"), "Unity=" + Application.unityVersion + "\nPlatform=Windows64\nBackend=" + backend + "\nStripping=" + stripping + "\nScene=Assets/AudioValidation/Validation.unity\nOutput=NOSOUND\nBankOnlyConsumer=true\n");
             var result = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { "Assets/AudioValidation/Validation.unity" }, target = BuildTarget.StandaloneWindows64, locationPathName = Path.Combine(evidence, "Player", "AudioValidation.exe"), options = BuildOptions.Development });
             File.WriteAllText(Path.Combine(evidence, "build.txt"), result.summary.result + "\nErrors=" + result.summary.totalErrors + "\nWarnings=" + result.summary.totalWarnings + "\n" + string.Join("\n", result.steps.SelectMany(s => s.messages).Where(m => m.type == LogType.Error || m.type == LogType.Warning).Select(m => m.content)));
             EditorApplication.Exit(result.summary.result == BuildResult.Succeeded ? 0 : 1);

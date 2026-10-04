@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0
+
+- Retain an optional FMOD authoring owner and its unsaved controls/drafts across root reconstruction through an additive feedback/operation contract. Preserve legacy optional-panel interfaces and explicit backend selection.
+- Aggregate actual cached FMOD source findings into closed sections/inactive Setup with written severity/icons; keep unchecked native scope distinct. Place explicit preparation/apply/cancel/stop/results outside collapsed content and release only the owner lifetime.
+- Coordinate optional FMOD0.2 with God0.33.1, bounded typed new output names, stale-safe import and preservation of legacy paths/GUIDs/events. Publish its exact immutable installer pin after source validation; no automatic consumer update.
+- Record complete native50/50, standalone/embedded27/27, Editor and bothWindows backend174/nativeController40 checks, and FMOD-absent25/25 plus88 checks on Editor/bothWindows; MonoLow andIL2CPPHigh. Preserve raw rejected harness attempts and historical0.7 evidence.
+- Retain the unavoidable supported FMOD2.03.14 vendor DontDestroyOnLoad compatibility gap. Full rendered/input/listening/device and external Studio Apply/Build acceptance remains unverified; no full FMOD lifetime claim or licensed source patch.
+
 ## 0.7.0
 
 - Adopt God0.33.0 cached shared source findings, boxed collapsible Odin/Toolkit authoring and Setup/Defaults/Runtime tabs with visible inactive severity and distinct icons. Retain unsaved defaults across rebuilds, explicit reload/stale-save rejection, reachable Save controls and pinned action/navigation results.

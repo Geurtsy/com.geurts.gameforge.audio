@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- Adopt actual shared source admission predicates, boxed multi-object source feedback, cached closed/inactive findings and explicit unchecked native readiness. Preserve fail-first runtime admission, native APIs, serialized identities and pooling script GUID.
+- Retain panel controls/creation/import drafts/expansion across parent rebuild, pin critical operations/results outside collapsed forms, report genuine failures once and release owner preview/cache/callback lifetime without late reacquisition.
+- Use bounded DATA_Audio_Fmod suggestions for new generated assets and full Windows asset/.meta preflight. Existing recipe destinations and legacy generated GUIDs/event IDs remain supported; no automatic migration.
+- Require compatible Audio0.8/God0.33.1. Validate real native and absent-package workflows, actual public Unity import and WindowsMonoLow/IL2CPPHigh using private SDK2.03.14/banks. Actual Studio Apply/Build, physical/rendered/device/listening scopes remain unverified and the vendor RuntimeManager lifetime gap is expressly retained.
+
 ## 0.1.2 - 2026-10-01
 
 - Improve Audio workspace readability with separate Unity/FMOD integration sections, numbered information callouts, shared theme green accents and collapsible controls. Preserve explicit setup actions, playback selection and authored assets.
