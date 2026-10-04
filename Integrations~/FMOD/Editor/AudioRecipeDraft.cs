@@ -49,8 +49,9 @@ namespace Geurts.GameForge.Audio.Editor
         private void CheckDestinations()
         {
             string destination = AudioOutputPaths.RequireUnityOutput(DefinitionPath);
+            string publishedDestination = AudioContentImport.Resolve("Assets/_Project/Data/Audio/Sounds/" + AudioOutputPaths.HistoricalTypedName("DATA_Audio_FmodSound", Id) + ".asset", "Assets/_Project/Data/Audio");
             AudioOutputPaths.RequireUnityOutput(LibraryPath);
-            if (File.Exists(AudioContentImport.Resolve(RecipePath, "External/Audio")) || File.Exists(destination) || !string.IsNullOrEmpty(AssetDatabase.AssetPathToGUID(DefinitionPath))) throw new InvalidDataException("The recipe or definition destination is occupied. Choose an unused ID; existing content is not overwritten.");
+            if (File.Exists(AudioContentImport.Resolve(RecipePath, "External/Audio")) || File.Exists(destination) || File.Exists(destination + ".meta") || File.Exists(publishedDestination) || File.Exists(publishedDestination + ".meta") || !string.IsNullOrEmpty(AssetDatabase.AssetPathToGUID(DefinitionPath))) throw new InvalidDataException("The recipe or definition destination is occupied. Choose an unused ID; existing content is not overwritten.");
         }
 
         /// <summary>Validates create-only paths and returns the exact recipe submitted to the same host-side authoring runner.</summary>

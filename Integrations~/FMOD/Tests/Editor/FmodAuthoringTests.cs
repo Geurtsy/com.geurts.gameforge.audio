@@ -130,7 +130,8 @@ namespace Geurts.GameForge.Audio.Tests
             var draft = new AudioRecipeDraft { Id = new string('a', 120), Source = "External/Audio/Incoming/MissingRecording.wav", StudioProject = "External/Audio/FMOD/Missing.fspro" };
             string root = Path.GetDirectoryName(Application.dataPath), definition = Path.Combine(root, draft.DefinitionPath);
             var issues = draft.DescribeConfiguration().ToArray();
-            Assert.That(Path.GetFileNameWithoutExtension(definition).Length, Is.LessThanOrEqualTo(64)); Assert.That(Path.GetFileName(definition), Does.StartWith("DATA_Audio_FmodSound_"));
+            Assert.That(Path.GetFileNameWithoutExtension(definition).Length, Is.LessThanOrEqualTo(64)); Assert.That(Path.GetFileNameWithoutExtension(definition), Does.Match("^DATA_Audio_[A-Z][A-Za-z0-9]*$"));
+            Assert.That(new AudioRecipeDraft { Id = "button_click" }.DefinitionPath, Does.EndWith("DATA_Audio_FmodSoundButtonClick.asset"));
             Assert.That(issues.Select(issue => issue.Field), Does.Contain("Source").And.Contain("StudioProject")); Assert.That(File.Exists(definition), Is.False);
             draft.LibraryPath = "Assets/_Project/Data/Audio/" + new string('a', 240) + ".asset";
             Assert.That(draft.DescribeConfiguration().Any(issue => issue.Message.Contains("below 260")), Is.True);
@@ -160,6 +161,22 @@ namespace Geurts.GameForge.Audio.Tests
                 Assert.That(editor.GetType().GetField("_controlsTheme", Private).GetValue(editor), Is.Null);
             }
             finally { if (editor) UnityEngine.Object.DestroyImmediate(editor); UnityEngine.Object.DestroyImmediate(first); UnityEngine.Object.DestroyImmediate(second); }
+        }
+
+        [Test] public void PublishedGenerationNamesRemainOccupiedAndBankNamesHaveExactlyThreeSegments()
+        {
+            var helper = typeof(AudioContentImport).Assembly.GetType("Geurts.GameForge.Audio.Editor.AudioOutputPaths");
+            foreach (string description in new[] { "GeurtsInterface", new string('a', 180), "button_click" })
+            {
+                string name = (string)helper.GetMethod("TypedName").Invoke(null, new object[] { "DATA_Audio_FmodBankGroup", description });
+                Assert.That(name, Does.Match("^DATA_Audio_[A-Z][A-Za-z0-9]*$")); Assert.That(name.Length, Is.LessThanOrEqualTo(64));
+            }
+            var draft = new AudioRecipeDraft { Id = "published_" + Guid.NewGuid().ToString("N") };
+            string published = (string)helper.GetMethod("HistoricalTypedName").Invoke(null, new object[] { "DATA_Audio_FmodSound", draft.Id });
+            string full = Path.Combine(Path.GetDirectoryName(Application.dataPath), "Assets/_Project/Data/Audio/Sounds/" + published + ".asset");
+            Directory.CreateDirectory(Path.GetDirectoryName(full)); AssetDatabase.DisallowAutoRefresh();
+            try { File.WriteAllText(full, "Published owned source sentinel"); Assert.That(draft.DescribeConfiguration().Any(issue => issue.Message.Contains("occupied")), Is.True); Assert.That(File.ReadAllText(full), Is.EqualTo("Published owned source sentinel")); }
+            finally { File.Delete(full); AssetDatabase.AllowAutoRefresh(); }
         }
 
         [Test] public void UnimportedForeignAssetAndMetadataRejectWithoutMutation()
