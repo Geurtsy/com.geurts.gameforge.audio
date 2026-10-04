@@ -11,8 +11,8 @@ namespace Geurts.GameForge.Audio.Editor
     public static class AudioSetup
     {
         public const string FmodPackageId = "com.geurts.gameforge.audio.fmod";
-        public const string FmodVersion = "0.1.2";
-        public const string FmodCommit = "9c2ecc05df8472896f5b637516593983a7f593bb";
+        public const string FmodVersion = "0.2.0";
+        public const string FmodCommit = "6cbc577bdee138286e1e4c833501742d4a110ad2";
         /// <summary>Installs the immutable optional package after the licensed vendor is present; it never selects FMOD automatically.</summary>
         public static void InstallFmod()
         {
