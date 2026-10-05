@@ -1,6 +1,6 @@
 # Geurts Game Forge Audio
 
-**Version:** 0.8.2 · **Unity:** 6000.6.3f1 · **Package:** `com.geurts.gameforge.audio`
+**Version:** 0.8.3 · **Unity:** 6000.6.3f1 · **Package:** `com.geurts.gameforge.audio`
 
 One Audio brick owns playback handles, lifetimes, reusable sound identities, music/ambience transitions, dialogue queues, six category controls and setup. New configurations use Unity AudioClips with no FMOD installation. God is the sole mandatory Geurts brick (0.33.1); licensed Odin Inspector and Quantum Console remain required external tools. Settings, UI, Object Pooling and Scene Loading are optional peers using God contracts.
 
@@ -68,3 +68,7 @@ Unity controls its owned AudioSources and multiplies master/category/local gains
 FMOD validates built event 2D/3D and one-shot/loop metadata, exact parameters, banks and snapshots. Category control reads native VCA base gains, excluding downstream snapshot modulation; shutdown restores original owned gains. The vendor 2.03.14 RuntimeManager internally uses DontDestroyOnLoad without a supported disabling option in the installed source. This is a vendor compatibility limitation; Audio does not patch or own that vendor system, and all first-party Audio runtime objects stay in the bootstrap scene.
 
 See [repeatable validation](Tools~/Validation/README.md), [current runtime API](Documentation~/RuntimeAPI.md), [current authoring evidence](Documentation~/AuthoringValidation.md) and [historical 0.6 evidence](Documentation~/Validation.md). Automated compilation/operation results do not certify listening, visual interaction or physical devices.
+
+## Panel layout correction (0.8.3)
+
+The header keeps its natural height; the longer integration introduction scrolls with Setup. Tabs reserve an icon gutter. Information and action-result callouts use native wrapped HelpBox text beside the severity icon. An independently scrolling action area is bounded to 35% of the panel height, keeping the form reachable with the existing optional FMOD actions. Actions remain outside authoring foldouts and the form scroll. No backend selection, authored content, vendor source or live consumer changes are made.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.3 - 2026-10-05
+
+- Fix Audio panel overlap: preserve header height, scroll the integration introduction, reserve tab icon space and use native HelpBox wrapping. Bound the independent action area so optional FMOD actions cannot compress the form or header. Preserve authoring findings, explicit actions, drafts, backend assignments and lifetime ownership.
+
 ## 0.8.2
 
 - New optional FMOD0.2.2 recipe/import destinations use exactly three Naming segments. Role, variant and bounded hash remain within Description; previously published0.2/0.2.1 and original generated paths remain preservation aliases. Existing recipe paths, asset/event GUIDs and authored values are retained without automatic migration.

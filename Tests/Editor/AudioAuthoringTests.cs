@@ -14,12 +14,63 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
+using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 namespace Geurts.GameForge.Audio.Tests
 {
     /// <summary>Actual shared-rule, native authoring, correction/Undo and resource-lifetime regressions.</summary>
     public sealed class AudioAuthoringTests
     {
+        /// <summary>Checks real Toolkit layout in an offscreen target without opening or focusing any native Editor window.</summary>
+        [UnityTest]
+        public IEnumerator OffscreenPanelKeepsHeaderCalloutsTabsAndActionsSeparate()
+        {
+            var window = ScriptableObject.CreateInstance<AudioWindow>();
+            var host = new GameObject("audio_layout_fixture");
+            var settings = ScriptableObject.CreateInstance<PanelSettings>();
+            var target = new RenderTexture(1000, 760, 0); target.Create();
+            settings.targetTexture = target;
+            settings.scaleMode = PanelScaleMode.ConstantPixelSize;
+            var document = host.AddComponent<UIDocument>(); document.panelSettings = settings;
+            var service = AudioService.Current; int? active = service?.ActiveCount;
+            var scene = SceneManager.GetActiveScene(); bool dirty = scene.isDirty;
+            try
+            {
+                window.CreateGUI();
+                document.rootVisualElement.Add(window.rootVisualElement);
+                var root = window.rootVisualElement;
+                root.style.flexGrow = 0;
+                foreach (var size in new[] { new Vector2(719, 412), new Vector2(440, 440), new Vector2(1000, 760), new Vector2(320, 360) })
+                {
+                    root.style.width = size.x; root.style.height = size.y;
+                    for (int frame = 0; frame < 8; frame++) { EditorApplication.QueuePlayerLoopUpdate(); yield return null; }
+                    Assert.That(root.panel, Is.Not.Null, "Requires an attached offscreen Toolkit panel, not an unshown tree.");
+                    var header = root.Q("audio_header"); var tabs = root.Q("audio_tabs");
+                    var form = root.Q<ScrollView>("audio_content"); var actions = root.Q<ScrollView>("audio_actions");
+                    Assert.That(header.worldBound.height, Is.GreaterThan(60), size.ToString());
+                    Assert.That(header.worldBound.yMax, Is.LessThanOrEqualTo(tabs.worldBound.yMin + .5f), size.ToString());
+                    Assert.That(tabs.worldBound.yMax, Is.LessThanOrEqualTo(form.worldBound.yMin + .5f), size.ToString());
+                    Assert.That(form.worldBound.height, Is.GreaterThan(40), size.ToString());
+                    Assert.That(form.worldBound.yMax, Is.LessThanOrEqualTo(actions.worldBound.yMin + .5f), size.ToString());
+                    Assert.That(actions.worldBound.yMax, Is.LessThanOrEqualTo(root.worldBound.yMax + .5f), size.ToString());
+                    var headerLabels = header.Query<Label>().ToList();
+                    for (int i = 1; i < headerLabels.Count; i++)
+                        Assert.That(headerLabels[i - 1].worldBound.yMax, Is.LessThanOrEqualTo(headerLabels[i].worldBound.yMin + .5f), "Header text overlaps at " + size);
+                    var result = root.Q<Label>("audio_result"); var box = result.GetFirstAncestorOfType<HelpBox>();
+                    Assert.That(box, Is.Not.Null);
+                    Assert.That(box.Query<Label>().ToList().Count, Is.EqualTo(1), "One native wrapping column owns all callout text.");
+                    var icon = box.Q(className: "unity-help-box__icon");
+                    Assert.That(icon.worldBound.xMax, Is.LessThanOrEqualTo(result.worldBound.xMin + .5f), "Severity icon overlaps callout text.");
+                }
+                Assert.That(AudioService.Current, Is.SameAs(service)); Assert.That(service?.ActiveCount, Is.EqualTo(active));
+                Assert.That(scene.isDirty, Is.EqualTo(dirty));
+            }
+            finally
+            {
+                Object.DestroyImmediate(window); Object.DestroyImmediate(host); Object.DestroyImmediate(settings);
+                target.Release(); Object.DestroyImmediate(target);
+            }
+        }
         private static object Field(AudioWindow window, string name) => typeof(AudioWindow).GetField(name, BindingFlags.NonPublic | BindingFlags.Instance).GetValue(window);
         private static void Set(AudioWindow window, string name, object value) => typeof(AudioWindow).GetField(name, BindingFlags.NonPublic | BindingFlags.Instance).SetValue(window, value);
         private static void Call(AudioWindow window, string name) => typeof(AudioWindow).GetMethod(name, BindingFlags.NonPublic | BindingFlags.Instance).Invoke(window, null);
@@ -69,7 +120,7 @@ namespace Geurts.GameForge.Audio.Tests
                 Set(window, "_activeTab", 2); Call(window, "RefreshTabs");
                 Assert.That(root.Q<Button>("audio_tab_0").text, Does.Contain("Error")); Assert.That(root.Q<Button>("audio_tab_0").Q<Image>().image, Is.Not.Null);
                 var saveDefaults = root.Query<Button>().ToList().Single(button => button.text == "Save shared defaults for next start");
-                Assert.That(saveDefaults.GetFirstAncestorOfType<Foldout>(), Is.Null); Assert.That(root.Q<Label>("audio_result").GetFirstAncestorOfType<ScrollView>(), Is.Null);
+                Assert.That(saveDefaults.GetFirstAncestorOfType<Foldout>(), Is.Null); Assert.That(root.Q<Label>("audio_result").GetFirstAncestorOfType<ScrollView>().name, Is.EqualTo("audio_actions"));
                 var oldCaches = ((IEnumerable)Field(window, "_validation")).Cast<ForgeAuthoringValidation>().ToArray();
                 var volumes = (float[])Field(window, "_defaultVolumes"); volumes[2] = .37f; window.CreateGUI();
                 Assert.That(((float[])Field(window, "_defaultVolumes"))[2], Is.EqualTo(.37f)); Assert.Throws<ObjectDisposedException>(() => oldCaches[0].Refresh());

@@ -70,22 +70,23 @@ namespace Geurts.GameForge.Audio.Editor
             ReleaseView(false); _released = false;
             var root = rootVisualElement; root.Clear(); ForgeEditorTheme.ApplyToolkit(root);
             var header = Card(root, "Audio", "Set up one playback backend, then manage shared sound levels.", "audio_header");
-            header.AddToClassList("forge-header");
+            header.AddToClassList("forge-header"); header.style.flexShrink = 0;
             _status = Text(header, "Audio " + AudioBrick.PackageVersion, "audio_status");
-            Callout(header, "Information · Choose the integration you need",
-                "Unity audio works without FMOD. Existing FMOD configurations keep their selected backend. Switching retains separate sound assignments and starts only the selected backend.");
-            var navigation = new VisualElement { name = "audio_tabs" }; navigation.style.flexDirection = FlexDirection.Row; navigation.style.flexWrap = Wrap.Wrap; root.Add(navigation);
+            var navigation = new VisualElement { name = "audio_tabs" }; navigation.style.flexDirection = FlexDirection.Row; navigation.style.flexWrap = Wrap.Wrap; navigation.style.flexShrink = 0; root.Add(navigation);
             for (int i = 0; i < 3; i++)
             {
                 int selected = i; var button = new Button(() => { _activeTab = selected; SessionState.SetInt("Geurts.Audio.WorkflowTab", selected); RefreshTabs(); }); button.style.flexGrow = 1; button.style.minWidth = 100; button.style.whiteSpace = WhiteSpace.Normal; button.name = "audio_tab_" + i;
-                var icon = new Image(); icon.style.width = 20; icon.style.height = 20; button.Add(icon); _tabs[i] = button; _tabIcons[i] = icon; navigation.Add(button);
+                button.style.minHeight = 36; button.style.paddingLeft = 36;
+                var icon = new Image(); icon.style.position = Position.Absolute; icon.style.left = 8; icon.style.top = 8; icon.style.width = 20; icon.style.height = 20; button.Add(icon); _tabs[i] = button; _tabIcons[i] = icon; navigation.Add(button);
             }
-            _editState = Text(root, string.Empty, "audio_edit_state");
-            var scroll = new ScrollView { name = "audio_content" }; scroll.style.flexGrow = 1; root.Add(scroll);
+            var scroll = new ScrollView { name = "audio_content" }; scroll.style.flexGrow = 1; scroll.style.minHeight = 0; root.Add(scroll);
+            _editState = Text(scroll, string.Empty, "audio_edit_state");
             _editable = new VisualElement(); scroll.Add(_editable);
             _setupView = new VisualElement { name = "audio_setup_workflow" }; _editable.Add(_setupView);
             _defaultsView = new VisualElement { name = "audio_defaults_workflow" }; _editable.Add(_defaultsView);
             _runtimeView = new VisualElement { name = "audio_runtime_workflow" }; scroll.Add(_runtimeView);
+            Callout(_setupView, "Information · Choose the integration you need",
+                "Unity audio works without FMOD. Existing FMOD configurations keep their selected backend. Switching retains separate sound assignments and starts only the selected backend.");
             var binding = Section(_setupView, "Configuration & scene binding", "Use these shared controls for either integration. These source checks do not initialize audio or certify native readiness.", "audio_binding", true);
             Callout(binding, "Information · Select before switching", "Choose your configuration and its listener first. Unity needs an AudioListener; FMOD needs a StudioListener. Select the backend only after its content is ready.");
             var configuration = new ObjectField("Audio configuration") { objectType = typeof(AudioProjectConfiguration), value = _configuration, allowSceneObjects = false, name = "audio_configuration" };
@@ -170,9 +171,13 @@ namespace Geurts.GameForge.Audio.Editor
             }
             _playerSave = Button(_runtimeView, "Save player mix", () => Require(AudioService.Current.Preferences.Flush()));
             Button(player, "Inspect owned playback", () => _result.text = AudioService.Current?.DescribeActive() ?? "Audio is unavailable.");
-            var god = new Button(BrickManagerWindow.Open) { text = "Open Game Forge God", name = "open_game_forge_god" }; root.Add(god);
-            _result = Callout(root, "Action result", "Ready for an explicit action.", "audio_result");
-            if (_panel is IAudioEditorPanelFeedback operationPanel) operationPanel.AttachOperationControls(root);
+            // Bound the independent action area so optional FMOD controls cannot squeeze the header or form to zero.
+            // Actions/results stay outside the form scroll and every collapsed authoring section.
+            var actions = new ScrollView(ScrollViewMode.Vertical) { name = "audio_actions" };
+            actions.style.flexShrink = 0; actions.style.maxHeight = Length.Percent(35); root.Add(actions);
+            var god = new Button(BrickManagerWindow.Open) { text = "Open Game Forge God", name = "open_game_forge_god" }; actions.Add(god);
+            _result = Callout(actions, "Action result", "Ready for an explicit action.", "audio_result");
+            if (_panel is IAudioEditorPanelFeedback operationPanel) operationPanel.AttachOperationControls(actions);
             _refresh = root.schedule.Execute(Refresh).Every(200); Refresh();
         }
         private void DrawDefaults(VisualElement parent)
@@ -296,14 +301,14 @@ namespace Geurts.GameForge.Audio.Editor
         }
         private static Label Callout(VisualElement parent, string title, string message, string name = null)
         {
-            var box = new HelpBox(string.Empty, HelpBoxMessageType.Info);
-            box.style.flexDirection = FlexDirection.Column;
-            // Retain the native distinct severity icon beside readable custom title/body lines.
-            var nativeLabel = box.Q<Label>(); if (nativeLabel != null) nativeLabel.style.display = DisplayStyle.None;
-            parent.Add(box);
-            var heading = Text(box, title); heading.style.unityFontStyleAndWeight = FontStyle.Bold; return Text(box, message, name);
+            // Let Unity lay out one wrapped text column beside its native severity icon.
+            var box = new HelpBox(title + "\n" + message, HelpBoxMessageType.Info);
+            box.style.flexShrink = 0; parent.Add(box);
+            var label = box.Q<Label>(); label.name = name;
+            label.style.whiteSpace = WhiteSpace.Normal; label.style.minWidth = 0; label.style.flexShrink = 1;
+            return label;
         }
-        private static Label Text(VisualElement parent, string value, string name = null) { var label = new Label(value) { name = name }; label.style.whiteSpace = WhiteSpace.Normal; parent.Add(label); return label; }
+        private static Label Text(VisualElement parent, string value, string name = null) { var label = new Label(value) { name = name }; label.style.whiteSpace = WhiteSpace.Normal; label.style.flexShrink = 0; parent.Add(label); return label; }
         private static void Require(ForgeAudioResult result) { if (!result.Accepted) throw new InvalidOperationException(result.Explanation ?? result.Status.ToString()); }
         private void ReleaseView(bool releasePanel = true)
         {
