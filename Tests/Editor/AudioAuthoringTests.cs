@@ -40,6 +40,9 @@ namespace Geurts.GameForge.Audio.Tests
                 document.rootVisualElement.Add(window.rootVisualElement);
                 var root = window.rootVisualElement;
                 root.style.flexGrow = 0;
+                // Editor's System Normal font has no runtime face. Use Unity's embedded face for this offscreen fixture.
+                var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                root.style.unityFontDefinition = FontDefinition.FromFont(font);
                 foreach (var size in new[] { new Vector2(719, 412), new Vector2(440, 440), new Vector2(1000, 760), new Vector2(320, 360) })
                 {
                     root.style.width = size.x; root.style.height = size.y;
@@ -61,6 +64,21 @@ namespace Geurts.GameForge.Audio.Tests
                     Assert.That(box.Query<Label>().ToList().Count, Is.EqualTo(1), "One native wrapping column owns all callout text.");
                     var icon = box.Q(className: "unity-help-box__icon");
                     Assert.That(icon.worldBound.xMax, Is.LessThanOrEqualTo(result.worldBound.xMin + .5f), "Severity icon overlaps callout text.");
+                    string evidence = Environment.GetEnvironmentVariable("GEURTS_AUDIO_LAYOUT_EVIDENCE");
+                    if (!string.IsNullOrEmpty(evidence))
+                    {
+                        Directory.CreateDirectory(evidence);
+                        var capture = new Texture2D((int)size.x, (int)size.y, TextureFormat.RGBA32, false);
+                        var previous = RenderTexture.active;
+                        try
+                        {
+                            RenderTexture.active = target;
+                            capture.ReadPixels(new Rect(0, target.height - size.y, size.x, size.y), 0, 0); capture.Apply();
+                            Assert.That(capture.GetPixels32().Count(pixel => pixel.r > 150 && pixel.g > 150 && pixel.b > 150), Is.GreaterThan(100), "The capture must contain rendered text/icons, not an empty surface.");
+                            File.WriteAllBytes(Path.Combine(evidence, "panel_" + (int)size.x + "x" + (int)size.y + ".png"), capture.EncodeToPNG());
+                        }
+                        finally { RenderTexture.active = previous; Object.DestroyImmediate(capture); }
+                    }
                 }
                 Assert.That(AudioService.Current, Is.SameAs(service)); Assert.That(service?.ActiveCount, Is.EqualTo(active));
                 Assert.That(scene.isDirty, Is.EqualTo(dirty));
