@@ -13,6 +13,18 @@ Use `ForgeOperations.Discover(packageId)` for supported operations, `Inspect(req
 - `create_sound`: Create an Audio sound from exactly one selected clip at an explicit asset path.
 - `bind_audio`: Update one explicit retained bootstrap Audio binding with Undo; scene saving remains explicit.
 
+## Operation inputs
+
+Omit `targets` for an owner-wide source inspection. An explicitly empty collection checks no objects. `Inspect` reports admission or source findings; only a separate execution request may change state. Every argument is a string in the request dictionary. Typed payloads remain caller-owned. An inspection result with findings is not a clean-health claim.
+
+| Operation | Explicit input | Dispatch |
+|---|---|---|
+| `create_configuration` | Argument `path`: unused configuration asset path. | Execute |
+| `create_sound` | Argument `path`; exactly one `AudioClip` target. | Execute |
+| `bind_audio` | Payload `AudioAutomationBinding`: retained bootstrap `Owner`, `Configuration` and optional `Listener`. | Execute; scene saving remains explicit |
+
+The [owner adapter](../Editor/AudioAutomationProvider.cs) defines the supported payload types and delegates to the existing owner services. Check `Status`, `Verification`, `Findings` and actual `Targets`; unknown verification never implies rollback. Read-only project reports do not execute any of these actions.
+
 ## Compile-checked example
 
 The source below is copied into the isolated Unity Editor fixture and compiled before release.
