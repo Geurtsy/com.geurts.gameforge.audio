@@ -1,5 +1,9 @@
 # Geurts Game Forge Audio
 
+See [release capabilities and supported AI usage](Documentation~/AIUsability.md) for operation inputs and [this release validation](Documentation~/AIUsabilityValidation.json) for tested scope. Older fixture counts below are historical evidence and do not certify this release.
+
+This release requires **God 0.35.0**. Optional peer integrations retain their existing boundaries.
+
 **Version:** 0.9.0 · **Unity:** 6000.6.3f1 · **Package:** `com.geurts.gameforge.audio`
 
 One Audio brick owns playback handles, lifetimes, reusable sound identities, music/ambience transitions, dialogue queues, six category controls and setup. New configurations use Unity AudioClips with no FMOD installation. God is the sole mandatory Geurts brick (0.33.1); licensed Odin Inspector and Quantum Console remain required external tools. Settings, UI, Object Pooling and Scene Loading are optional peers using God contracts.
@@ -49,7 +53,7 @@ For a new common configuration, put a native `AudioProjectDefinition` in `Backen
 
 ## Existing FMOD projects and API migration
 
-Audio 0.5.0 was FMOD-specific. Update God to 0.33.1 first. With the existing vendor installed, use God's reusable `PackageOperations.BeginTogether` from an explicit Editor automation to install Audio 0.8.2 and Audio FMOD 0.2.2 at their verified immutable Git commits in one transaction. This avoids an intermediate package graph with missing FMOD asset types. Do not install the optional package beside Audio 0.5.0: the legacy classes would collide. Do not remove vendor or assignment assets as part of the update. A consumer update must be authorized separately.
+Audio 0.5.0 was FMOD-specific. Update God to 0.35.0 first. With the existing vendor installed, use God's reusable `PackageOperations.BeginTogether` from an explicit Editor automation to install Audio 0.9.0 and compatible Audio FMOD 0.2.2 at their verified immutable Git commits in one transaction. This avoids an intermediate package graph with missing FMOD asset types. Do not install the optional package beside Audio 0.5.0: the legacy classes would collide. Do not remove vendor or assignment assets as part of the update. A consumer update must be authorized separately.
 
 Legacy `SoundDefinition`, `AudioProjectDefinition`, bank group and `ObjectPoolFmodCompletion` script GUIDs and fully qualified types are retained in the optional assembly. Shared serialized field names now live in base classes, and bootstrap `Project`/`Listener` fields accept those existing objects. A legacy FMOD configuration with no new selection field continues selecting FMOD; vendor presence never changes a new Unity configuration. No asset rewrite is required. Missing integration yields actionable setup failure, never automatic Unity fallback. Preserve existing assets until the integration is installed; Unity retains missing script references for recovery.
 

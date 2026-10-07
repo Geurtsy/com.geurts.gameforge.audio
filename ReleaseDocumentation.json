@@ -5,13 +5,13 @@
   "previousVersion": "0.8.3",
   "currentDocuments": [
     "Documentation~/AIUsability.md",
-    "Documentation~/ImplementationStatus.md",
     "Documentation~/RuntimeAPI.md",
     "README.md"
   ],
   "historicalDocuments": [
     "Documentation~/AuthoringValidation.md",
-    "Documentation~/Validation.md"
+    "Documentation~/Validation.md",
+    "Documentation~/ImplementationStatus.md"
   ],
   "examples": [
     {
