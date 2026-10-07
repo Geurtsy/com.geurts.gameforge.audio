@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.audio",
+  "packageVersion": "0.9.0",
+  "previousVersion": "0.8.3",
+  "currentDocuments": [
+    "Documentation~/AIUsability.md",
+    "Documentation~/ImplementationStatus.md",
+    "Documentation~/RuntimeAPI.md",
+    "README.md"
+  ],
+  "historicalDocuments": [
+    "Documentation~/AuthoringValidation.md",
+    "Documentation~/Validation.md"
+  ],
+  "examples": [
+    {
+      "source": "Tools~/Examples/AutomationExample.cs",
+      "symbol": "GeurtsGameForgeAudioAutomationExample"
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.audio",
+  "packageVersion": "0.9.0",
+  "maturity": "pre_release",
+  "prerequisites": [
+    {
+      "id": "com.unity.nuget.newtonsoft-json",
+      "kind": "package",
+      "minimumVersion": "3.2.2",
+      "required": true,
+      "detail": "Exact minimum dependency declared by this release."
+    },
+    {
+      "id": "com.geurts.gameforge.god",
+      "kind": "package",
+      "minimumVersion": "0.35.0",
+      "required": true,
+      "detail": "Exact minimum dependency declared by this release."
+    },
+    {
+      "id": "com.unity.modules.uielements",
+      "kind": "package",
+      "minimumVersion": "1.0.0",
+      "required": true,
+      "detail": "Exact minimum dependency declared by this release."
+    },
+    {
+      "id": "com.unity.modules.physics",
+      "kind": "package",
+      "minimumVersion": "1.0.0",
+      "required": true,
+      "detail": "Exact minimum dependency declared by this release."
+    },
+    {
+      "id": "com.unity.modules.audio",
+      "kind": "package",
+      "minimumVersion": "1.0.0",
+      "required": true,
+      "detail": "Exact minimum dependency declared by this release."
+    },
+    {
+      "id": "odin_inspector",
+      "kind": "licensed_integration",
+      "minimumVersion": "",
+      "required": true,
+      "detail": "Import licensed Odin Inspector through its supported distribution; declaration does not prove vendor readiness."
+    },
+    {
+      "id": "quantum_console",
+      "kind": "licensed_integration",
+      "minimumVersion": "",
+      "required": true,
+      "detail": "Import licensed Quantum Console through its supported distribution; declaration does not prove vendor readiness."
+    },
+    {
+      "id": "audio_fmod",
+      "kind": "optional_integration",
+      "minimumVersion": "0.2.2",
+      "required": false,
+      "detail": "Separate optional Audio FMOD package plus licensed FMOD; no automatic installation."
+    }
+  ],
+  "features": [
+    {
+      "id": "audio_authoring",
+      "description": "Unity sound/configuration authoring and explicit bootstrap binding.",
+      "implemented": true,
+      "maturity": "pre_release",
+      "provider": "editor",
+      "operations": [
+        "inspect_sources",
+        "create_configuration",
+        "create_sound",
+        "bind_audio"
+      ],
+      "validation": [
+        "editor_source_and_contracts"
+      ]
+    },
+    {
+      "id": "audio_playback",
+      "description": "Shared sound/category services with a Unity backend; FMOD integration is optional.",
+      "implemented": true,
+      "maturity": "pre_release",
+      "provider": "runtime",
+      "operations": [],
+      "validation": [
+        "existing_runtime_contracts_not_feature_execution"
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "id": "inspect_sources",
+      "description": "Read-only supported owner source rules. No deep/runtime checks.",
+      "source": "Editor/AudioAutomationProvider.cs",
+      "symbol": "AudioAutomationProvider",
+      "confirmationRequired": false
+    },
+    {
+      "id": "create_configuration",
+      "description": "Create a Unity Audio configuration at an explicit unused asset path.",
+      "source": "Editor/AudioAutomationProvider.cs",
+      "symbol": "AudioAutomationProvider",
+      "confirmationRequired": false
+    },
+    {
+      "id": "create_sound",
+      "description": "Create an Audio sound from exactly one selected clip at an explicit asset path.",
+      "source": "Editor/AudioAutomationProvider.cs",
+      "symbol": "AudioAutomationProvider",
+      "confirmationRequired": false
+    },
+    {
+      "id": "bind_audio",
+      "description": "Update one explicit retained bootstrap Audio binding with Undo; scene saving remains explicit.",
+      "source": "Editor/AudioAutomationProvider.cs",
+      "symbol": "AudioAutomationProvider",
+      "confirmationRequired": false
+    }
+  ],
+  "validation": {
+    "unityVersion": "6000.6.3f1",
+    "scope": "Editor APIs, owner source rules, metadata and supported examples. See matching release evidence.",
+    "unverified": [
+      "Interactive desktop and physical input acceptance.",
+      "Declared runtime features have not been exercised by merely capturing a report."
+    ]
+  }
+}

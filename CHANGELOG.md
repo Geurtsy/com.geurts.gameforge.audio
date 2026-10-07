@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0 - 2026-10-07
+
+- Add versioned AI capability declarations and a documentation/source-evidence release gate.
+- Add structured supported owner operations and read-only inspection, retaining existing APIs, lifecycle and required reviews.
+
+
 ## 0.8.3 - 2026-10-05
 
 - Fix Audio panel overlap: preserve header height, scroll the integration introduction, reserve tab icon space and use native HelpBox wrapping. Bound the independent action area so optional FMOD actions cannot compress the form or header. Preserve authoring findings, explicit actions, drafts, backend assignments and lifetime ownership.

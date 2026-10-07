@@ -1,5 +1,4 @@
-# Audio runtime API 0.8.2
-
+# Audio runtime API 0.9.0
 All playback calls require Unity's main thread. God 0.33.1 is the sole mandatory Geurts brick. Audio starts without acquired backend resources; Running registration does not certify a configured, Ready service. Resolve optional capabilities after registry changes and never retain a stopped provider.
 
 ## Optional consumers
@@ -65,3 +64,19 @@ Definitions, libraries, configurations and bindings are disabled for source edit
 Quantum Console offers GeurtsGameForge.Audio.Status, ListSounds, ListBanks, ListActiveSounds and Validate as Developer commands; SetVolume, SetMuted and ResetPreferences as Player commands. Existing God/Diagnostics invocation policy applies, with no alternate evaluator or development network port.
 
 See [current implementation status](ImplementationStatus.md), [authoring evidence](AuthoringValidation.md), [repeatable validation](../Tools~/Validation/README.md) and [historical 0.3 API](History/RuntimeAPI-0.3.0.md).
+
+<!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
+```json
+{
+  "packageId": "com.geurts.gameforge.audio",
+  "packageVersion": "0.9.0",
+  "dependencies": {
+    "com.unity.nuget.newtonsoft-json": "3.2.2",
+    "com.geurts.gameforge.god": "0.35.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.modules.physics": "1.0.0",
+    "com.unity.modules.audio": "1.0.0"
+  }
+}
+```
+<!-- GEURTS-RELEASE-CONTEXT:END -->
