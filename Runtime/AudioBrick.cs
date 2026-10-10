@@ -7,8 +7,12 @@ namespace Geurts.GameForge.Audio
 {
     /// <summary>Publishes scoped audio capabilities; native work requires an explicit runtime binding.</summary>
     [Brick, Preserve]
-    public sealed class AudioBrick : IBrick
+    public sealed class AudioBrick : IBrick, IBrickSettingsValidation
     {
+        /// <summary>Checks supported saved configuration while disabled or running, without starting services or repairing stored values.</summary>
+        /// <param name="json">The complete object payload from this owner's settings envelope.</param>
+        public void ValidateSettingsJson(string json) => AudioPreferences.ValidateSavedPayload(json);
+
         /// <summary>The stable Unity Package Manager identity.</summary>
         public const string PackageId = "com.geurts.gameforge.audio";
         /// <summary>The version shared by the package manifest and God registration.</summary>

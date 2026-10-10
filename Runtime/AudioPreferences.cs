@@ -39,6 +39,12 @@ namespace Geurts.GameForge.Audio
         }
 
         private static JObject Parse(string json) => JObject.Parse(json ?? "{}", new JsonLoadSettings { DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error });
+        internal static void ValidateSavedPayload(string json)
+        {
+            var payload = Parse(json); var volumes = new float[6]; var muted = new bool[6];
+            ReadValues(Container(payload, "audioDefaults"), volumes, muted, null, null);
+            ReadValues(Container(payload, "audioPlayerOverrides"), volumes, muted, new bool[6], new bool[6]);
+        }
         private static JObject Container(JObject payload, string key)
         { var value = payload[key]; if (value != null && !(value is JObject)) throw new JsonException(key + " must be an object."); return value as JObject; }
         private static void ReadValues(JObject payload, float[] volumes, bool[] muted, bool[] volumeFlags, bool[] muteFlags)
