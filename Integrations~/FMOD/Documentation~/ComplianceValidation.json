@@ -1,14 +1,14 @@
 {
   "packageId": "com.geurts.gameforge.audio.fmod",
   "version": "0.2.3",
-  "sourceFingerprint": "b3312d1670e969349e2adf845b1ce4586d9039963d57d1ea64499e338be094c9",
+  "sourceFingerprint": "875a62c6ca705521ba76d78a8265c1a99ffaab93ea3a014e7aef6eb66b46248c",
   "fingerprintScope": "Ordinal sorted relative C# paths and normalized UTF-8 source hashes. Dependency metadata requires Audio 0.9.3 and God 0.38.3.",
-  "testedCandidateCommit": "59876fde8fd1559b8b55d5b5b202072bdc5e2847",
+  "testedCandidateCommit": "13f23dacc7419845d841d48c06c070d33fb51b79",
   "unityVersion": "6000.6.3f1",
   "passed": 34,
   "failed": 0,
   "skipped": 0,
-  "resultSha256": "5ac33b195bcb0d888a6e69c5df1b796f18d465a24db656f16cdd65f33fec4960",
+  "resultSha256": "f0e6907cd9bd615ec355c6a187d9964dc432ab3d6fb3880ee8b2f4ed01c68663",
   "cases": [
     {
       "name": "Geurts.GameForge.Angels.Editor.Tests.FmodApplicabilityTests.AbsentOrIncorrectIntegrationIsNotApplicable",
@@ -147,11 +147,13 @@
       "result": "Passed"
     }
   ],
-  "recordedUtc": "2026-10-10T22:03:47.581651+00:00",
+  "recordedUtc": "2026-10-10T23:32:31.064323+00:00",
   "licensedInputRecordSha256": "aab58bc7f9b05387fa833ee223e62cba6f7861c94ca7e68664c535378909c771",
   "scope": "Real licensed vendor compilation, native NOSOUND_NRT VCA behavior, authored legacy prefab script identity, pure authoring and shared logging regressions.",
   "unverified": [
     "Audible output, physical input/device and rendered window acceptance were not performed.",
     "FMOD vendor RuntimeManager persistence compatibility is unchanged. Vendor code was not patched."
-  ]
+  ],
+  "godCommit": "98052ff61d7bb7bcee0406e95be1b558e4365f0d",
+  "audioParentCommit": "13f23dacc7419845d841d48c06c070d33fb51b79"
 }
