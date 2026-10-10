@@ -1,23 +1,34 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.audio",
-  "packageVersion": "0.9.0",
+  "packageVersion": "0.9.1",
   "unityVersion": "6000.6.3f1",
-  "sourceFingerprint": "f9fba58ded394cce98651e1c652014ca4e26b5190525e8ceab72a9604b7837f7",
-  "testedCandidateCommit": "5431ccb805c7010dc4300c9ed858348092ac0285",
-  "recordedUtc": "2026-10-07T07:33:17.154825+00:00",
-  "passed": 25,
-  "failed": 0,
-  "skipped": 0,
-  "examplesCompiled": true,
-  "exampleSource": "Tools~/Examples/AutomationExample.cs",
-  "scope": "Installed candidate Git packages; Editor source, owner operations, metadata and existing regression suites. Graphics-enabled hidden Unity batch fixture with separately installed licensed vendors.",
-  "resultFileSha256": "841d9e31fe50cea58500d8ce41e643207016d644288eb65551019e6ca75ce3fa",
-  "conditionalChecks": [],
+  "publicationReady": false,
+  "scope": "Describe AudioEmitter and SoundLibrary responsibilities at their public declarations, and complete affected method parameters and results. Authored identities and playback behavior are preserved.",
+  "previousReleaseValidation": {
+    "schemaVersion": "1.0.0",
+    "packageId": "com.geurts.gameforge.audio",
+    "packageVersion": "0.9.0",
+    "unityVersion": "6000.6.3f1",
+    "sourceFingerprint": "f9fba58ded394cce98651e1c652014ca4e26b5190525e8ceab72a9604b7837f7",
+    "testedCandidateCommit": "5431ccb805c7010dc4300c9ed858348092ac0285",
+    "recordedUtc": "2026-10-07T07:33:17.154825+00:00",
+    "passed": 25,
+    "failed": 0,
+    "skipped": 0,
+    "examplesCompiled": true,
+    "exampleSource": "Tools~/Examples/AutomationExample.cs",
+    "scope": "Installed candidate Git packages; Editor source, owner operations, metadata and existing regression suites. Graphics-enabled hidden Unity batch fixture with separately installed licensed vendors.",
+    "resultFileSha256": "841d9e31fe50cea58500d8ce41e643207016d644288eb65551019e6ca75ce3fa",
+    "conditionalChecks": [],
+    "unverified": [
+      "Physical input and visual acceptance on the user desktop",
+      "Vendor devices, native backend playback and real player behavior",
+      "Unopened scenes and game-design content",
+      "Conditions explicitly skipped by the recorded fixture"
+    ]
+  },
   "unverified": [
-    "Physical input and visual acceptance on the user desktop",
-    "Vendor devices, native backend playback and real player behavior",
-    "Unopened scenes and game-design content",
-    "Conditions explicitly skipped by the recorded fixture"
+    "Current candidate validation is pending. Consumer installation remains manual."
   ]
 }

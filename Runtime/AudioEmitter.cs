@@ -5,6 +5,7 @@ using UnityEngine;
 
 namespace Geurts.GameForge.Audio
 {
+    /// <summary>Authors sound playback and local overrides for one scene owner, releasing its instances when disabled.</summary>
     [DisallowMultipleComponent, AddComponentMenu("Geurts Game Forge/Audio/Emitter")]
     public sealed class AudioEmitter : MonoBehaviour
     {
@@ -50,6 +51,7 @@ namespace Geurts.GameForge.Audio
         [Button, EnableIf("@UnityEngine.Application.isPlaying")]
         public void Stop() { var service = AudioService.Current; service?.StopOwner(this); LastResult = service == null ? "AUDIO_UNAVAILABLE" : "Stop requested for owned instances"; }
         /// <summary>Updates pause intent for this emitter's instances without altering scoped category pause leases.</summary>
+        /// <param name="paused">Whether playback owned by this emitter should pause; other owners keep their pause intent.</param>
         public void Pause(bool paused) { var service = AudioService.Current; service?.PauseOwner(this, paused); LastResult = service == null ? "AUDIO_UNAVAILABLE" : paused ? "Owner pause requested" : "Owner resume requested"; }
     }
 }

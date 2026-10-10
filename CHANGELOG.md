@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.1 - 2026-10-10
+
+Describe AudioEmitter and SoundLibrary responsibilities at their public declarations, and complete affected method parameters and results. Authored identities and playback behavior are preserved.
+
 ## 0.9.0 - 2026-10-07
 
 - Add versioned AI capability declarations and a documentation/source-evidence release gate.
