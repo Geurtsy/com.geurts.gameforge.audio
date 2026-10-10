@@ -9,6 +9,15 @@ namespace Geurts.GameForge.Audio
     /// <summary>Player overrides in God's envelope. Never writes shared ProjectSettings or source assets.</summary>
     public sealed class AudioPreferences : IForgeAudioPreferences, IDisposable
     {
+        [Serializable] internal sealed class PayloadShape
+        {
+            public PayloadShape() { }
+            public CategoryShape audioDefaults, audioPlayerOverrides;
+            public bool fmodObjectPoolingEnabled;
+        }
+        [Serializable] internal sealed class CategoryShape
+        { public ValueShape MASTER, MUSIC, SOUND_EFFECTS, AMBIENCE, INTERFACE, DIALOGUE; }
+        [Serializable] internal sealed class ValueShape { public float volume; public bool muted; }
         private readonly BrickSettingsStore _store;
         private readonly Func<bool> _writable;
         private readonly Func<double> _clock;
@@ -29,6 +38,7 @@ namespace Geurts.GameForge.Audio
         public AudioPreferences(BrickSettingsStore playerStore, string defaultPayload, Func<bool> writable, Func<double> clock)
         {
             _store = playerStore ?? throw new ArgumentNullException(nameof(playerStore));
+            _store.RegisterValidation(AudioBrick.PackageId, ValidateSavedPayload);
             this._writable = writable ?? throw new ArgumentNullException(nameof(writable));
             this._clock = clock ?? throw new ArgumentNullException(nameof(clock));
             try { ReadValues(Container(Parse(defaultPayload), "audioDefaults"), _defaults, _defaultMuted, null, null); }
@@ -41,6 +51,7 @@ namespace Geurts.GameForge.Audio
         private static JObject Parse(string json) => JObject.Parse(json ?? "{}", new JsonLoadSettings { DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error });
         internal static void ValidateSavedPayload(string json)
         {
+            BrickSettingsStore.ValidateJson<PayloadShape>(json);
             var payload = Parse(json); var volumes = new float[6]; var muted = new bool[6];
             ReadValues(Container(payload, "audioDefaults"), volumes, muted, null, null);
             ReadValues(Container(payload, "audioPlayerOverrides"), volumes, muted, new bool[6], new bool[6]);
@@ -177,7 +188,7 @@ namespace Geurts.GameForge.Audio
                     if (category.HasValues) overrides[key] = category; else overrides.Remove(key);
                 }
                 if (overrides.HasValues) payload["audioPlayerOverrides"] = overrides; else payload.Remove("audioPlayerOverrides");
-                _store.SaveJson(AudioBrick.PackageId, payload.ToString(Formatting.None));
+                _store.SaveJson<PayloadShape>(AudioBrick.PackageId, payload.ToString(Formatting.None));
                 _dirty = false; SetSaveState(FORGE_AUDIO_SAVE_STATE.SAVED);
                 return new ForgeAudioResult(FORGE_AUDIO_STATUS.ACCEPTED);
             }

@@ -12,7 +12,15 @@ namespace Geurts.GameForge.Audio.Editor
     /// <summary>Explicit shared defaults in God's project envelope, separate from current player persistence.</summary>
     public static class AudioProjectDefaults
     {
-        private static BrickSettingsStore Store => new BrickSettingsStore(Path.GetFullPath(Path.Combine(Application.dataPath, "../ProjectSettings/GeurtsGameForge")));
+        private static BrickSettingsStore Store
+        {
+            get
+            {
+                var store = new BrickSettingsStore(Path.GetFullPath(Path.Combine(Application.dataPath, "../ProjectSettings/GeurtsGameForge")));
+                store.RegisterValidation(AudioBrick.PackageId, AudioPreferences.ValidateSavedPayload);
+                return store;
+            }
+        }
         private static JObject Payload() => JObject.Parse(Store.Read(AudioBrick.PackageId).json, new JsonLoadSettings { DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error });
         /// <summary>Reads a snapshot of shared defaults without writing files; absent values inherit ordinary package defaults.</summary>
         /// <returns>The JObject result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
@@ -55,7 +63,7 @@ namespace Geurts.GameForge.Audio.Editor
             var current = payload["fmodObjectPoolingEnabled"];
             if (current != null && current.Type != JTokenType.Boolean) throw new InvalidDataException("Malformed pooling setup was retained.");
             payload["fmodObjectPoolingEnabled"] = enabled;
-            Store.SaveJson(AudioBrick.PackageId, payload.ToString(Formatting.None));
+            Store.SaveJson<AudioPreferences.PayloadShape>(AudioBrick.PackageId, payload.ToString(Formatting.None));
         }
         /// <summary>Replaces only six owned default volume/mute fields if their snapshot is still current, preserving foreign data.</summary>
         /// <param name="expected">Caller-supplied JObject input selecting the expected for this operation.</param>
@@ -75,7 +83,7 @@ namespace Geurts.GameForge.Audio.Editor
                 if (current[key] != null && !(current[key] is JObject)) throw new InvalidDataException("Malformed category defaults were retained.");
                 var category = current[key] as JObject ?? new JObject(); category["volume"] = volumes[i]; category["muted"] = muted[i]; current[key] = category;
             }
-            payload["audioDefaults"] = current; Store.SaveJson(AudioBrick.PackageId, payload.ToString(Formatting.None));
+            payload["audioDefaults"] = current; Store.SaveJson<AudioPreferences.PayloadShape>(AudioBrick.PackageId, payload.ToString(Formatting.None));
         }
     }
 }
