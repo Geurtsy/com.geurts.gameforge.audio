@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reflection;
 using Geurts.GameForge.Audio.Editor;
 using Geurts.GameForge.God.Editor;
+using Geurts.GameForge.God;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -18,6 +19,14 @@ namespace Geurts.GameForge.Audio.Tests
     public sealed class FmodAuthoringTests
     {
         private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
+        private sealed class CapturedFailure : IForgeLogCapture
+        {
+            internal readonly System.Collections.Generic.List<ForgeLogMessage> Messages = new System.Collections.Generic.List<ForgeLogMessage>();
+            public int ContractVersion => 1;
+            /// <summary>Retains the isolated operation message without forwarding it back into Unity.</summary>
+            /// <param name="message">The immutable shared logging message emitted by the tested operation.</param>
+            public void Capture(ForgeLogMessage message) => Messages.Add(message);
+        }
         private static object Field(object owner, string name) => owner.GetType().GetField(name, Private).GetValue(owner);
         private static void Set(object owner, string name, object value) => owner.GetType().GetField(name, Private).SetValue(owner, value);
         private static void Click(Button button)
@@ -75,7 +84,8 @@ namespace Geurts.GameForge.Audio.Tests
                 var library = fields.Single(field => field.label == "Library asset"); library.value = "Assets/_Project/Data/Audio/CustomLibrary.asset";
                 var section = root.Q<Foldout>("Create FMOD sound"); section.value = false;
                 Set(panel, "_draft", draft);
-                var operations = root.Q("audio-fmod-operations"); Assert.That(operations.GetFirstAncestorOfType<ScrollView>(), Is.Null); Assert.That(operations.GetFirstAncestorOfType<Foldout>(), Is.Null);
+                var operations = root.Q("audio-fmod-operations"); Assert.That(operations.GetFirstAncestorOfType<ScrollView>(), Is.SameAs(root.Q<ScrollView>("audio_actions"))); Assert.That(operations.GetFirstAncestorOfType<Foldout>(), Is.Null);
+                Assert.That(root.Q<ScrollView>("audio_actions").GetFirstAncestorOfType<ScrollView>(), Is.Null, "The pinned actions viewport must remain outside the scrolling authoring content.");
                 window.CreateGUI();
                 Assert.That(Field(window, "_panel"), Is.SameAs(panel)); Assert.That(Field(panel, "_draft"), Is.SameAs(draft));
                 Assert.That(root.Query<TextField>().ToList().Single(field => field.label == "Stable ID"), Is.SameAs(id));
@@ -211,17 +221,19 @@ namespace Geurts.GameForge.Audio.Tests
         /// <summary>Asserts unexpected Action Failure Logs Once And Keeps Pinned Result using isolated fixture state.</summary>
         [Test] public void UnexpectedActionFailureLogsOnceAndKeepsPinnedResult()
         {
+            bool restoreHost = BrickHost.Current != null; BrickHost.Shutdown();
+            var capture = new CapturedFailure(); var registration = ForgeLog.Attach(capture);
             var window = ScriptableObject.CreateInstance<AudioWindow>();
             try
             {
                 window.CreateGUI(); var panel = (FmodAudioPanel)Field(window, "_panel");
                 var button = (Button)typeof(FmodAudioPanel).GetMethod("Action", Private).Invoke(panel, new object[] { "Operation fixture", (Action)(() => throw new InvalidOperationException("FMOD operation fixture failure")) });
-                LogAssert.Expect(LogType.Exception, new System.Text.RegularExpressions.Regex("InvalidOperationException: FMOD operation fixture failure")); Click(button);
+                Click(button); Assert.That(capture.Messages.Count, Is.EqualTo(1)); Assert.That(capture.Messages.Single().Details, Does.Contain("InvalidOperationException: FMOD operation fixture failure"));
                 Assert.That(window.rootVisualElement.Q<Label>("audio-result").text, Does.Contain("Failed").And.Contain("operation fixture failure"));
                 typeof(FmodAudioPanel).GetMethod("Refresh", Private).Invoke(panel, null); typeof(FmodAudioPanel).GetMethod("Refresh", Private).Invoke(panel, null);
-                LogAssert.NoUnexpectedReceived();
+                Assert.That(capture.Messages.Count, Is.EqualTo(1)); LogAssert.NoUnexpectedReceived();
             }
-            finally { UnityEngine.Object.DestroyImmediate(window); }
+            finally { UnityEngine.Object.DestroyImmediate(window); registration.Dispose(); if (restoreHost) BrickHost.Initialize(); }
         }
     }
 }
