@@ -55,7 +55,7 @@ Run `Tools~/Validate-Release.ps1 -RequireUnityEvidence` before publication. The 
 ```json
 {
   "packageId": "com.geurts.gameforge.audio",
-  "packageVersion": "0.9.1",
+  "packageVersion": "0.9.2",
   "dependencies": {
     "com.unity.nuget.newtonsoft-json": "3.2.2",
     "com.geurts.gameforge.god": "0.35.0",
@@ -66,3 +66,5 @@ Run `Tools~/Validate-Release.ps1 -RequireUnityEvidence` before publication. The 
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->
+
+Continue to the [checked practical integration](GameIntegration.md) when implementing game behavior; source inspection alone is not a successful integration.
