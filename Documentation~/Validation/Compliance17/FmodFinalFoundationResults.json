@@ -1,0 +1,150 @@
+{
+  "passed": 34,
+  "failed": 0,
+  "skipped": 0,
+  "resultFileSha256": "b7ef5930de9dd2ea0dd7c99d5eb2a8bd5b3bec17f419f570bbf9c0d56b07b35c",
+  "startUtc": "2026-10-10 23:07:57Z",
+  "endUtc": "2026-10-10 23:07:58Z",
+  "audioParentCommit": "6c0ca30a0384bbcbcf8e60f4d42b7a37398eeec4",
+  "godCommit": "392c0b1f6a93a9636ffda4bf41de78f2eef246d7",
+  "adapterSourceFingerprint": "b3312d1670e969349e2adf845b1ce4586d9039963d57d1ea64499e338be094c9",
+  "scope": "Real licensed FMOD 2.03.14 compilation, native NOSOUND_NRT VCA behavior and controlled optional integration workflows. Unmodified vendor source, synthetic banks and preserved legacy prefab identity; audible/device and vendor RuntimeManager persistence remain unverified.",
+  "cases": [
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.FmodApplicabilityTests.AbsentOrIncorrectIntegrationIsNotApplicable",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.FmodApplicabilityTests.ConventionalVendorFolderRemainsSupported",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.FmodApplicabilityTests.ExplicitSelectionRemainsSupported",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.FmodApplicabilityTests.PublishedIntegrationAllowsRelocatedVendorWorkflow",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.Audio.Tests.AudioBackendTests.CoreHasNoFmodAssemblyReferenceAndNewConfigurationDefaultsToUnity",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.Audio.Tests.AudioRuntimeContractTests.DisabledProviderRejectsStaleReferenceWithoutStartingFmod",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.Audio.Tests.AudioRecipeComparisonTests.NumericRepresentationDoesNotChangeRecipeMeaning(\"{\\\"gain\\\":1.0,\\\"nested\\\":[20.0]}\",\"{\\\"nested\\\":[20],\\\"gain\\\":1}\",True)",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.Audio.Tests.AudioRecipeComparisonTests.NumericRepresentationDoesNotChangeRecipeMeaning(\"{\\\"gain\\\":0.25}\",\"{\\\"gain\\\":0.26}\",False)",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.Audio.Tests.AudioRecipeComparisonTests.NumericRepresentationDoesNotChangeRecipeMeaning(\"{\\\"gain\\\":1}\",\"{\\\"gain\\\":true}\",False)",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.Audio.Tests.AudioRecipeComparisonTests.NumericRepresentationDoesNotChangeRecipeMeaning(\"{\\\"gain\\\":1}\",\"{\\\"gain\\\":\\\"1\\\"}\",False)",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.Audio.Tests.AudioRecipeComparisonTests.NumericRepresentationDoesNotChangeRecipeMeaning(\"{\\\"sources\\\":[\\\"first\\\",\\\"second\\\"]}\",\"{\\\"sources\\\":[\\\"second\\\",\\\"first\\\"]}\",False)",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.Audio.Tests.AudioRecipeComparisonTests.NumericRepresentationDoesNotChangeRecipeMeaning(\"{\\\"gain\\\":1}\",\"{\\\"gain\\\":1,\\\"extra\\\":0}\",False)",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.Audio.Tests.AudioStarterTests.LifecycleWaitsForGodAndLeavesProjectContentUnchanged",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.Audio.Tests.AudioStarterTests.NativeAuthoringPayloadComesFromOptionalPackage",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.Audio.Tests.AudioStarterTests.PackageContractMatchesManifestAndPreservation",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.Audio.Tests.AudioStarterTests.UnshownPlayerMixReportsSettingsOwnershipWithoutChangingScenes",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.Audio.Tests.AudioStarterTests.UnshownSetupTreeIsTruthfulAndReadOnly",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.Audio.Tests.FmodAuthoringTests.ActualMultiObjectInspectorRulesRetainOwnerContextAndUndoCorrections",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.Audio.Tests.FmodAuthoringTests.CreationCancellationRetainsUnrelatedControlsAndPreparedImport",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.Audio.Tests.FmodAuthoringTests.CreationOutputsAreTypedBoundedAndPureFindingsDoNotWrite",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.Audio.Tests.FmodAuthoringTests.InactiveSetupFeedbackIncludesClosedFmodDraftWithoutToolsOrNativePlayback",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.Audio.Tests.FmodAuthoringTests.InvalidSourcesCollectAllFindingsAndRetainFirstAdmissionWithoutNativeAcquisition",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.Audio.Tests.FmodAuthoringTests.ParentReconstructionRetainsNativeControlsDraftAndPinnedOperations",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.Audio.Tests.FmodAuthoringTests.ProjectCollectorHandlesEveryInvalidCategoryWithoutNativeStateOrMutation",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.Audio.Tests.FmodAuthoringTests.PublishedGenerationNamesRemainOccupiedAndBankNamesHaveExactlyThreeSegments",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.Audio.Tests.FmodAuthoringTests.UnexpectedActionFailureLogsOnceAndKeepsPinnedResult",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.Audio.Tests.FmodAuthoringTests.UnimportedForeignAssetAndMetadataRejectWithoutMutation",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.Audio.Tests.FmodSettingsTests.NativeGainReadApplyRestoreCancellationAndInvalidHandle",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.Audio.Tests.ObjectPoolFmodTests.ExistingStandaloneAdapterPrefabResolvesToAudio",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.Audio.Tests.ObjectPoolFmodTests.FinishedGenerationRejectsEveryPlaybackEntry(False)",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.Audio.Tests.ObjectPoolFmodTests.FinishedGenerationRejectsEveryPlaybackEntry(True)",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.Audio.Tests.ObjectPoolFmodTests.InvalidHandleAndStaleLeaseAreNotCompletion",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.Audio.Tests.ObjectPoolFmodTests.OptionalSetupPreservesSettingsAndComponentUndo",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.Audio.Tests.ObjectPoolFmodTests.UnconfiguredEventFailsWithoutNaturalCompletion",
+      "result": "Passed"
+    }
+  ]
+}
