@@ -1,6 +1,6 @@
 # Audio FMOD backend 0.2.3
 
-Optional Audio-owned integration for Audio 0.8.2 / God 0.33.1 / Unity 6000.6.3f1 / licensed FMOD for Unity 2.03.14. Install only through an explicit Git package action after the vendor is present. This package provides no independent brick or top-level catalogue menu. Its setup and authoring panel is hosted in Audio.
+Optional Audio-owned integration for Audio 0.9.2 / God 0.38.2 / Unity 6000.6.3f1 / licensed FMOD for Unity 2.03.14. Install only through an explicit Git package action after the vendor is present. This package provides no independent brick or top-level catalogue menu. Its setup and authoring panel is hosted in Audio.
 
 See the main Audio README for migration, source-compatible native extensions, backend limits, bootstrap ownership and installation. Preserve native sound/project/bank/component GUIDs. Never install alongside Audio 0.5.0; migrate related packages together through God's reusable queue. Native event assignments and Unity clips are separate assets.
 
