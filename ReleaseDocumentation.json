@@ -6,7 +6,8 @@
   "currentDocuments": [
     "Documentation~/AIUsability.md",
     "Documentation~/RuntimeAPI.md",
-    "README.md"
+    "README.md",
+    "Documentation~/GameIntegration.md"
   ],
   "historicalDocuments": [
     "Documentation~/AuthoringValidation.md",
@@ -17,6 +18,19 @@
     {
       "source": "Tools~/Examples/AutomationExample.cs",
       "symbol": "GeurtsGameForgeAudioAutomationExample"
+    },
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "symbol": "GameSoundVoice"
+    }
+  ],
+  "integrationRecipes": [
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "testSource": "Tools~/Examples/GameIntegrationRecipeTests.cs",
+      "tests": [
+        "Geurts.GameForge.Examples.Tests.AudioIntegrationRecipeTests.BuiltInVoiceOwnsOnlyItsHandle"
+      ]
     }
   ]
 }

@@ -92,3 +92,5 @@ The header keeps its natural height; the longer integration introduction scrolls
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->
+
+Use [practical game integration](Documentation~/GameIntegration.md) for setup, use, failure handling and cleanup.
