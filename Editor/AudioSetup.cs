@@ -60,8 +60,8 @@ namespace Geurts.GameForge.Audio.Editor
         }
         private static void RequireNewAssetPath(string path)
         {
-            string blocked = ForgeAssetDestination.InspectNew(path, false); if (blocked != null) throw new InvalidOperationException(blocked);
             if (string.IsNullOrWhiteSpace(path) || !path.StartsWith("Assets/", StringComparison.Ordinal) || path.Contains("\\") || path.Split('/').Any(part => string.IsNullOrEmpty(part) || part == "." || part == "..") || !path.EndsWith(".asset", StringComparison.OrdinalIgnoreCase)) throw new ArgumentException("Choose a new .asset path inside Assets.", nameof(path));
+            string blocked = ForgeAssetDestination.InspectNew(path, false); if (blocked != null) throw new InvalidOperationException(blocked);
             string project = Path.GetFullPath(Path.Combine(Application.dataPath, "..")); string full = Path.GetFullPath(Path.Combine(project, path));
             if ((full + ".meta").Length >= 260 || File.Exists(full) || Directory.Exists(full) || File.Exists(full + ".meta") || Directory.Exists(full + ".meta") || !AssetDatabase.IsValidFolder(Path.GetDirectoryName(path).Replace('\\', '/'))) throw new InvalidOperationException("Choose an unused asset path in an existing project folder with a supported Windows asset and metadata path length. Existing files and identities were retained.");
             for (string folder = Path.GetDirectoryName(full); folder != null && folder.StartsWith(Application.dataPath, StringComparison.OrdinalIgnoreCase); folder = Path.GetDirectoryName(folder)) if ((File.GetAttributes(folder) & FileAttributes.ReparsePoint) != 0) throw new InvalidOperationException("Choose a project-owned asset folder without linked or redirected directories.");
