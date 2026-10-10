@@ -15,6 +15,7 @@ namespace Geurts.GameForge.Examples.Tests
     public sealed class AudioIntegrationRecipeTests
     {
         /// <summary>Verifies preparation, live playback, exact-handle teardown and cancellation without FMOD.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator BuiltInVoiceOwnsOnlyItsHandle()
         {
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -53,6 +54,7 @@ namespace Geurts.GameForge.Examples.Tests
             yield return new ExitPlayMode();
         }
         /// <summary>Always leaves the disposable Editor outside Play Mode.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTearDown] public IEnumerator Cleanup() { if (EditorApplication.isPlaying) yield return new ExitPlayMode(); }
     }
 }

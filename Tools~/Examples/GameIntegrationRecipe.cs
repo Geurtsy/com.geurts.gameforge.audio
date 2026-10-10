@@ -9,10 +9,10 @@ namespace Geurts.GameForge.Examples
     /// <summary>Owns one prepared voice without owning or replacing the bootstrap Audio service.</summary>
     public sealed class GameSoundVoice : IDisposable
     {
-        private AudioService service;
+        private AudioService _service;
         /// <summary>The immutable voice identity; do not substitute a newer voice's handle during cleanup.</summary>
         public AudioHandle Handle { get; }
-        private GameSoundVoice(AudioService service, AudioHandle handle) { this.service = service; Handle = handle; }
+        private GameSoundVoice(AudioService service, AudioHandle handle) { this._service = service; Handle = handle; }
         /// <summary>Prepares on the Unity thread, plays once and releases temporary preparation ownership.</summary>
         /// <param name="service">Ready AudioService.Current, bound to the authored bootstrap.</param>
         /// <param name="sound">Validated sound from that service's library.</param>
@@ -34,6 +34,6 @@ namespace Geurts.GameForge.Examples
             }
         }
         /// <summary>Stops exactly this voice once; completion or service shutdown makes the stale stop harmless.</summary>
-        public void Dispose() { var owned = service; service = null; owned?.TryStop(Handle, true); }
+        public void Dispose() { var owned = _service; _service = null; owned?.TryStop(Handle, true); }
     }
 }

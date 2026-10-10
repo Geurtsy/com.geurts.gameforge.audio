@@ -1,14 +1,14 @@
 # Changelog
+## 0.9.3 — 2026-10-11
+
+- Protect asset/meta Windows limits and shared authoring eligibility; supply local Audio Help.
+- Complete missing public API contracts, serialized field guidance and safe internal naming conventions.
+
+
 ## 0.9.2
 
 - Route current installation selection through the Commandments catalogue; retain dependency minimums.
 - Add practical integration setup, lifecycle, failures and cleanup with release-matched source/validation.
-
-
-## 0.9.2 — 2026-10-11
-
-- Protect asset/meta Windows limits and shared authoring eligibility; supply local Audio Help.
-- Complete missing public API contracts, serialized field guidance and safe internal naming conventions.
 
 
 ## 0.9.1 - 2026-10-10

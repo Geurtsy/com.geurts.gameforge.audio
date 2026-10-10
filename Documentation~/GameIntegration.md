@@ -28,10 +28,10 @@ namespace Geurts.GameForge.Examples
     /// <summary>Owns one prepared voice without owning or replacing the bootstrap Audio service.</summary>
     public sealed class GameSoundVoice : IDisposable
     {
-        private AudioService service;
+        private AudioService _service;
         /// <summary>The immutable voice identity; do not substitute a newer voice's handle during cleanup.</summary>
         public AudioHandle Handle { get; }
-        private GameSoundVoice(AudioService service, AudioHandle handle) { this.service = service; Handle = handle; }
+        private GameSoundVoice(AudioService service, AudioHandle handle) { this._service = service; Handle = handle; }
         /// <summary>Prepares on the Unity thread, plays once and releases temporary preparation ownership.</summary>
         /// <param name="service">Ready AudioService.Current, bound to the authored bootstrap.</param>
         /// <param name="sound">Validated sound from that service's library.</param>
@@ -53,7 +53,7 @@ namespace Geurts.GameForge.Examples
             }
         }
         /// <summary>Stops exactly this voice once; completion or service shutdown makes the stale stop harmless.</summary>
-        public void Dispose() { var owned = service; service = null; owned?.TryStop(Handle, true); }
+        public void Dispose() { var owned = _service; _service = null; owned?.TryStop(Handle, true); }
     }
 }
 ```
@@ -64,10 +64,10 @@ The paired [recipe test](../Tools~/Examples/GameIntegrationRecipeTests.cs) is im
 ```json
 {
   "packageId": "com.geurts.gameforge.audio",
-  "packageVersion": "0.9.2",
+  "packageVersion": "0.9.3",
   "dependencies": {
     "com.unity.nuget.newtonsoft-json": "3.2.2",
-    "com.geurts.gameforge.god": "0.35.0",
+    "com.geurts.gameforge.god": "0.38.3",
     "com.unity.modules.uielements": "1.0.0",
     "com.unity.modules.physics": "1.0.0",
     "com.unity.modules.audio": "1.0.0"

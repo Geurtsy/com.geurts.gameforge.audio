@@ -2,7 +2,7 @@
   "packageId": "com.geurts.gameforge.audio.fmod",
   "version": "0.2.3",
   "sourceFingerprint": "b3312d1670e969349e2adf845b1ce4586d9039963d57d1ea64499e338be094c9",
-  "fingerprintScope": "Ordinal sorted relative C# paths and normalized UTF-8 source hashes. Dependency metadata requires Audio 0.9.2 and God 0.38.2.",
+  "fingerprintScope": "Ordinal sorted relative C# paths and normalized UTF-8 source hashes. Dependency metadata requires Audio 0.9.3 and God 0.38.3.",
   "testedCandidateCommit": "59876fde8fd1559b8b55d5b5b202072bdc5e2847",
   "unityVersion": "6000.6.3f1",
   "passed": 34,
