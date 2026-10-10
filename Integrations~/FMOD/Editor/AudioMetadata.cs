@@ -10,6 +10,7 @@ namespace Geurts.GameForge.Audio.Editor
     /// <summary>Explicit, silent inspection of a verified bank bundle through a short-lived independent native system.</summary>
     public static class AudioMetadata
     {
+        /// <summary>Supplies the isolated parameter validation workflow; it is not imported as ordinary package functionality.</summary>
         public sealed class Parameter
         {
             public string Name;
@@ -19,6 +20,9 @@ namespace Geurts.GameForge.Audio.Editor
             public bool Writable => (Flags & (PARAMETER_FLAGS.GLOBAL | PARAMETER_FLAGS.AUTOMATIC | PARAMETER_FLAGS.READONLY)) == 0;
         }
         /// <summary>Reads exact numeric ranges and labels for inspector pickers without playing an event or changing source data.</summary>
+        /// <param name="sound">Caller-supplied SoundDefinition input selecting the sound for this operation.</param>
+        /// <param name="bankDirectory">Caller-supplied string input selecting the bank directory for this operation.</param>
+        /// <returns>The Parameter[] result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static Parameter[] ReadParameters(SoundDefinition sound, string bankDirectory)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || !sound) throw new InvalidOperationException("Select a sound in Edit Mode.");
@@ -47,6 +51,9 @@ namespace Geurts.GameForge.Audio.Editor
             finally { if (system.isValid()) system.release(); }
         }
         /// <summary>Returns native event identity, distances and parameter ranges without creating playback or scene objects.</summary>
+        /// <param name="sound">Caller-supplied SoundDefinition input selecting the sound for this operation.</param>
+        /// <param name="bankDirectory">Caller-supplied string input selecting the bank directory for this operation.</param>
+        /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static string Inspect(SoundDefinition sound, string bankDirectory)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Inspect built metadata in Edit Mode.");

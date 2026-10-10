@@ -11,6 +11,8 @@ namespace Geurts.GameForge.Audio.Editor
     public static class FmodAudioSetup
     {
         /// <summary>Checks the installed optional provider without loading banks, installing packages or starting a service.</summary>
+        /// <param name="reason">Actionable explanation returned to the caller when the requested capability cannot proceed.</param>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public static bool PoolingAvailable(out string reason)
         {
             foreach (var package in UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages())
@@ -38,6 +40,8 @@ namespace Geurts.GameForge.Audio.Editor
             EditorUtility.SetDirty(component);
         }
         /// <summary>Copies the native-created blank template only into an unused project-owned Audio directory.</summary>
+        /// <param name="relativeDirectory">Caller-supplied string input selecting the relative directory for this operation.</param>
+        /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static string CreateStudioProject(string relativeDirectory)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Create source content in Edit Mode.");
@@ -58,6 +62,10 @@ namespace Geurts.GameForge.Audio.Editor
         }
 
         /// <summary>Exports verified banks and selected Unity content without redistributing FMOD, licensed tools or recordings.</summary>
+        /// <param name="project">Caller-supplied AudioProjectDefinition input selecting the project for this operation.</param>
+        /// <param name="bankDirectory">Caller-supplied string input selecting the bank directory for this operation.</param>
+        /// <param name="relativeDirectory">Caller-supplied string input selecting the relative directory for this operation.</param>
+        /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static string ExportConsumerBundle(AudioProjectDefinition project, string bankDirectory, string relativeDirectory)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || !project || project.Validate() != null) throw new InvalidOperationException("Select a valid Audio project in Edit Mode.");
@@ -80,6 +88,7 @@ namespace Geurts.GameForge.Audio.Editor
         }
 
         /// <summary>Configures a verified bank-only source and explicit bank loading, saving only the FMOD settings asset.</summary>
+        /// <param name="bankDirectory">Caller-supplied string input selecting the bank directory for this operation.</param>
         public static void ConfigureBuiltBanks(string bankDirectory)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Configure banks in Edit Mode.");
@@ -96,6 +105,10 @@ namespace Geurts.GameForge.Audio.Editor
         }
 
         /// <summary>Adds or updates the selected scene object's binding with Undo; never saves a scene or chooses a listener implicitly.</summary>
+        /// <param name="owner">Caller-supplied GameObject input selecting the owner for this operation.</param>
+        /// <param name="project">Caller-supplied AudioProjectDefinition input selecting the project for this operation.</param>
+        /// <param name="listener">Caller-supplied StudioListener input selecting the listener for this operation.</param>
+        /// <returns>The AudioBootstrapBinding result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static AudioBootstrapBinding BindSelected(GameObject owner, AudioProjectDefinition project, StudioListener listener)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Configure the binding in Edit Mode.");

@@ -9,6 +9,7 @@ using UnityEngine;
 namespace Geurts.GameForge.Audio
 {
     public enum AUDIO_DIALOGUE_POLICY { QUEUE, REJECT_IF_BUSY, INTERRUPT }
+    /// <summary>One authored dialogue line linking its speaker, text and optional sound definition for ordered playback.</summary>
     public sealed class DialogueLine
     {
         public string Channel = "Default";
@@ -31,6 +32,9 @@ namespace Geurts.GameForge.Audio
         private CancellationTokenSource _lifetime = new CancellationTokenSource();
         internal DialogueController(AudioService service) { this._service = service; }
         /// <summary>Prepares and admits a bounded dialogue line under its explicit queue, reject or interrupt policy.</summary>
+        /// <param name="line">Caller-supplied DialogueLine input selecting the line for this operation.</param>
+        /// <param name="cancellation">Caller-owned cancellation token; already completed changes retain their documented ownership.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public async Task<ForgeAudioResult> Enqueue(DialogueLine line, CancellationToken cancellation = default)
         {
             _service.CheckThread();
@@ -107,6 +111,7 @@ namespace Geurts.GameForge.Audio
             try { entry.Line.Completed?.Invoke(entry.Line.SubtitleKey, reason); } catch (Exception error) { AudioService.LogFailure("Dialogue completion observer", error); }
         }
         /// <summary>Cancels only this owner's active and queued dialogue lines with one completion notification each.</summary>
+        /// <param name="owner">Caller-supplied UnityEngine.Object input selecting the owner for this operation.</param>
         public void CancelOwner(UnityEngine.Object owner)
         {
             _service.CheckThread();

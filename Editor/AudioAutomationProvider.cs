@@ -14,6 +14,8 @@ namespace Geurts.GameForge.Audio.Editor
     {
         public override string OwnerPackageId => AudioBrick.PackageId;
         /// <summary>Collects actual Audio source evidence without preparing a native backend or playing sounds.</summary>
+        /// <param name="targets">Caller-supplied IEnumerable&lt;Object&gt; input selecting the targets for this operation.</param>
+        /// <returns>The IEnumerable&lt;ForgeAuthoringObjectResult&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public override IEnumerable<ForgeAuthoringObjectResult> Inspect(IEnumerable<Object> targets)
         {
             var values = ForgeAutomationUtility.Targets<AudioSoundDefinition>(targets).Cast<Object>()

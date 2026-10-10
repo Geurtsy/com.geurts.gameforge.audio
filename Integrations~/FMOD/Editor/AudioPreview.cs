@@ -25,6 +25,11 @@ namespace Geurts.GameForge.Audio.Editor
             EditorApplication.playModeStateChanged += _ => Stop();
         }
         /// <summary>Auditions verified built banks at 25% gain, stopping automatically after 30 seconds.</summary>
+        /// <param name="sound">Caller-supplied SoundDefinition input selecting the sound for this operation.</param>
+        /// <param name="bankDirectory">Caller-supplied string input selecting the bank directory for this operation.</param>
+        /// <param name="owner">Caller-supplied object input selecting the owner for this operation.</param>
+        /// <param name="gain">Caller-supplied float input selecting the gain for this operation.</param>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public static bool Play(SoundDefinition sound, string bankDirectory, object owner = null, float gain = .25f)
         {
             Stop();
@@ -60,6 +65,7 @@ namespace Geurts.GameForge.Audio.Editor
             else LastResult = state + " · " + (30 - (_deadline - EditorApplication.timeSinceStartup)).ToString("0.0") + " / 30 seconds";
         }
         /// <summary>Releases audition on its owning inspector/window closure without interrupting another surface's audition.</summary>
+        /// <param name="owner">Caller-supplied object input selecting the owner for this operation.</param>
         public static void StopOwned(object owner) { if (ReferenceEquals(owner, _owner)) Stop(); }
         /// <summary>Immediately releases the single owned Editor audition and its separate native system.</summary>
         public static void Stop()

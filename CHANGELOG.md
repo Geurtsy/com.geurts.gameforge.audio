@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.2 — 2026-10-11
+
+- Protect asset/meta Windows limits and shared authoring eligibility; supply local Audio Help.
+- Complete missing public API contracts, serialized field guidance and safe internal naming conventions.
+
+
 ## 0.9.1 - 2026-10-10
 
 Describe AudioEmitter and SoundLibrary responsibilities at their public declarations, and complete affected method parameters and results. Authored identities and playback behavior are preserved.

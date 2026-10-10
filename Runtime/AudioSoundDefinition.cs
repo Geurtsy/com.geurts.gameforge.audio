@@ -39,8 +39,10 @@ namespace Geurts.GameForge.Audio
         public bool Spatial => Mode == AUDIO_PLAYBACK_MODE.ONE_SHOT_3D || Mode == AUDIO_PLAYBACK_MODE.LOOP_3D;
         public bool Loop => Mode == AUDIO_PLAYBACK_MODE.LOOP_2D || Mode == AUDIO_PLAYBACK_MODE.LOOP_3D;
         /// <summary>Checks shared fields without requiring a backend or native system.</summary>
+        /// <returns>An actionable invalid-input reason, or an empty string/null for supported values as defined by this owner.</returns>
         public virtual string Validate() => ValidateShared();
         /// <summary>Checks only common identity, mode and limits; backend checks remain separate.</summary>
+        /// <returns>An actionable invalid-input reason, or an empty string/null for supported values as defined by this owner.</returns>
         public string ValidateShared() => AudioSourceRules.First(AudioSourceRules.Sound(this));
     }
 }

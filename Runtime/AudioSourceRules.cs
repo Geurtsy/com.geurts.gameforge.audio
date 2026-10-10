@@ -19,10 +19,16 @@ namespace Geurts.GameForge.Audio
     public static class AudioSourceRules
     {
         /// <summary>Existing interface-cue admission, shared without executing a cue.</summary>
+        /// <param name="sound">Caller-supplied AudioSoundDefinition input selecting the sound for this operation.</param>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public static bool InterfaceCue(AudioSoundDefinition sound) => sound && sound.Category == FORGE_AUDIO_CATEGORY.INTERFACE && !sound.Loop && !sound.Spatial;
         /// <summary>Existing zone identity admission; ordinal uniqueness depends on the loaded owner context.</summary>
+        /// <param name="id">Stable identity selecting the requested owner, definition or authored route; existing saved identities are retained.</param>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public static bool ZoneIdentity(string id) => !string.IsNullOrWhiteSpace(id);
         /// <summary>Checks the authored loaded binding owner before any shared service resource is acquired.</summary>
+        /// <param name="owner">Caller-supplied GameObject input selecting the owner for this operation.</param>
+        /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static string BindingOwnership(GameObject owner)
         {
             if (!owner || !owner.scene.IsValid() || !owner.scene.isLoaded) return "Select an Audio binding owner in the loaded ordinary bootstrap scene.";
@@ -30,8 +36,13 @@ namespace Geurts.GameForge.Audio
             catch (InvalidOperationException error) { return error.Message; }
         }
         private static ReadOnlyCollection<AudioSourceIssue> Freeze(List<AudioSourceIssue> issues) => issues.AsReadOnly();
+        /// <summary>Returns the first authored dialogue line matching the selected lookup identity.</summary>
+        /// <param name="issues">Caller-supplied IEnumerable&lt;AudioSourceIssue&gt; input selecting the issues for this operation.</param>
+        /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static string First(IEnumerable<AudioSourceIssue> issues) => issues.FirstOrDefault()?.Message;
         /// <summary>Checks common sound identity and limits independently of selected native backend.</summary>
+        /// <param name="sound">Caller-supplied AudioSoundDefinition input selecting the sound for this operation.</param>
+        /// <returns>The IReadOnlyList&lt;AudioSourceIssue&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static IReadOnlyList<AudioSourceIssue> Sound(AudioSoundDefinition sound)
         {
             var issues = new List<AudioSourceIssue>();
@@ -49,6 +60,8 @@ namespace Geurts.GameForge.Audio
             return Freeze(issues);
         }
         /// <summary>Checks every library entry without constructing, caching or changing its authored lookup.</summary>
+        /// <param name="library">Caller-supplied SoundLibrary input selecting the library for this operation.</param>
+        /// <returns>The IReadOnlyList&lt;AudioSourceIssue&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static IReadOnlyList<AudioSourceIssue> Library(SoundLibrary library)
         {
             var issues = new List<AudioSourceIssue>();
@@ -67,6 +80,8 @@ namespace Geurts.GameForge.Audio
             return Freeze(issues);
         }
         /// <summary>Checks project fields and every referenced common library entry without backend initialization.</summary>
+        /// <param name="configuration">Caller-supplied AudioProjectConfiguration input selecting the configuration for this operation.</param>
+        /// <returns>The IReadOnlyList&lt;AudioSourceIssue&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static IReadOnlyList<AudioSourceIssue> Project(AudioProjectConfiguration configuration)
         {
             var issues = new List<AudioSourceIssue>();
@@ -78,6 +93,9 @@ namespace Geurts.GameForge.Audio
             return Freeze(issues);
         }
         /// <summary>Checks Unity source capabilities and listener binding; no native voice or audio data is created.</summary>
+        /// <param name="configuration">Caller-supplied AudioProjectConfiguration input selecting the configuration for this operation.</param>
+        /// <param name="listener">Caller-supplied Component input selecting the listener for this operation.</param>
+        /// <returns>The IReadOnlyList&lt;AudioSourceIssue&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static IReadOnlyList<AudioSourceIssue> Unity(AudioProjectConfiguration configuration, Component listener)
         {
             var issues = new List<AudioSourceIssue>(Project(configuration));
@@ -94,6 +112,8 @@ namespace Geurts.GameForge.Audio
             return Freeze(issues);
         }
         /// <summary>Existing dialogue admission, collected without queueing, rendering or playing a line.</summary>
+        /// <param name="line">Caller-supplied DialogueLineDefinition input selecting the line for this operation.</param>
+        /// <returns>The IReadOnlyList&lt;AudioSourceIssue&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static IReadOnlyList<AudioSourceIssue> Dialogue(DialogueLineDefinition line)
         {
             var issues = new List<AudioSourceIssue>();

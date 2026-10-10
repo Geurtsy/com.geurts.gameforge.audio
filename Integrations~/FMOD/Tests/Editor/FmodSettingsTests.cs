@@ -7,7 +7,9 @@ using System.Threading;
 using Geurts.GameForge.God;
 using NUnit.Framework;
 namespace Geurts.GameForge.Audio.Tests
-{ public sealed class FmodSettingsTests {
+{
+/// <summary>Exercises Fmod Settings behavior with isolated inputs and owned fixture cleanup.</summary>
+public sealed class FmodSettingsTests {
         /// <summary>Exercises the actual native VCA backend without opening a device or the shared RuntimeManager.</summary>
         [Test, Category("AudioNative")]
         public void NativeGainReadApplyRestoreCancellationAndInvalidHandle()

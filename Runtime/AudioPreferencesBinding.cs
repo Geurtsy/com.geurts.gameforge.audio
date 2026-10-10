@@ -56,8 +56,10 @@ namespace Geurts.GameForge.Audio
             finally { _hydrating = false; }
         }
         /// <summary>Validates and applies an ordinary player volume preference; persistence status remains separately observable.</summary>
+        /// <param name="value">The float value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
         public void SetVolume(float value) { if (!_hydrating) LastResult = _provider?.SetVolume(Category, value).Status.ToString() ?? "AUDIO_UNAVAILABLE"; }
         /// <summary>Applies a separate player mute flag while retaining the chosen volume.</summary>
+        /// <param name="value">The bool value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
         public void SetMuted(bool value) { if (!_hydrating) LastResult = _provider?.SetMuted(Category, value).Status.ToString() ?? "AUDIO_UNAVAILABLE"; }
         /// <summary>Removes Audio player overrides so current project defaults apply; source assets remain unchanged.</summary>
         public void ResetPreferences() { LastResult = _provider?.ResetPreferences().Status.ToString() ?? "AUDIO_UNAVAILABLE"; }

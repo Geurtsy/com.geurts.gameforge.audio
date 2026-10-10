@@ -23,6 +23,7 @@ namespace Geurts.GameForge.Audio.Tests
         private static void Click(Button button)
         { using (var evt = NavigationSubmitEvent.GetPooled()) typeof(Clickable).GetMethod("Invoke", Private).Invoke(button.clickable, new object[] { evt }); }
 
+        /// <summary>Asserts invalid Sources Collect All Findings And Retain First Admission Without Native Acquisition using isolated fixture state.</summary>
         [Test] public void InvalidSourcesCollectAllFindingsAndRetainFirstAdmissionWithoutNativeAcquisition()
         {
             var sound = ScriptableObject.CreateInstance<SoundDefinition>();
@@ -45,6 +46,7 @@ namespace Geurts.GameForge.Audio.Tests
             finally { UnityEngine.Object.DestroyImmediate(sound); UnityEngine.Object.DestroyImmediate(banks); }
         }
 
+        /// <summary>Asserts project Collector Handles Every Invalid Category Without Native State Or Mutation using isolated fixture state.</summary>
         [Test] public void ProjectCollectorHandlesEveryInvalidCategoryWithoutNativeStateOrMutation()
         {
             var project = ScriptableObject.CreateInstance<AudioProjectDefinition>(); var library = ScriptableObject.CreateInstance<SoundLibrary>();
@@ -61,6 +63,7 @@ namespace Geurts.GameForge.Audio.Tests
             finally { UnityEngine.Object.DestroyImmediate(project); UnityEngine.Object.DestroyImmediate(library); }
         }
 
+        /// <summary>Asserts parent Reconstruction Retains Native Controls Draft And Pinned Operations using isolated fixture state.</summary>
         [Test] public void ParentReconstructionRetainsNativeControlsDraftAndPinnedOperations()
         {
             var window = ScriptableObject.CreateInstance<AudioWindow>(); var draft = new AudioContentImport.Draft();
@@ -85,6 +88,7 @@ namespace Geurts.GameForge.Audio.Tests
             finally { UnityEngine.Object.DestroyImmediate(window); }
         }
 
+        /// <summary>Asserts creation Cancellation Retains Unrelated Controls And Prepared Import using isolated fixture state.</summary>
         [Test] public void CreationCancellationRetainsUnrelatedControlsAndPreparedImport()
         {
             var window = ScriptableObject.CreateInstance<AudioWindow>();
@@ -102,6 +106,7 @@ namespace Geurts.GameForge.Audio.Tests
             finally { UnityEngine.Object.DestroyImmediate(window); }
         }
 
+        /// <summary>Asserts inactive Setup Feedback Includes Closed Fmod Draft Without Tools Or Native Playback using isolated fixture state.</summary>
         [Test] public void InactiveSetupFeedbackIncludesClosedFmodDraftWithoutToolsOrNativePlayback()
         {
             var window = ScriptableObject.CreateInstance<AudioWindow>();
@@ -125,6 +130,7 @@ namespace Geurts.GameForge.Audio.Tests
             finally { UnityEngine.Object.DestroyImmediate(window); }
         }
 
+        /// <summary>Asserts creation Outputs Are Typed Bounded And Pure Findings Do Not Write using isolated fixture state.</summary>
         [Test] public void CreationOutputsAreTypedBoundedAndPureFindingsDoNotWrite()
         {
             var draft = new AudioRecipeDraft { Id = new string('a', 120), Source = "External/Audio/Incoming/MissingRecording.wav", StudioProject = "External/Audio/FMOD/Missing.fspro" };
@@ -138,6 +144,7 @@ namespace Geurts.GameForge.Audio.Tests
             Assert.That(File.Exists(Path.Combine(root, draft.RecipePath)), Is.False);
         }
 
+        /// <summary>Asserts actual Multi Object Inspector Rules Retain Owner Context And Undo Corrections using isolated fixture state.</summary>
         [Test] public void ActualMultiObjectInspectorRulesRetainOwnerContextAndUndoCorrections()
         {
             var first = ScriptableObject.CreateInstance<AudioBankGroup>(); first.name = "DATA_Audio_FirstBankGroup";
@@ -163,6 +170,7 @@ namespace Geurts.GameForge.Audio.Tests
             finally { if (editor) UnityEngine.Object.DestroyImmediate(editor); UnityEngine.Object.DestroyImmediate(first); UnityEngine.Object.DestroyImmediate(second); }
         }
 
+        /// <summary>Asserts published Generation Names Remain Occupied And Bank Names Have Exactly Three Segments using isolated fixture state.</summary>
         [Test] public void PublishedGenerationNamesRemainOccupiedAndBankNamesHaveExactlyThreeSegments()
         {
             var helper = typeof(AudioContentImport).Assembly.GetType("Geurts.GameForge.Audio.Editor.AudioOutputPaths");
@@ -179,6 +187,7 @@ namespace Geurts.GameForge.Audio.Tests
             finally { File.Delete(full); AssetDatabase.AllowAutoRefresh(); }
         }
 
+        /// <summary>Asserts unimported Foreign Asset And Metadata Reject Without Mutation using isolated fixture state.</summary>
         [Test] public void UnimportedForeignAssetAndMetadataRejectWithoutMutation()
         {
             string relative = "Assets/_Project/Data/Audio/Validation/DATA_Audio_Foreign_" + Guid.NewGuid().ToString("N") + ".asset";
@@ -199,6 +208,7 @@ namespace Geurts.GameForge.Audio.Tests
             finally { if (File.Exists(full)) File.Delete(full); if (File.Exists(full + ".meta")) File.Delete(full + ".meta"); AssetDatabase.AllowAutoRefresh(); }
         }
 
+        /// <summary>Asserts unexpected Action Failure Logs Once And Keeps Pinned Result using isolated fixture state.</summary>
         [Test] public void UnexpectedActionFailureLogsOnceAndKeepsPinnedResult()
         {
             var window = ScriptableObject.CreateInstance<AudioWindow>();

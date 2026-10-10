@@ -22,6 +22,7 @@ namespace Geurts.GameForge.Audio.Tests
     public sealed class AudioAuthoringTests
     {
         /// <summary>Checks real Toolkit layout in an offscreen target without opening or focusing any native Editor window.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator OffscreenPanelKeepsHeaderCalloutsTabsAndActionsSeparate()
         {
@@ -92,6 +93,7 @@ namespace Geurts.GameForge.Audio.Tests
         private static object Field(AudioWindow window, string name) => typeof(AudioWindow).GetField(name, BindingFlags.NonPublic | BindingFlags.Instance).GetValue(window);
         private static void Set(AudioWindow window, string name, object value) => typeof(AudioWindow).GetField(name, BindingFlags.NonPublic | BindingFlags.Instance).SetValue(window, value);
         private static void Call(AudioWindow window, string name) => typeof(AudioWindow).GetMethod(name, BindingFlags.NonPublic | BindingFlags.Instance).Invoke(window, null);
+        /// <summary>Asserts collected Source Rules Retain Fail First Contracts Without Repair Or Playback using isolated fixture state.</summary>
         [Test] public void CollectedSourceRulesRetainFailFirstContractsWithoutRepairOrPlayback()
         {
             var sound = ScriptableObject.CreateInstance<AudioSoundDefinition>(); var project = ScriptableObject.CreateInstance<AudioProjectConfiguration>(); var library = ScriptableObject.CreateInstance<SoundLibrary>();
@@ -108,6 +110,7 @@ namespace Geurts.GameForge.Audio.Tests
             }
             finally { Object.DestroyImmediate(project); Object.DestroyImmediate(library); Object.DestroyImmediate(sound); }
         }
+        /// <summary>Asserts dialogue And Interface Admission Share Runtime Rules And Retain Ignored Scope using isolated fixture state.</summary>
         [Test] public void DialogueAndInterfaceAdmissionShareRuntimeRulesAndRetainIgnoredScope()
         {
             var sound = ScriptableObject.CreateInstance<AudioSoundDefinition>(); var line = ScriptableObject.CreateInstance<DialogueLineDefinition>(); var owner = new GameObject("UI_Audio_AuthoringTest");
@@ -124,6 +127,7 @@ namespace Geurts.GameForge.Audio.Tests
             }
             finally { Object.DestroyImmediate(owner); Object.DestroyImmediate(line); Object.DestroyImmediate(sound); }
         }
+        /// <summary>Asserts closed Sections Expose Shared Errors And Rebuild Retains Defaults Draft using isolated fixture state.</summary>
         [Test] public void ClosedSectionsExposeSharedErrorsAndRebuildRetainsDefaultsDraft()
         {
             var project = ScriptableObject.CreateInstance<AudioProjectConfiguration>(); var library = ScriptableObject.CreateInstance<SoundLibrary>(); var sound = ScriptableObject.CreateInstance<AudioSoundDefinition>();
@@ -148,6 +152,7 @@ namespace Geurts.GameForge.Audio.Tests
             }
             finally { Object.DestroyImmediate(window); Object.DestroyImmediate(listenerOwner); Object.DestroyImmediate(project); Object.DestroyImmediate(library); Object.DestroyImmediate(sound); }
         }
+        /// <summary>Asserts embedded Owner Rebuild Cannot Restore Package Operations And Standalone Keeps Them using isolated fixture state.</summary>
         [Test] public void EmbeddedOwnerRebuildCannotRestorePackageOperationsAndStandaloneKeepsThem()
         {
             var embedded = ScriptableObject.CreateInstance<AudioWindow>(); var standalone = ScriptableObject.CreateInstance<AudioWindow>();
@@ -165,6 +170,7 @@ namespace Geurts.GameForge.Audio.Tests
             }
             finally { Object.DestroyImmediate(embedded); Object.DestroyImmediate(standalone); }
         }
+        /// <summary>Asserts relevant Undo Corrects Cached Owner Findings And Multiple Selections Keep Names using isolated fixture state.</summary>
         [Test] public void RelevantUndoCorrectsCachedOwnerFindingsAndMultipleSelectionsKeepNames()
         {
             var first = new GameObject("AUD_Audio_FirstOwner"); var second = new GameObject("AUD_Audio_SecondOwner"); var sound = ScriptableObject.CreateInstance<AudioSoundDefinition>(); UnityEditor.Editor editor = null;
@@ -184,6 +190,7 @@ namespace Geurts.GameForge.Audio.Tests
             }
             finally { if (editor) Object.DestroyImmediate(editor); Object.DestroyImmediate(first); Object.DestroyImmediate(second); Object.DestroyImmediate(sound); }
         }
+        /// <summary>Asserts reload Release Disposes Caches And Late Creation Cannot Reacquire Them using isolated fixture state.</summary>
         [Test] public void ReloadReleaseDisposesCachesAndLateCreationCannotReacquireThem()
         {
             var window = ScriptableObject.CreateInstance<AudioWindow>();
@@ -195,6 +202,7 @@ namespace Geurts.GameForge.Audio.Tests
             }
             finally { Object.DestroyImmediate(window); }
         }
+        /// <summary>Asserts authored Owner Outside Bootstrap Rejects Before Scene Or Backend Mutation using isolated fixture state.</summary>
         [Test] public void AuthoredOwnerOutsideBootstrapRejectsBeforeSceneOrBackendMutation()
         {
             Scene previous = SceneManager.GetActiveScene(); Scene temporary = EditorSceneManager.NewPreviewScene();
@@ -212,6 +220,7 @@ namespace Geurts.GameForge.Audio.Tests
             }
             finally { if (owner) Object.DestroyImmediate(owner); if (bootstrapObject) Object.DestroyImmediate(bootstrapObject); EditorSceneManager.ClosePreviewScene(temporary); }
         }
+        /// <summary>Asserts public Asset Creation Persists Library And Refuses Existing Identity Or Outside Paths using isolated fixture state.</summary>
         [Test] public void PublicAssetCreationPersistsLibraryAndRefusesExistingIdentityOrOutsidePaths()
         {
             string folder = "Assets/AudioAuthoringTest_" + Guid.NewGuid().ToString("N"); AssetDatabase.CreateFolder("Assets", Path.GetFileName(folder));

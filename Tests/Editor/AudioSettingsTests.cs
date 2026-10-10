@@ -9,10 +9,13 @@ using NUnit.Framework;
 
 namespace Geurts.GameForge.Audio.Tests
 {
+    /// <summary>Exercises Audio Settings behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class AudioSettingsTests
     {
         private string _root;
+        /// <summary>Creates isolated fixture inputs and captures state needed for restoration after this test.</summary>
         [SetUp] public void SetUp() { _root = Path.Combine(Path.GetTempPath(), "GeurtsAudioSettingsTests", Guid.NewGuid().ToString("N")); }
+        /// <summary>Restores retained fixture state and removes only resources created by this test.</summary>
         [TearDown] public void TearDown()
         {
             Assert.That(Path.GetFullPath(_root).StartsWith(Path.GetFullPath(Path.Combine(Path.GetTempPath(), "GeurtsAudioSettingsTests")) + Path.DirectorySeparatorChar), Is.True);
@@ -20,6 +23,7 @@ namespace Geurts.GameForge.Audio.Tests
         }
 
         /// <summary>Connects and withdraws in either peer order without native initialization or preference writes.</summary>
+        /// <param name="settingsFirst">Caller-supplied bool input selecting the settings first for this operation.</param>
         [TestCase(true), TestCase(false), Category("AudioHeadless")]
         public void ProviderWorksInEitherOrderAndWithdrawsBeforeBackendStops(bool settingsFirst)
         {

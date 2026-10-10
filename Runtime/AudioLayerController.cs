@@ -25,6 +25,10 @@ namespace Geurts.GameForge.Audio
         { this._service = service; this._owner = owner; this._category = category; this._duration = duration; }
 
         /// <summary>Prepares before replacement. Failure keeps the current valid cue; identical cues do not restart.</summary>
+        /// <param name="sound">Caller-supplied AudioSoundDefinition input selecting the sound for this operation.</param>
+        /// <param name="cancellation">Caller-owned cancellation token; already completed changes retain their documented ownership.</param>
+        /// <param name="authoredTransition">Caller-supplied bool input selecting the authored transition for this operation.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public async Task<ForgeAudioResult> Play(AudioSoundDefinition sound, CancellationToken cancellation = default, bool authoredTransition = false)
         {
             _service.CheckThread();
@@ -72,6 +76,9 @@ namespace Geurts.GameForge.Audio
             _current = default; _outgoing = default; _cue = null; _progress = 1;
         }
         /// <summary>Updates a validated local parameter on the current cue and reports stale or invalid requests.</summary>
+        /// <param name="name">Caller-supplied string input selecting the name for this operation.</param>
+        /// <param name="value">The float value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
+        /// <returns>The ForgeAudioResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgeAudioResult SetParameter(string name, float value) => _service.TrySetParameter(_current, name, value);
     }
 
@@ -82,10 +89,20 @@ namespace Geurts.GameForge.Audio
         public AudioSoundDefinition CurrentCue => _layers.CurrentCue;
         internal MusicController(AudioService service, UnityEngine.Object owner) { _layers = new AudioLayerController(service, owner, FORGE_AUDIO_CATEGORY.MUSIC, 1.5f); }
         /// <summary>Prepares a music cue before replacing the current cue; repeating the current cue does not restart it.</summary>
+        /// <param name="cue">Caller-supplied AudioSoundDefinition input selecting the cue for this operation.</param>
+        /// <param name="cancellation">Caller-owned cancellation token; already completed changes retain their documented ownership.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public Task<ForgeAudioResult> PlayCue(AudioSoundDefinition cue, CancellationToken cancellation = default) => _layers.Play(cue, cancellation);
         /// <summary>Opt out of wrapper fades when FMOD owns the event transition envelopes.</summary>
+        /// <param name="cue">Caller-supplied AudioSoundDefinition input selecting the cue for this operation.</param>
+        /// <param name="authoredTransition">Caller-supplied bool input selecting the authored transition for this operation.</param>
+        /// <param name="cancellation">Caller-owned cancellation token; already completed changes retain their documented ownership.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public Task<ForgeAudioResult> PlayCue(AudioSoundDefinition cue, bool authoredTransition, CancellationToken cancellation = default) => _layers.Play(cue, cancellation, authoredTransition);
         /// <summary>Updates an explicitly named authored intensity parameter rather than inventing a parameter.</summary>
+        /// <param name="parameter">Caller-supplied string input selecting the parameter for this operation.</param>
+        /// <param name="value">The float value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
+        /// <returns>The ForgeAudioResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgeAudioResult SetIntensity(string parameter, float value) => _layers.SetParameter(parameter, value);
         /// <summary>Requests this owner's sounds to stop, retaining authored fades where supported.</summary>
         public void Stop() => _layers.Stop();

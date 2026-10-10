@@ -17,10 +17,13 @@ namespace Geurts.GameForge.Audio
         [ForgeSection("FMOD content"), BoxGroup("FMOD content/Values", false)] public EventReference Event;
         [ForgeSection("FMOD content"), BoxGroup("FMOD content/Values", false), Required] public AudioBankGroup BankGroup;
         /// <summary>Checks source fields without acquiring a native system or modifying assets.</summary>
+        /// <returns>An actionable invalid-input reason, or an empty string/null for supported values as defined by this owner.</returns>
         public override string Validate() => ValidateFmod();
         /// <summary>Checks only authored FMOD fields and shared identity without acquiring banks.</summary>
+        /// <returns>An actionable invalid-input reason, or an empty string/null for supported values as defined by this owner.</returns>
         public string ValidateFmod() => DescribeFmodConfiguration().FirstOrDefault()?.Message;
         /// <summary>Collects the existing source admission rules without factories, banks or native systems.</summary>
+        /// <returns>The IEnumerable&lt;AudioSourceIssue&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public IEnumerable<AudioSourceIssue> DescribeFmodConfiguration()
         {
             foreach (var issue in AudioSourceRules.Sound(this)) yield return issue;

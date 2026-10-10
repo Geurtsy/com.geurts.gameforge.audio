@@ -89,10 +89,17 @@ namespace Geurts.GameForge.Audio
             // Hydration never raises the legacy mutation notification or schedules persistence.
         }
         /// <summary>Reads the effective normalized player volume for a known category on the main thread.</summary>
+        /// <param name="category">Caller-supplied FORGE_AUDIO_CATEGORY input selecting the category for this operation.</param>
+        /// <returns>The float result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public float GetVolume(FORGE_AUDIO_CATEGORY category) { CheckThread(); if (!AudioValidation.Category(category)) throw new ArgumentOutOfRangeException(nameof(category)); return _volumes[(int)category]; }
         /// <summary>Reads the independent player mute flag for a known category on the main thread.</summary>
+        /// <param name="category">Caller-supplied FORGE_AUDIO_CATEGORY input selecting the category for this operation.</param>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public bool GetMuted(FORGE_AUDIO_CATEGORY category) { CheckThread(); if (!AudioValidation.Category(category)) throw new ArgumentOutOfRangeException(nameof(category)); return _muted[(int)category]; }
         /// <summary>Validates and applies an ordinary player volume preference; persistence status remains separately observable.</summary>
+        /// <param name="category">Caller-supplied FORGE_AUDIO_CATEGORY input selecting the category for this operation.</param>
+        /// <param name="volume">Caller-supplied float input selecting the volume for this operation.</param>
+        /// <returns>The ForgeAudioResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgeAudioResult SetVolume(FORGE_AUDIO_CATEGORY category, float volume)
         {
             CheckThread();
@@ -104,6 +111,9 @@ namespace Geurts.GameForge.Audio
             return new ForgeAudioResult(FORGE_AUDIO_STATUS.ACCEPTED);
         }
         /// <summary>Applies a separate player mute flag while retaining the chosen volume.</summary>
+        /// <param name="category">Caller-supplied FORGE_AUDIO_CATEGORY input selecting the category for this operation.</param>
+        /// <param name="value">The bool value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
+        /// <returns>The ForgeAudioResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgeAudioResult SetMuted(FORGE_AUDIO_CATEGORY category, bool value)
         {
             CheckThread();
@@ -115,6 +125,7 @@ namespace Geurts.GameForge.Audio
             return new ForgeAudioResult(FORGE_AUDIO_STATUS.ACCEPTED);
         }
         /// <summary>Removes Audio player overrides so current project defaults apply; source assets remain unchanged.</summary>
+        /// <returns>The ForgeAudioResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgeAudioResult ResetPreferences()
         {
             CheckThread();
@@ -136,6 +147,7 @@ namespace Geurts.GameForge.Audio
         }
         internal void Tick() { if (!_disposed && _dirty && SaveState == FORGE_AUDIO_SAVE_STATE.PENDING && _clock() >= _saveAt) Flush(); }
         /// <summary>Attempts one fresh-envelope save and reports failure without erasing malformed existing data.</summary>
+        /// <returns>The ForgeAudioResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgeAudioResult Flush()
         {
             CheckThread();

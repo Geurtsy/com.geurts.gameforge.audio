@@ -6,10 +6,14 @@ using NUnit.Framework;
 
 namespace Geurts.GameForge.Audio.Tests
 {
+    /// <summary>Exercises Audio Recipe Comparison behavior with isolated inputs and owned fixture cleanup.</summary>
     [Category("AudioHeadless")]
     public sealed class AudioRecipeComparisonTests
     {
         /// <summary>Accepts Studio JavaScript's integer/float normalization without accepting actual recipe drift.</summary>
+        /// <param name="source">Caller-supplied string input selecting the source for this operation.</param>
+        /// <param name="native">Caller-supplied string input selecting the native for this operation.</param>
+        /// <param name="expected">Caller-supplied bool input selecting the expected for this operation.</param>
         [TestCase("{\"gain\":1.0,\"nested\":[20.0]}", "{\"nested\":[20],\"gain\":1}", true)]
         [TestCase("{\"gain\":0.25}", "{\"gain\":0.26}", false)]
         [TestCase("{\"gain\":1}", "{\"gain\":true}", false)]

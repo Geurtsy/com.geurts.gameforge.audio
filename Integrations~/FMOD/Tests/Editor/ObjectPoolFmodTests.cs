@@ -65,6 +65,7 @@ namespace Geurts.GameForge.Audio.Tests
             Assert.That(new SerializedObject(adapter).FindProperty("_playOnSpawn").boolValue, Is.True);
         }
         /// <summary>Returned and disposed generations cannot restart the adapter while it waits in the pool.</summary>
+        /// <param name="dispose">Caller-supplied bool input selecting the dispose for this operation.</param>
         [TestCase(false)] [TestCase(true)] public void FinishedGenerationRejectsEveryPlaybackEntry(bool dispose)
         {
             var owner = new GameObject("FMOD completed ownership fixture");
@@ -83,6 +84,7 @@ namespace Geurts.GameForge.Audio.Tests
             }
             finally { UnityEngine.Object.DestroyImmediate(owner); }
         }
+        /// <summary>Asserts unconfigured Event Fails Without Natural Completion using isolated fixture state.</summary>
         [Test] public void UnconfiguredEventFailsWithoutNaturalCompletion()
         {
             var owner = new GameObject("FMOD adapter fixture");
@@ -96,6 +98,7 @@ namespace Geurts.GameForge.Audio.Tests
             }
             finally { LogAssert.ignoreFailingMessages = previous; UnityEngine.Object.DestroyImmediate(owner); }
         }
+        /// <summary>Asserts invalid Handle And Stale Lease Are Not Completion using isolated fixture state.</summary>
         [Test] public void InvalidHandleAndStaleLeaseAreNotCompletion()
         {
             var owner = new GameObject("FMOD invalid handle fixture");

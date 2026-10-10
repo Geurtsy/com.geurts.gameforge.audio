@@ -16,8 +16,10 @@ namespace Geurts.GameForge.Audio
         [ForgeSection("Banks"), BoxGroup("Banks/Values", false)] public string[] Banks = Array.Empty<string>();
         [ForgeSection("Preparation"), BoxGroup("Preparation/Values", false)] public bool PreloadSamples = true;
         /// <summary>Returns a source configuration error, or null when valid, without starting native audio.</summary>
+        /// <returns>An actionable invalid-input reason, or an empty string/null for supported values as defined by this owner.</returns>
         public string Validate() => DescribeConfiguration().FirstOrDefault()?.Message;
         /// <summary>Collects the same source admission rules without bank or native acquisition.</summary>
+        /// <returns>The IEnumerable&lt;AudioSourceIssue&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public IEnumerable<AudioSourceIssue> DescribeConfiguration()
         {
             if (string.IsNullOrWhiteSpace(Id) || Banks == null || Banks.Length == 0) yield return new AudioSourceIssue("Banks", "Id / Banks", "A group ID and at least one bank are required.");

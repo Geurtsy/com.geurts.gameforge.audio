@@ -96,6 +96,8 @@ namespace Geurts.GameForge.Audio
         private ForgeAudioResult Result(FORGE_AUDIO_STATUS status, string message = null) => new ForgeAudioResult(status, message);
 
         /// <summary>Binds an explicit bootstrap owner. Duplicate owners cannot replace active audio.</summary>
+        /// <param name="owner">Caller-supplied AudioBootstrapBinding input selecting the owner for this operation.</param>
+        /// <returns>The ForgeAudioResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgeAudioResult Bind(AudioBootstrapBinding owner)
         {
             CheckThread();
@@ -157,6 +159,8 @@ namespace Geurts.GameForge.Audio
         }
 
         /// <summary>Validates the new backend before stopping the old one. Selection is runtime-only; assignments and asset selection remain unchanged.</summary>
+        /// <param name="id">Stable identity selecting the requested owner, definition or authored route; existing saved identities are retained.</param>
+        /// <returns>The ForgeAudioResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgeAudioResult SwitchBackend(string id)
         {
             CheckThread();
@@ -175,6 +179,9 @@ namespace Geurts.GameForge.Audio
         }
 
         /// <summary>Prepares the selected backend assignment without starting playback. Dispose the returned interest.</summary>
+        /// <param name="sound">Caller-supplied AudioSoundDefinition input selecting the sound for this operation.</param>
+        /// <param name="cancellation">Caller-owned cancellation token; already completed changes retain their documented ownership.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public Task<IDisposable> PrepareSoundAsync(AudioSoundDefinition sound, CancellationToken cancellation = default)
         {
             CheckThread(); if (_disposed || _backend == null || State != FORGE_AUDIO_STATE.READY) throw new InvalidOperationException("Audio is not ready.");
@@ -182,6 +189,8 @@ namespace Geurts.GameForge.Audio
         }
 
         /// <summary>Submits a shared one-shot; accepted instances are service-owned until completion.</summary>
+        /// <param name="request">Explicit selected inputs and arguments for this operation; no implicit project-wide scope is added.</param>
+        /// <returns>The ForgeAudioResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgeAudioResult PlayOneShot(ForgeAudioRequest request)
         {
             CheckThread();
@@ -193,6 +202,10 @@ namespace Geurts.GameForge.Audio
         }
 
         /// <summary>Validates and starts without loading banks. Every partial failure releases its own native instance.</summary>
+        /// <param name="sound">Caller-supplied AudioSoundDefinition input selecting the sound for this operation.</param>
+        /// <param name="request">Explicit selected inputs and arguments for this operation; no implicit project-wide scope is added.</param>
+        /// <param name="handle">Caller-supplied AudioHandle input selecting the handle for this operation.</param>
+        /// <returns>The ForgeAudioResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgeAudioResult TryPlay(AudioSoundDefinition sound, AudioPlayRequest request, out AudioHandle handle)
         {
             CheckThread();
@@ -240,8 +253,13 @@ namespace Geurts.GameForge.Audio
             slot = candidate; return true;
         }
         /// <summary>Checks the complete managed handle identity; stale or released handles are inactive.</summary>
+        /// <param name="handle">Caller-supplied AudioHandle input selecting the handle for this operation.</param>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public bool IsActive(AudioHandle handle) => TrySlot(handle, out _);
         /// <summary>Requests stop for a generation-valid handle; already completed or reused handles return a structured rejection.</summary>
+        /// <param name="handle">Caller-supplied AudioHandle input selecting the handle for this operation.</param>
+        /// <param name="immediate">Caller-supplied bool input selecting the immediate for this operation.</param>
+        /// <returns>The ForgeAudioResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgeAudioResult TryStop(AudioHandle handle, bool immediate = false)
         {
             if (!TrySlot(handle, out var slot)) return Result(FORGE_AUDIO_STATUS.STALE_HANDLE);
@@ -250,6 +268,9 @@ namespace Geurts.GameForge.Audio
             return slot.Voice.Stop(false);
         }
         /// <summary>Changes one instance's pause intent without overriding other pause owners or listener loss.</summary>
+        /// <param name="handle">Caller-supplied AudioHandle input selecting the handle for this operation.</param>
+        /// <param name="paused">Caller-supplied bool input selecting the paused for this operation.</param>
+        /// <returns>The ForgeAudioResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgeAudioResult TryPause(AudioHandle handle, bool paused)
         {
             if (!TrySlot(handle, out var slot)) return Result(FORGE_AUDIO_STATUS.STALE_HANDLE);
@@ -257,6 +278,9 @@ namespace Geurts.GameForge.Audio
             return slot.Voice.Pause(paused || _pauseCounts[(int)slot.Sound.Category] > 0 || (slot.Sound.Spatial && !ListenerReady()));
         }
         /// <summary>Changes the request gain factor while preserving definition, emitter and transition-envelope factors.</summary>
+        /// <param name="handle">Caller-supplied AudioHandle input selecting the handle for this operation.</param>
+        /// <param name="multiplier">Caller-supplied float input selecting the multiplier for this operation.</param>
+        /// <returns>The ForgeAudioResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgeAudioResult TrySetVolume(AudioHandle handle, float multiplier)
         {
             if (!TrySlot(handle, out var slot)) return Result(FORGE_AUDIO_STATUS.STALE_HANDLE);
@@ -267,25 +291,41 @@ namespace Geurts.GameForge.Audio
         internal void SetEnvelope(AudioHandle handle, float envelope)
         { if (TrySlot(handle, out var slot)) { slot.Envelope = Mathf.Clamp01(envelope); slot.Voice.SetGain(slot.Sound.Gain * slot.EmitterGain * slot.RequestGain * slot.Envelope * _focusGain); } }
         /// <summary>Validates an exact authored local numeric value or label before updating the owned instance.</summary>
+        /// <param name="handle">Caller-supplied AudioHandle input selecting the handle for this operation.</param>
+        /// <param name="name">Caller-supplied string input selecting the name for this operation.</param>
+        /// <param name="value">The float value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
+        /// <returns>The ForgeAudioResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgeAudioResult TrySetParameter(AudioHandle handle, string name, float value)
         {
             if (!TrySlot(handle, out var slot)) return Result(FORGE_AUDIO_STATUS.STALE_HANDLE);
             return slot.Voice.SetParameter(new AudioParameterValue { Name = name, Value = value });
         }
         /// <summary>Applies an exact backend-specific label, or reports an unsupported operation.</summary>
+        /// <param name="handle">Caller-supplied AudioHandle input selecting the handle for this operation.</param>
+        /// <param name="name">Caller-supplied string input selecting the name for this operation.</param>
+        /// <param name="label">Caller-supplied string input selecting the label for this operation.</param>
+        /// <returns>The ForgeAudioResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgeAudioResult TrySetParameter(AudioHandle handle, string name, string label)
         {
             if (!TrySlot(handle, out var slot)) return Result(FORGE_AUDIO_STATUS.STALE_HANDLE);
             return slot.Voice.SetParameter(new AudioParameterValue { Name = name, Label = label, Kind = AUDIO_PARAMETER_VALUE_KIND.LABEL });
         }
         /// <summary>Applies a backend-specific global numeric parameter.</summary>
+        /// <param name="name">Caller-supplied string input selecting the name for this operation.</param>
+        /// <param name="value">The float value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
+        /// <returns>The ForgeAudioResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgeAudioResult TrySetGlobalParameter(string name, float value)
         { CheckThread(); return State != FORGE_AUDIO_STATE.READY ? Result(FORGE_AUDIO_STATUS.AUDIO_NOT_READY) : _backend.SetGlobalParameter(new AudioParameterValue { Name = name, Value = value }); }
         /// <summary>Applies a backend-specific global labeled parameter.</summary>
+        /// <param name="name">Caller-supplied string input selecting the name for this operation.</param>
+        /// <param name="label">Caller-supplied string input selecting the label for this operation.</param>
+        /// <returns>The ForgeAudioResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgeAudioResult TrySetGlobalParameter(string name, string label)
         { CheckThread(); return State != FORGE_AUDIO_STATE.READY ? Result(FORGE_AUDIO_STATUS.AUDIO_NOT_READY) : _backend.SetGlobalParameter(new AudioParameterValue { Name = name, Label = label, Kind = AUDIO_PARAMETER_VALUE_KIND.LABEL }); }
 
         /// <summary>Each owner releases only its category pause interests.</summary>
+        /// <param name="categories">Caller-supplied FORGE_AUDIO_CATEGORY[] input selecting the categories for this operation.</param>
+        /// <returns>The IDisposable result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public IDisposable AcquirePause(params FORGE_AUDIO_CATEGORY[] categories)
         {
             CheckThread();
@@ -337,6 +377,9 @@ namespace Geurts.GameForge.Audio
         internal void Focus(bool hasFocus) { _focused = hasFocus; }
         internal bool MatchesListener(Transform candidate) => _activeListener && candidate && (candidate == _activeListener.transform || candidate.IsChildOf(_activeListener.transform));
         /// <summary>Ref-counts a single authored snapshot instance; last release stops only this service's instance.</summary>
+        /// <param name="definition">Caller-supplied AudioSoundDefinition input selecting the definition for this operation.</param>
+        /// <param name="lease">Caller-supplied IDisposable input selecting the lease for this operation.</param>
+        /// <returns>The ForgeAudioResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgeAudioResult AcquireSnapshot(AudioSoundDefinition definition, out IDisposable lease)
         {
             CheckThread(); lease = null;
@@ -387,6 +430,9 @@ namespace Geurts.GameForge.Audio
             SettingsControlled = controlled; Preferences.SetExternalControl(controlled);
         }
         /// <summary>Reads the selected backend's actual owned category control, excluding temporary voice envelopes.</summary>
+        /// <param name="category">Caller-supplied FORGE_AUDIO_CATEGORY input selecting the category for this operation.</param>
+        /// <param name="volume">Caller-supplied float input selecting the volume for this operation.</param>
+        /// <returns>The ForgeAudioResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgeAudioResult ReadCategoryVolume(FORGE_AUDIO_CATEGORY category, out float volume)
         {
             CheckThread(); volume = 0;
@@ -406,23 +452,32 @@ namespace Geurts.GameForge.Audio
         }
 
         /// <summary>Immediately releases this owner's nonpersistent playback when its lifetime ends.</summary>
+        /// <param name="owner">Caller-supplied UnityEngine.Object input selecting the owner for this operation.</param>
         public void ReleaseOwner(UnityEngine.Object owner)
         {
             CheckThread();
             for (int i = 0; i < _slots.Length; i++) if (_slots[i].Active && _slots[i].Owner == owner && !_slots[i].Persistent) Complete(i, AUDIO_COMPLETION_REASON.OWNER_RELEASED);
         }
         /// <summary>Counts currently active managed instances belonging to this owner on demand.</summary>
+        /// <param name="owner">Caller-supplied UnityEngine.Object input selecting the owner for this operation.</param>
+        /// <returns>The int result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public int CountOwner(UnityEngine.Object owner)
         { CheckThread(); int count = 0; foreach (var slot in _slots) if (slot.Active && slot.Owner == owner) count++; return count; }
         /// <summary>Inspects this service's metadata, samples and bank interests without acquiring a bank or starting playback.</summary>
+        /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public string DescribeBackend() { CheckThread(); return _backend?.Describe() ?? "Audio is unconfigured; no backend resources acquired."; }
         /// <summary>Requests stop for every active instance owned by the supplied object without affecting other owners.</summary>
+        /// <param name="owner">Caller-supplied UnityEngine.Object input selecting the owner for this operation.</param>
+        /// <param name="immediate">Caller-supplied bool input selecting the immediate for this operation.</param>
         public void StopOwner(UnityEngine.Object owner, bool immediate = false)
         { CheckThread(); for (int i = 0; i < _slots.Length; i++) if (_slots[i].Active && _slots[i].Owner == owner) TryStop(new AudioHandle(_generation, i, _slots[i].Generation), immediate); }
         /// <summary>Updates pause intent only for instances belonging to the supplied owner.</summary>
+        /// <param name="owner">Caller-supplied UnityEngine.Object input selecting the owner for this operation.</param>
+        /// <param name="paused">Caller-supplied bool input selecting the paused for this operation.</param>
         public void PauseOwner(UnityEngine.Object owner, bool paused)
         { CheckThread(); for (int i = 0; i < _slots.Length; i++) if (_slots[i].Active && _slots[i].Owner == owner) TryPause(new AudioHandle(_generation, i, _slots[i].Generation), paused); }
         /// <summary>Bounded, on-demand diagnostic inventory; no native handles or arbitrary file paths are exposed.</summary>
+        /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public string DescribeActive()
         {
             CheckThread(); var text = new StringBuilder();

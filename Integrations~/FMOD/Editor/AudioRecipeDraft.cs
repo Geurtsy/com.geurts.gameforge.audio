@@ -33,6 +33,7 @@ namespace Geurts.GameForge.Audio.Editor
             if (!AudioValidation.Gain(Gain) || !AudioValidation.Finite(MinimumDistance) || !AudioValidation.Finite(MaximumDistance) || MinimumDistance <= 0 || MaximumDistance <= MinimumDistance) yield return new AudioSourceIssue("Creation", "Gain / Distances", "Gain and distances are invalid.");
         }
         /// <summary>Reads source and destination metadata using the actual preparation rules, without preparing native content or writing files.</summary>
+        /// <returns>The IEnumerable&lt;AudioSourceIssue&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public IEnumerable<AudioSourceIssue> DescribeConfiguration()
         {
             var issues = Fields().ToList();
@@ -55,6 +56,7 @@ namespace Geurts.GameForge.Audio.Editor
         }
 
         /// <summary>Validates create-only paths and returns the exact recipe submitted to the same host-side authoring runner.</summary>
+        /// <returns>The JObject result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public JObject Prepare()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Prepare content in Edit Mode.");
@@ -74,6 +76,7 @@ namespace Geurts.GameForge.Audio.Editor
         }
 
         /// <summary>Revalidates the complete current draft and exclusively creates its recipe file; native Apply remains explicit.</summary>
+        /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public string CreateRecipe()
         {
             var recipe = Prepare(); string path = AudioContentImport.Resolve(RecipePath, "External/Audio");

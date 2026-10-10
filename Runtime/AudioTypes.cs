@@ -18,10 +18,15 @@ namespace Geurts.GameForge.Audio
         public bool IsValid => ServiceGeneration != 0 && SlotGeneration != 0;
         internal AudioHandle(long service, int slot, uint generation) { ServiceGeneration = service; Slot = slot; SlotGeneration = generation; }
         /// <summary>Compares service generation, slot and slot generation as one immutable playback identity.</summary>
+        /// <param name="other">Caller-supplied AudioHandle input selecting the other for this operation.</param>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public bool Equals(AudioHandle other) => ServiceGeneration == other.ServiceGeneration && Slot == other.Slot && SlotGeneration == other.SlotGeneration;
         /// <summary>Compares service generation, slot and slot generation as one immutable playback identity.</summary>
+        /// <param name="obj">Caller-supplied object input selecting the obj for this operation.</param>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public override bool Equals(object obj) => obj is AudioHandle other && Equals(other);
         /// <summary>Hashes the immutable managed playback identity.</summary>
+        /// <returns>The int result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public override int GetHashCode() => HashCode.Combine(ServiceGeneration, Slot, SlotGeneration);
     }
 
@@ -54,14 +59,25 @@ namespace Geurts.GameForge.Audio
     public static class AudioValidation
     {
         /// <summary>Checks scalar or spatial values for NaN and infinity before they reach native audio.</summary>
+        /// <param name="value">The float value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
+        /// <returns>True when the supplied value meets the shared predicate; otherwise false.</returns>
         public static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
         /// <summary>Checks scalar or spatial values for NaN and infinity before they reach native audio.</summary>
+        /// <param name="value">The Vector3 value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
+        /// <returns>True when the supplied value meets the shared predicate; otherwise false.</returns>
         public static bool Finite(Vector3 value) => Finite(value.x) && Finite(value.y) && Finite(value.z);
         /// <summary>Accepts only finite local gain factors in the designed range from zero to two.</summary>
+        /// <param name="value">The float value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public static bool Gain(float value) => Finite(value) && value >= 0 && value <= 2;
         /// <summary>Checks whether the value names one of the six designed mix categories.</summary>
+        /// <param name="value">The FORGE_AUDIO_CATEGORY value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public static bool Category(FORGE_AUDIO_CATEGORY value) => (int)value >= 0 && (int)value <= 5;
         /// <summary>Creates a structured expected failure without native side effects.</summary>
+        /// <param name="status">Caller-supplied FORGE_AUDIO_STATUS input selecting the status for this operation.</param>
+        /// <param name="explanation">Caller-supplied string input selecting the explanation for this operation.</param>
+        /// <returns>The ForgeAudioResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static ForgeAudioResult Fail(FORGE_AUDIO_STATUS status, string explanation) => new ForgeAudioResult(status, explanation);
     }
 }

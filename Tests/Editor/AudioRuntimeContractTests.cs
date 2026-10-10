@@ -9,6 +9,7 @@ using UnityEngine;
 
 namespace Geurts.GameForge.Audio.Tests
 {
+    /// <summary>Exercises Audio Runtime Contract behavior with isolated inputs and owned fixture cleanup.</summary>
     [Category("AudioHeadless")]
     public sealed class AudioRuntimeContractTests
     {

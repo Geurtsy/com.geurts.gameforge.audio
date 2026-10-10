@@ -15,6 +15,7 @@ namespace Geurts.GameForge.Audio
         [Tooltip("An explicitly owned VCA path, for example vca:/GeurtsMusic.")] public string VcaPath;
     }
 
+    /// <summary>Supplies the isolated audio project definition validation workflow; it is not imported as ordinary package functionality.</summary>
     [CreateAssetMenu(menuName = "Geurts Game Forge/Audio/Project Definition", fileName = "DATA_Audio_FmodProject")]
     [UnityEngine.Scripting.APIUpdating.MovedFrom(true, sourceNamespace: "Geurts.GameForge.Audio", sourceAssembly: "Geurts.GameForge.Audio", sourceClassName: "AudioProjectDefinition")]
     public sealed class AudioProjectDefinition : AudioProjectConfiguration
@@ -24,10 +25,13 @@ namespace Geurts.GameForge.Audio
         [ForgeSection("Categories and mix"), BoxGroup("Categories and mix/Values", false), TableList, Tooltip("Master and all five categories need distinct explicitly owned VCAs.")] public AudioCategoryMapping[] Categories = Array.Empty<AudioCategoryMapping>();
         protected override string LegacyBackend => AudioBackends.FmodId;
         /// <summary>Returns a source configuration error, or null when valid, without starting native audio.</summary>
+        /// <returns>An actionable invalid-input reason, or an empty string/null for supported values as defined by this owner.</returns>
         public override string Validate() => BackendId == AudioBackends.FmodId ? ValidateFmod() : ValidateShared();
         /// <summary>Checks the authored native bank and VCA configuration without native activation.</summary>
+        /// <returns>An actionable invalid-input reason, or an empty string/null for supported values as defined by this owner.</returns>
         public string ValidateFmod() => DescribeFmodConfiguration().FirstOrDefault()?.Message;
         /// <summary>Collects existing bank/category source admission without loading banks or initializing the vendor.</summary>
+        /// <returns>The IEnumerable&lt;AudioSourceIssue&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public IEnumerable<AudioSourceIssue> DescribeFmodConfiguration()
         {
             if (!Library) yield return new AudioSourceIssue("Library", "Library", "Select a sound library.");

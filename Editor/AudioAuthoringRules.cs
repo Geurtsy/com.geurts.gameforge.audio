@@ -21,6 +21,8 @@ namespace Geurts.GameForge.Audio.Editor
             foreach (var issue in AudioSourceRules.Sound(sound)) findings.Add(ForgeAuthoringFinding.Detailed(section, field + " / " + issue.Field, issue.Message, ruleId: "sound_reference_configuration", ownerPackageId: "com.geurts.gameforge.audio", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing."));
         }
         /// <summary>Evaluates every selected owner independently, without native initialization or asset mutation.</summary>
+        /// <param name="owner">Caller-supplied Object input selecting the owner for this operation.</param>
+        /// <returns>The IEnumerable&lt;ForgeAuthoringObjectResult&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static IEnumerable<ForgeAuthoringObjectResult> Evaluate(Object owner)
         {
             if (!owner) { yield return new ForgeAuthoringObjectResult("Missing object", FORGE_AUTHORING_STATE.UNAVAILABLE, detail: "The selected owner no longer exists."); yield break; }
@@ -87,6 +89,12 @@ namespace Geurts.GameForge.Audio.Editor
             yield return Checked(owner, findings);
         }
         /// <summary>Uses the selected backend's supported source validator without initializing or preparing audio.</summary>
+        /// <param name="project">Caller-supplied AudioProjectConfiguration input selecting the project for this operation.</param>
+        /// <param name="listener">Caller-supplied Component input selecting the listener for this operation.</param>
+        /// <param name="alternatives">Caller-supplied Component[] input selecting the alternatives for this operation.</param>
+        /// <param name="owner">Caller-supplied Object input selecting the owner for this operation.</param>
+        /// <param name="section">Caller-supplied string input selecting the section for this operation.</param>
+        /// <returns>The ForgeAuthoringObjectResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static ForgeAuthoringObjectResult Binding(AudioProjectConfiguration project, Component listener, Component[] alternatives = null, Object owner = null, string section = null)
         {
             var findings = new List<ForgeAuthoringFinding>();

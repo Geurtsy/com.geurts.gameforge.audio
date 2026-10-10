@@ -32,10 +32,14 @@ namespace Geurts.GameForge.ObjectPooling.FMOD
         public void PoolInitialize() { }
 
         /// <summary>Releases prior owned playback and starts generation tracking while inactive.</summary>
+        /// <param name="lease">Caller-supplied ForgePoolLease input selecting the lease for this operation.</param>
         public void PoolPrepare(ForgePoolLease lease) { ReleaseOwned(); _lease = lease; _prepared = lease.Epoch != Guid.Empty; _state = FORGE_POOL_COMPLETION_STATE.WAITING_TO_START; }
         /// <summary>Starts the authored event when enabled, without loading banks or controlling unrelated audio.</summary>
+        /// <param name="lease">Caller-supplied ForgePoolLease input selecting the lease for this operation.</param>
         public void PoolSpawned(ForgePoolLease lease) { if (_playOnSpawn) Play(lease); }
         /// <summary>Starts one event for the exact current generation and reports API failures distinctly.</summary>
+        /// <param name="lease">Caller-supplied ForgePoolLease input selecting the lease for this operation.</param>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public bool Play(ForgePoolLease lease)
         {
             if (!_prepared || !lease.Equals(_lease) || _owned) return false;
@@ -57,12 +61,17 @@ namespace Geurts.GameForge.ObjectPooling.FMOD
             catch (Exception error) { _state = FORGE_POOL_COMPLETION_STATE.FAILED; ForgeLog.Exception(error, this, "Audio.FMODPooling"); ReleaseOwned(); return false; }
         }
         /// <summary>Changes pause only for this adapter's exact current lease.</summary>
+        /// <param name="lease">Caller-supplied ForgePoolLease input selecting the lease for this operation.</param>
+        /// <param name="paused">Caller-supplied bool input selecting the paused for this operation.</param>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public bool SetPaused(ForgePoolLease lease, bool paused)
         {
             if (!_prepared || !lease.Equals(_lease) || !_owned || !_instance.isValid() || !OwnersAvailable()) return false;
             var result = _instance.setPaused(paused); if (result != RESULT.OK) { _state = FORGE_POOL_COMPLETION_STATE.FAILED; return false; } return true;
         }
         /// <summary>Polls validity, pause and playback separately; starting/stopping are not completed.</summary>
+        /// <param name="lease">Caller-supplied ForgePoolLease input selecting the lease for this operation.</param>
+        /// <returns>The FORGE_POOL_COMPLETION_STATE result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public FORGE_POOL_COMPLETION_STATE GetCompletion(ForgePoolLease lease)
         {
             if (!_prepared || !lease.Equals(_lease)) return FORGE_POOL_COMPLETION_STATE.FAILED;
@@ -75,6 +84,8 @@ namespace Geurts.GameForge.ObjectPooling.FMOD
             return playback == PLAYBACK_STATE.STOPPED ? FORGE_POOL_COMPLETION_STATE.COMPLETED : FORGE_POOL_COMPLETION_STATE.RUNNING;
         }
         /// <summary>Forced return stops only this lease's owned event before reuse.</summary>
+        /// <param name="lease">Caller-supplied ForgePoolLease input selecting the lease for this operation.</param>
+        /// <param name="reason">Actionable explanation returned to the caller when the requested capability cannot proceed.</param>
         public void PoolReturning(ForgePoolLease lease, FORGE_POOL_RETURN_REASON reason) { if (!lease.Equals(_lease)) return; _prepared = false; ReleaseOwned(); _state = FORGE_POOL_COMPLETION_STATE.WAITING_TO_START; }
         /// <summary>Releases outstanding owned event resources on final clone disposal.</summary>
         public void PoolDispose() { _prepared = false; ReleaseOwned(); }

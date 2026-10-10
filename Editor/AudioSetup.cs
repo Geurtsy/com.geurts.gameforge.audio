@@ -23,12 +23,15 @@ namespace Geurts.GameForge.Audio.Editor
             if (!PackageOperations.instance.Begin(new[] { job }, true)) throw new InvalidOperationException("God's package queue is busy. Review its operation status and retry.");
         }
         /// <summary>Creates one Unity configuration and library at an explicitly chosen project path.</summary>
+        /// <returns>The AudioProjectConfiguration result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static AudioProjectConfiguration CreateConfiguration()
         {
             RequireEdit(); string path = EditorUtility.SaveFilePanelInProject("Create Unity Audio configuration", "DATA_Audio_UnityConfiguration", "asset", "Choose a project-owned Audio folder", "Assets/Resources/GeurtsGameForge/Audio"); if (string.IsNullOrEmpty(path)) return null;
             return CreateConfiguration(path);
         }
         /// <summary>The same explicit creation route as the window, with a caller-chosen new project asset path.</summary>
+        /// <param name="path">Explicit destination or lookup path interpreted by this owner&apos;s documented asset or filesystem contract.</param>
+        /// <returns>The AudioProjectConfiguration result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static AudioProjectConfiguration CreateConfiguration(string path)
         {
             RequireEdit(); RequireNewAssetPath(path);
@@ -37,6 +40,8 @@ namespace Geurts.GameForge.Audio.Editor
             catch { if (!AssetDatabase.Contains(library)) UnityEngine.Object.DestroyImmediate(library); if (!AssetDatabase.Contains(configuration)) UnityEngine.Object.DestroyImmediate(configuration); throw; }
         }
         /// <summary>Creates a definition from a selected clip without changing any library or scene.</summary>
+        /// <param name="clip">Caller-supplied AudioClip input selecting the clip for this operation.</param>
+        /// <returns>The AudioSoundDefinition result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static AudioSoundDefinition CreateSound(AudioClip clip)
         {
             RequireEdit(); if (!clip) throw new InvalidOperationException("Select an AudioClip first.");
@@ -44,6 +49,9 @@ namespace Geurts.GameForge.Audio.Editor
             return CreateSound(clip, path);
         }
         /// <summary>The window's sound creation route with an explicit new project asset destination.</summary>
+        /// <param name="clip">Caller-supplied AudioClip input selecting the clip for this operation.</param>
+        /// <param name="path">Explicit destination or lookup path interpreted by this owner&apos;s documented asset or filesystem contract.</param>
+        /// <returns>The AudioSoundDefinition result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static AudioSoundDefinition CreateSound(AudioClip clip, string path)
         {
             RequireEdit(); if (!clip) throw new InvalidOperationException("Select an AudioClip first."); RequireNewAssetPath(path);
@@ -52,12 +60,16 @@ namespace Geurts.GameForge.Audio.Editor
         }
         private static void RequireNewAssetPath(string path)
         {
+            string blocked = ForgeAssetDestination.InspectNew(path, false); if (blocked != null) throw new InvalidOperationException(blocked);
             if (string.IsNullOrWhiteSpace(path) || !path.StartsWith("Assets/", StringComparison.Ordinal) || path.Contains("\\") || path.Split('/').Any(part => string.IsNullOrEmpty(part) || part == "." || part == "..") || !path.EndsWith(".asset", StringComparison.OrdinalIgnoreCase)) throw new ArgumentException("Choose a new .asset path inside Assets.", nameof(path));
             string project = Path.GetFullPath(Path.Combine(Application.dataPath, "..")); string full = Path.GetFullPath(Path.Combine(project, path));
-            if (full.Length >= 260 || File.Exists(full) || File.Exists(full + ".meta") || !AssetDatabase.IsValidFolder(Path.GetDirectoryName(path).Replace('\\', '/'))) throw new InvalidOperationException("Choose an unused asset path in an existing project folder with a supported Windows path length. Existing files and identities were retained.");
+            if ((full + ".meta").Length >= 260 || File.Exists(full) || Directory.Exists(full) || File.Exists(full + ".meta") || Directory.Exists(full + ".meta") || !AssetDatabase.IsValidFolder(Path.GetDirectoryName(path).Replace('\\', '/'))) throw new InvalidOperationException("Choose an unused asset path in an existing project folder with a supported Windows asset and metadata path length. Existing files and identities were retained.");
             for (string folder = Path.GetDirectoryName(full); folder != null && folder.StartsWith(Application.dataPath, StringComparison.OrdinalIgnoreCase); folder = Path.GetDirectoryName(folder)) if ((File.GetAttributes(folder) & FileAttributes.ReparsePoint) != 0) throw new InvalidOperationException("Choose a project-owned asset folder without linked or redirected directories.");
         }
         /// <summary>Updates only the selected bootstrap binding with Undo and leaves scene saving to its owner.</summary>
+        /// <param name="owner">Caller-supplied GameObject input selecting the owner for this operation.</param>
+        /// <param name="configuration">Caller-supplied AudioProjectConfiguration input selecting the configuration for this operation.</param>
+        /// <param name="listener">Caller-supplied Component input selecting the listener for this operation.</param>
         public static void BindSelected(GameObject owner, AudioProjectConfiguration configuration, Component listener)
         {
             RequireEdit(); if (!owner || EditorUtility.IsPersistent(owner) || !configuration) throw new InvalidOperationException("Select a bootstrap scene object and Audio configuration.");
@@ -68,6 +80,8 @@ namespace Geurts.GameForge.Audio.Editor
             binding.Project = configuration; binding.Listener = listener; PrefabUtility.RecordPrefabInstancePropertyModifications(binding);
         }
         /// <summary>Checks optional Object Pooling without loading or initializing it.</summary>
+        /// <param name="reason">Actionable explanation returned to the caller when the requested capability cannot proceed.</param>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public static bool PoolingAvailable(out string reason)
         {
             foreach (var package in UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages()) if (package.name == "com.geurts.gameforge.objectpooling")
@@ -81,6 +95,6 @@ namespace Geurts.GameForge.Audio.Editor
             if (!selected || EditorUtility.IsPersistent(selected)) throw new InvalidOperationException("Select a scene object or open the prefab in Prefab Mode.");
             if (!selected.GetComponent<AudioPoolCompletion>()) Undo.AddComponent<AudioPoolCompletion>(selected);
         }
-        private static void RequireEdit() { if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Edit setup outside Play Mode."); }
+        private static void RequireEdit() { string reason = ForgeEditorOperations.MutationReason(AudioBrick.PackageId); if (reason != null) throw new InvalidOperationException(reason); }
     }
 }

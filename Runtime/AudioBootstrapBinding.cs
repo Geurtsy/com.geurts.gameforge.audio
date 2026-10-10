@@ -6,6 +6,7 @@ using UnityEngine;
 
 namespace Geurts.GameForge.Audio
 {
+    /// <summary>Authored bootstrap binding selecting the Audio project and backend listener used by the God-owned runtime service.</summary>
     [DisallowMultipleComponent, AddComponentMenu("Geurts Game Forge/Audio/Bootstrap Binding")]
     public sealed class AudioBootstrapBinding : MonoBehaviour
     {

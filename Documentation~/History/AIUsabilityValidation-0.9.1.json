@@ -1,0 +1,81 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.audio",
+  "packageVersion": "0.9.1",
+  "sourceFingerprint": "85b691a0159452085198315c78f4b20774e3992b19f740f41cc474725ce26339",
+  "testedCandidateCommit": "7f5ef0976ed4e9785d2f2f8aad7c5d15906807ca",
+  "unityVersion": "6000.6.3f1",
+  "recordedUtc": "2026-10-10T03:43:07.524180+00:00",
+  "publicationReady": true,
+  "passed": 25,
+  "failed": 0,
+  "skipped": 0,
+  "examplesCompiled": true,
+  "exampleSource": "Tools~/Examples/AutomationExample.cs",
+  "commandmentsBaseline": {
+    "commit": "58d9fc76391f647f0ba481e426a2099138ab61d3",
+    "version": "0.56.1",
+    "changeFromAudit": "Explicit all-applicable-rules clarification; the eight requirement findings are unchanged."
+  },
+  "scope": "Describe AudioEmitter and SoundLibrary responsibilities at their public declarations, and complete affected method parameters and results. Authored identities and playback behavior are preserved.",
+  "validationDependencies": {
+    "inputSystem": "1.20.0",
+    "ugui": "2.6.0",
+    "testFramework": "1.8.0",
+    "odinInspector": "4.0.2.4",
+    "licensedAssetSourceFingerprints": {
+      "Sirenix": {
+        "files": 99,
+        "treeSha256": "8e644e4845688597ad3f2eb19f6707afad960fa7196b4059d0afd64f84ec4a40",
+        "source": "Copied exactly from existing private isolated fixture C:/gf/ai/t/Assets/Plugins/Sirenix"
+      },
+      "QFSW": {
+        "files": 587,
+        "treeSha256": "80b5eb444a2ab188f25e7fa5f72ecc6a4b864f9613a284140d432795244d18b2",
+        "source": "Copied exactly from existing private isolated fixture C:/gf/ai/t/Assets/Plugins/QFSW"
+      }
+    }
+  },
+  "runs": [
+    {
+      "kind": "Editor",
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0,
+      "resultFile": "Documentation~/Validation/Compliance/EditorResults.json",
+      "wholeRunResultFileSha256": "3c6ee32b2aec999dfa7c2a938c024b87c9c422c022f41dc089fef4f408b89e72"
+    }
+  ],
+  "conditionalChecks": [],
+  "unverified": [
+    "Physical keyboard/mouse and modal-input acceptance, alternate Editor skin and high-DPI acceptance were not performed. Native graphics-backed layout captures were inspected; no desktop control was used.",
+    "FMOD applicability is verified through injected package/vendor observations. Native FMOD playback and vendor runtime persistence were not changed or certified.",
+    "Optional UI Foundations and URP combinations, bootstrap-specific fixtures and real paid Codex requests were outside this correction. Conditional skips are retained with their actual reasons.",
+    "Live consumer adoption remains manual. BigBang dependency compliance remains exempt. This record closes eight demonstrated audit gaps and does not certify every Forge capability."
+  ],
+  "previousReleaseValidation": {
+    "schemaVersion": "1.0.0",
+    "packageId": "com.geurts.gameforge.audio",
+    "packageVersion": "0.9.0",
+    "unityVersion": "6000.6.3f1",
+    "sourceFingerprint": "f9fba58ded394cce98651e1c652014ca4e26b5190525e8ceab72a9604b7837f7",
+    "testedCandidateCommit": "5431ccb805c7010dc4300c9ed858348092ac0285",
+    "recordedUtc": "2026-10-07T07:33:17.154825+00:00",
+    "passed": 25,
+    "failed": 0,
+    "skipped": 0,
+    "examplesCompiled": true,
+    "exampleSource": "Tools~/Examples/AutomationExample.cs",
+    "scope": "Installed candidate Git packages; Editor source, owner operations, metadata and existing regression suites. Graphics-enabled hidden Unity batch fixture with separately installed licensed vendors.",
+    "resultFileSha256": "841d9e31fe50cea58500d8ce41e643207016d644288eb65551019e6ca75ce3fa",
+    "conditionalChecks": [],
+    "unverified": [
+      "Physical input and visual acceptance on the user desktop",
+      "Vendor devices, native backend playback and real player behavior",
+      "Unopened scenes and game-design content",
+      "Conditions explicitly skipped by the recorded fixture"
+    ]
+  },
+  "windowsPlayerValidation": "Documentation~/Validation/Compliance/WindowsPlayers.json",
+  "classification": "historical; superseded by the current release candidate"
+}

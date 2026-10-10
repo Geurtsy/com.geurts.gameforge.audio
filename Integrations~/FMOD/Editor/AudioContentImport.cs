@@ -16,6 +16,7 @@ namespace Geurts.GameForge.Audio.Editor
     /// <summary>Explicit native Unity asset import with stable GUIDs and stale-draft checks. Does not save scenes.</summary>
     public static class AudioContentImport
     {
+        /// <summary>Supplies the isolated draft validation workflow; it is not imported as ordinary package functionality.</summary>
         public sealed class Draft : IDisposable
         {
             internal string RecipePath, RecipeHash, IndexPath, IndexHash, RecordPath, RecordHash;
@@ -42,6 +43,8 @@ namespace Geurts.GameForge.Audio.Editor
             return full;
         }
         /// <summary>Verifies the complete Desktop bank set and hashes before preview or import; throws for stale or invalid content.</summary>
+        /// <param name="bankDirectory">Caller-supplied string input selecting the bank directory for this operation.</param>
+        /// <returns>The JObject result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static JObject VerifyBundle(string bankDirectory)
         {
             string full = Path.GetFullPath(bankDirectory);
@@ -63,6 +66,8 @@ namespace Geurts.GameForge.Audio.Editor
             return manifest;
         }
         /// <summary>Prepares an in-memory draft. Opening or cancelling the draft creates no assets.</summary>
+        /// <param name="recipePath">Caller-supplied string input selecting the recipe path for this operation.</param>
+        /// <returns>The Draft result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static Draft Prepare(string recipePath)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Authoring is unavailable in Play Mode.");
@@ -156,6 +161,8 @@ namespace Geurts.GameForge.Audio.Editor
             AssetDatabase.CreateFolder(parent, Path.GetFileName(path));
         }
         /// <summary>Applies only this draft's owned assets. Stale drafts reject before any mutation.</summary>
+        /// <param name="draft">Caller-supplied Draft input selecting the draft for this operation.</param>
+        /// <returns>The SoundDefinition result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static SoundDefinition Apply(Draft draft)
         {
             if (draft?.Recipe == null || EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Prepare a current draft in Edit Mode.");

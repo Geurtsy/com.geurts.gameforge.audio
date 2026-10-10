@@ -1,3 +1,7 @@
+## 0.2.3 — 2026-10-11
+
+Complete public API contracts and safe internal field naming. Playback behavior, authored native identities and vendor ownership remain unchanged.
+
 # Changelog
 
 ## 0.2.1

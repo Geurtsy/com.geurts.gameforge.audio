@@ -28,10 +28,13 @@ namespace Geurts.GameForge.Audio
         protected virtual string LegacyBackend => AudioBackends.UnityId;
         public string BackendId => string.IsNullOrEmpty(backendId) ? LegacyBackend : backendId;
         /// <summary>Sets an explicit selection without touching authored sound assignments. Editor callers must use Undo.</summary>
+        /// <param name="id">Stable identity selecting the requested owner, definition or authored route; existing saved identities are retained.</param>
         public void SelectBackend(string id) { if (id != AudioBackends.UnityId && id != AudioBackends.FmodId) throw new ArgumentException("Unknown Audio backend."); backendId = id; }
         /// <summary>Checks shared configuration without loading native content.</summary>
+        /// <returns>An actionable invalid-input reason, or an empty string/null for supported values as defined by this owner.</returns>
         public virtual string Validate() => ValidateShared();
         /// <summary>Checks shared configuration independently of the chosen backend.</summary>
+        /// <returns>An actionable invalid-input reason, or an empty string/null for supported values as defined by this owner.</returns>
         public string ValidateShared() => AudioSourceRules.First(AudioSourceRules.Project(this));
     }
 }

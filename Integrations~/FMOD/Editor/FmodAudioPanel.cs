@@ -51,7 +51,7 @@ namespace Geurts.GameForge.Audio.Editor
             get => EditorPrefs.GetString("Geurts.Audio.BankFolder." + Application.dataPath, LocalTool("bankDirectory"));
             set => EditorPrefs.SetString("Geurts.Audio.BankFolder." + Application.dataPath, value);
         }
-        private VisualElement rootVisualElement;
+        private VisualElement _rootVisualElement;
         private EditorWindow _owner;
         public string Id => AudioBackends.FmodId;
         public FmodAudioPanel()
@@ -59,21 +59,26 @@ namespace Geurts.GameForge.Audio.Editor
             AssemblyReloadEvents.beforeAssemblyReload += Dispose;
             EditorApplication.quitting += Dispose;
         }
+        /// <summary>Constructs the FMOD integration's hosted Editor panel while preserving its owned drafts and explicit controls.</summary>
+        /// <param name="parent">Caller-supplied VisualElement input selecting the parent for this operation.</param>
+        /// <param name="owner">Caller-supplied EditorWindow input selecting the owner for this operation.</param>
         public void Build(VisualElement parent, EditorWindow owner)
         {
             if (_disposed) return;
-            _refresh?.Pause(); rootVisualElement = parent; _owner = owner;
+            _refresh?.Pause(); _rootVisualElement = parent; _owner = owner;
             if (_content == null) CreateGUI();
             else { parent.Add(_content); _refresh = parent.schedule.Execute(Refresh).Every(100); Refresh(); }
         }
+        /// <summary>Attaches the parent Audio window's explicit operation controls without changing the selected backend.</summary>
+        /// <param name="parent">Caller-supplied VisualElement input selecting the parent for this operation.</param>
         public void AttachOperationControls(VisualElement parent) { if (!_disposed && _operations != null) parent.Add(_operations); }
         /// <summary>Builds the Audio workspace; authoring and audition actions remain explicitly user-triggered.</summary>
         public void CreateGUI()
         {
-            if (_disposed || rootVisualElement == null) return;
-            if (_content != null) { rootVisualElement.Add(_content); return; }
+            if (_disposed || _rootVisualElement == null) return;
+            if (_content != null) { _rootVisualElement.Add(_content); return; }
             _refresh?.Pause();
-            var root = rootVisualElement; root.Clear(); ForgeEditorTheme.ApplyToolkit(root);
+            var root = _rootVisualElement; root.Clear(); ForgeEditorTheme.ApplyToolkit(root);
             var scroll = new VisualElement { name = "audio-content" }; _content = scroll; root.Add(scroll);
             scroll.RegisterCallback<ChangeEvent<string>>(e => Invalidate());
             scroll.RegisterCallback<ChangeEvent<float>>(e => Invalidate());
@@ -285,6 +290,8 @@ namespace Geurts.GameForge.Audio.Editor
         }
         private void FeedbackChanged() => FindingsChanged?.Invoke();
         private void Invalidate() { if (_disposed) return; foreach (var validation in _validation) validation.Invalidate(); FindingsChanged?.Invoke(); }
+        /// <summary>Evaluates every selected FMOD authoring source using shared metadata rules; native readiness remains separate.</summary>
+        /// <returns>The IEnumerable&lt;ForgeAuthoringObjectResult&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring()
         {
             foreach (string title in new[] { "FMOD content setup", "Bank & scene setup", "Studio project & export", "FMOD Object Pooling", "FMOD sound library", "FMOD audition", "Create FMOD sound", "Build & import FMOD content" })
@@ -300,6 +307,7 @@ namespace Geurts.GameForge.Audio.Editor
             if (title == "FMOD Object Pooling" && _poolingReadFailure != null) yield return new ForgeAuthoringObjectResult(title, FORGE_AUTHORING_STATE.UNAVAILABLE, detail: _poolingReadFailure);
             yield return new ForgeAuthoringObjectResult(title, FORGE_AUTHORING_STATE.NOT_CHECKED, detail: title == "Build & import FMOD content" && _draft != null ? "Prepared import retained. Review its action result; applying remains explicit." : "Source feedback does not certify native banks, tools, scene binding, playback or listening. Run the relevant explicit action and runtime workflow.");
         }
+        /// <summary>Releases this owner&apos;s subscriptions, views and disposable resources; repeated cleanup retains unrelated state.</summary>
         public void Dispose()
         {
             if (_disposed) return; _disposed = true;

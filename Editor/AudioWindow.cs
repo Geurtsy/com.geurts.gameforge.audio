@@ -19,6 +19,8 @@ namespace Geurts.GameForge.Audio.Editor
     {
         string Id { get; }
         /// <summary>Builds a read-only initial panel; actions must be explicit.</summary>
+        /// <param name="parent">Caller-supplied VisualElement input selecting the parent for this operation.</param>
+        /// <param name="owner">Caller-supplied EditorWindow input selecting the owner for this operation.</param>
         void Build(VisualElement parent, EditorWindow owner);
     }
     /// <summary>Optional retained authoring presentation; legacy panel implementations keep their existing lifecycle.</summary>
@@ -27,8 +29,10 @@ namespace Geurts.GameForge.Audio.Editor
         /// <summary>Invalidates owner feedback after relevant source, draft or operation changes.</summary>
         event Action FindingsChanged;
         /// <summary>Returns read-only source/context findings without factories, native initialization or effects.</summary>
+        /// <returns>The IEnumerable&lt;ForgeAuthoringObjectResult&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring();
         /// <summary>Attaches only this panel's required operation/cancel/results outside the owner's form scroll.</summary>
+        /// <param name="parent">Caller-supplied VisualElement input selecting the parent for this operation.</param>
         void AttachOperationControls(VisualElement parent);
     }
     /// <summary>Shared setup, backend selection and actual owned volume inspection.</summary>

@@ -18,6 +18,7 @@ public sealed class AudioBackendPlayTests
     }
 #endif
     /// <summary>Requires every production-service ownership observation to complete successfully.</summary>
+    /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
     [UnityTest]
     public IEnumerator SelectedBackendsOwnAndCleanTheirPlayback()
     {
@@ -44,5 +45,6 @@ public sealed class AudioBackendPlayTests
     }
 #endif
     /// <summary>Always releases the isolated Play session.</summary>
+    /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
     [UnityTearDown] public IEnumerator Cleanup() { if (UnityEditor.EditorApplication.isPlaying) yield return new ExitPlayMode(); }
 }

@@ -15,6 +15,7 @@ namespace Geurts.GameForge.Audio.Editor
         private static BrickSettingsStore Store => new BrickSettingsStore(Path.GetFullPath(Path.Combine(Application.dataPath, "../ProjectSettings/GeurtsGameForge")));
         private static JObject Payload() => JObject.Parse(Store.Read(AudioBrick.PackageId).json, new JsonLoadSettings { DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error });
         /// <summary>Reads a snapshot of shared defaults without writing files; absent values inherit ordinary package defaults.</summary>
+        /// <returns>The JObject result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static JObject Read()
         {
             var value = Payload()["audioDefaults"];
@@ -22,6 +23,10 @@ namespace Geurts.GameForge.Audio.Editor
             return (JObject)(value?.DeepClone() ?? new JObject());
         }
         /// <summary>Existing Save admission inspected without writing, replacing snapshots or repairing data.</summary>
+        /// <param name="expected">Caller-supplied JObject input selecting the expected for this operation.</param>
+        /// <param name="volumes">Caller-supplied float[] input selecting the volumes for this operation.</param>
+        /// <param name="muted">Caller-supplied bool[] input selecting the muted for this operation.</param>
+        /// <returns>An actionable invalid-input reason, or an empty string/null for supported values as defined by this owner.</returns>
         public static string ValidateSave(JObject expected, float[] volumes, bool[] muted)
         {
             if (expected == null || volumes == null || muted == null || volumes.Length != 6 || muted.Length != 6) return "Six explicit category defaults are required.";
@@ -33,6 +38,7 @@ namespace Geurts.GameForge.Audio.Editor
         }
         private static bool ValidVolumes(float[] volumes) { foreach (float value in volumes) if (!AudioValidation.Finite(value) || value < 0 || value > 1) return false; return true; }
         /// <summary>Reads the explicit optional pooling setup without writing or initialising FMOD.</summary>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public static bool ReadFmodPoolingEnabled()
         {
             var value = Payload()["fmodObjectPoolingEnabled"];
@@ -40,6 +46,7 @@ namespace Geurts.GameForge.Audio.Editor
             return value != null && (bool)value;
         }
         /// <summary>Changes only the owned setup flag for the next Audio start, preserving other defaults and the current enabled state.</summary>
+        /// <param name="enabled">Requested enabled preference; provider startup and cleanup retain the owning lifecycle checks.</param>
         public static void SetFmodPoolingEnabled(bool enabled)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Pooling setup is edited only in Edit Mode.");
@@ -51,6 +58,9 @@ namespace Geurts.GameForge.Audio.Editor
             Store.SaveJson(AudioBrick.PackageId, payload.ToString(Formatting.None));
         }
         /// <summary>Replaces only six owned default volume/mute fields if their snapshot is still current, preserving foreign data.</summary>
+        /// <param name="expected">Caller-supplied JObject input selecting the expected for this operation.</param>
+        /// <param name="volumes">Caller-supplied float[] input selecting the volumes for this operation.</param>
+        /// <param name="muted">Caller-supplied bool[] input selecting the muted for this operation.</param>
         public static void Save(JObject expected, float[] volumes, bool[] muted)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Shared defaults are edited only in Edit Mode.");

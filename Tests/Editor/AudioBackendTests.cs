@@ -15,6 +15,7 @@ namespace Geurts.GameForge.Audio.Tests
     public sealed class AudioBackendTests
     {
         /// <summary>Inspecting both integration workflows retains configuration, content, scenes and silent playback.</summary>
+        /// <param name="fmodSelected">Caller-supplied bool input selecting the fmod selected for this operation.</param>
         [TestCase(false), TestCase(true), Category("AudioHeadless")]
         public void IntegrationSectionsAreReadOnlyAndKeepTheSelectedBackend(bool fmodSelected)
         {

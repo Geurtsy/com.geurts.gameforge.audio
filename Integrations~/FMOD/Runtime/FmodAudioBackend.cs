@@ -19,6 +19,7 @@ namespace Geurts.GameForge.Audio
     {
         public string Id => AudioBackends.FmodId;
         /// <summary>Creates an inert FMOD backend; only the selected service initializes it.</summary>
+        /// <returns>The IAudioBackend result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public IAudioBackend Create() => new FmodAudioBackend();
     }
     internal static class FmodNative
@@ -41,10 +42,18 @@ namespace Geurts.GameForge.Audio
         public string Id => AudioBackends.FmodId;
         public int BankCount => _banks?.Count ?? 0;
         public bool ListenerReady => _listener && _listener.isActiveAndEnabled && StudioListener.ListenerCount == 1;
+        /// <summary>Resolves the authored FMOD listener binding without substituting a Unity Audio listener.</summary>
+        /// <param name="preferred">Caller-supplied Component input selecting the preferred for this operation.</param>
+        /// <param name="additional">Caller-supplied Component[] input selecting the additional for this operation.</param>
+        /// <returns>The Component result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public Component ResolveListener(Component preferred, Component[] additional) => preferred as StudioListener ?? additional?.OfType<StudioListener>().FirstOrDefault();
         public string Limitations => "FMOD requires licensed Unity integration 2.03.14 and authored Studio banks/events/VCAs. AudioClips are separate assignments. The vendor RuntimeManager uses DontDestroyOnLoad internally; Audio does not create, patch or dispose that shared vendor lifetime. Snapshot readback excludes downstream snapshot modulation.";
         internal static AudioProjectDefinition Configuration(AudioProjectConfiguration configuration) => configuration as AudioProjectDefinition ?? configuration.BackendConfigurations.OfType<AudioProjectDefinition>().FirstOrDefault();
         internal static SoundDefinition Assignment(AudioSoundDefinition sound) => sound as SoundDefinition ?? sound.BackendAssignments.OfType<SoundDefinition>().FirstOrDefault();
+        /// <summary>Checks the selected owner&apos;s inputs and reports unsupported configuration before dependent work proceeds.</summary>
+        /// <param name="configuration">Caller-supplied AudioProjectConfiguration input selecting the configuration for this operation.</param>
+        /// <param name="listener">Caller-supplied Component input selecting the listener for this operation.</param>
+        /// <returns>An actionable invalid-input reason, or an empty string/null for supported values as defined by this owner.</returns>
         public string Validate(AudioProjectConfiguration configuration, Component listener)
         {
             if (FMOD.VERSION.number != 0x00020314) return "This Audio FMOD release is validated with FMOD for Unity 2.03.14. Preserve your vendor/content and select a matching integration release before opting in.";
@@ -62,6 +71,12 @@ namespace Geurts.GameForge.Audio
             }
             return null;
         }
+        /// <summary>Initializes this backend from its validated authored project through the owned Audio lifecycle; native failures propagate.</summary>
+        /// <param name="configuration">Caller-supplied AudioProjectConfiguration input selecting the configuration for this operation.</param>
+        /// <param name="listener">Caller-supplied Component input selecting the listener for this operation.</param>
+        /// <param name="root">Explicit ownership root used to contain this operation&apos;s filesystem access.</param>
+        /// <param name="cancellation">Caller-owned cancellation token; already completed changes retain their documented ownership.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public async Task Initialize(AudioProjectConfiguration configuration, Component listener, Transform root, CancellationToken cancellation)
         {
             cancellation.ThrowIfCancellationRequested();
@@ -83,11 +98,25 @@ namespace Geurts.GameForge.Audio
                 _acquiredMixers |= 1 << index;
             }
         }
+        /// <summary>Prepares the selected authored FMOD event through the backend's validated metadata and bank boundary.</summary>
+        /// <param name="sound">Caller-supplied AudioSoundDefinition input selecting the sound for this operation.</param>
+        /// <param name="cancellation">Caller-owned cancellation token; already completed changes retain their documented ownership.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public async Task<IDisposable> PrepareSound(AudioSoundDefinition sound, CancellationToken cancellation)
         { var assignment = Assignment(sound); if (!assignment) throw new InvalidOperationException("Missing separate FMOD assignment."); return await AcquireBankGroupAsync(assignment.BankGroup, cancellation); }
         /// <summary>Acquires an explicit FMOD preparation lease; dispose it after the owning work finishes.</summary>
+        /// <param name="group">Caller-supplied AudioBankGroup input selecting the group for this operation.</param>
+        /// <param name="cancellation">Caller-owned cancellation token; already completed changes retain their documented ownership.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public Task<AudioBankLease> AcquireBankGroupAsync(AudioBankGroup group, CancellationToken cancellation = default)
         { if (_banks == null) throw new InvalidOperationException("FMOD is not initialized."); return _banks.Acquire(group, _project.PreparationTimeout, cancellation); }
+        /// <summary>Starts the selected FMOD sound through its prepared backend and returns the owned playback handle.</summary>
+        /// <param name="sound">Caller-supplied AudioSoundDefinition input selecting the sound for this operation.</param>
+        /// <param name="request">Explicit selected inputs and arguments for this operation; no implicit project-wide scope is added.</param>
+        /// <param name="gain">Caller-supplied float input selecting the gain for this operation.</param>
+        /// <param name="paused">Caller-supplied bool input selecting the paused for this operation.</param>
+        /// <param name="voice">Caller-supplied IAudioVoice input selecting the voice for this operation.</param>
+        /// <returns>The ForgeAudioResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgeAudioResult Play(AudioSoundDefinition sound, AudioPlayRequest request, float gain, bool paused, out IAudioVoice voice)
         {
             voice = null; var assignment = Assignment(sound);
@@ -119,8 +148,19 @@ namespace Geurts.GameForge.Audio
             try { if (instance.isValid()) { RuntimeManager.DetachInstanceFromGameObject(instance); var stop = instance.stop(STOP_MODE.IMMEDIATE); var release = instance.release(); if (stop != FMOD.RESULT.OK || release != FMOD.RESULT.OK) throw new InvalidOperationException("FMOD voice cleanup: " + stop + "/" + release); } }
             finally { lease?.Dispose(); }
         }
+        /// <summary>Reads the current configured FMOD category gain through its native VCA handle.</summary>
+        /// <param name="category">Caller-supplied FORGE_AUDIO_CATEGORY input selecting the category for this operation.</param>
+        /// <param name="value">The float value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
+        /// <returns>The ForgeAudioResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgeAudioResult ReadVolume(FORGE_AUDIO_CATEGORY category, out float value) => FmodNative.Result(_mixers[(int)category].getVolume(out value));
+        /// <summary>Applies the validated category gain through its configured native FMOD VCA handle.</summary>
+        /// <param name="category">Caller-supplied FORGE_AUDIO_CATEGORY input selecting the category for this operation.</param>
+        /// <param name="value">The float value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
+        /// <returns>The ForgeAudioResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgeAudioResult SetVolume(FORGE_AUDIO_CATEGORY category, float value) => FmodNative.Result(_mixers[(int)category].setVolume(value));
+        /// <summary>Checks that the selected snapshot is compatible with the configured FMOD project before playback.</summary>
+        /// <param name="sound">Caller-supplied AudioSoundDefinition input selecting the sound for this operation.</param>
+        /// <returns>The ForgeAudioResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgeAudioResult ValidateSnapshot(AudioSoundDefinition sound)
         {
             var assignment = Assignment(sound); if (!assignment || !sound.Loop || sound.Spatial) return new ForgeAudioResult(FORGE_AUDIO_STATUS.INVALID_CONFIGURATION, "Select an authored 2D FMOD snapshot.");
@@ -128,6 +168,9 @@ namespace Geurts.GameForge.Audio
             var result = RuntimeManager.GetEventDescription(assignment.Event).isSnapshot(out bool snapshot);
             return result != FMOD.RESULT.OK ? FmodNative.Result(result) : new ForgeAudioResult(snapshot ? FORGE_AUDIO_STATUS.ACCEPTED : FORGE_AUDIO_STATUS.INVALID_CONFIGURATION, snapshot ? null : "This FMOD event is not a snapshot.");
         }
+        /// <summary>Writes a validated value to the explicitly selected global FMOD parameter through the native backend.</summary>
+        /// <param name="value">The AudioParameterValue value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
+        /// <returns>The ForgeAudioResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgeAudioResult SetGlobalParameter(AudioParameterValue value)
         {
             var system = RuntimeManager.StudioSystem;
@@ -141,9 +184,14 @@ namespace Geurts.GameForge.Audio
             if (!AudioValidation.Finite(value.Value) || (parameter.flags & PARAMETER_FLAGS.LABELED) != 0 || value.Value < parameter.minimum || value.Value > parameter.maximum || ((parameter.flags & PARAMETER_FLAGS.DISCRETE) != 0 && value.Value != Mathf.Round(value.Value))) return new ForgeAudioResult(FORGE_AUDIO_STATUS.INVALID_PARAMETER);
             return FmodNative.Result(system.setParameterByName(value.Name, value.Value));
         }
+        /// <summary>Returns the backend's current state and supported readiness detail without performing another initialization.</summary>
+        /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public string Describe() => "Owned FMOD banks: " + BankCount + ". Startup groups: " + (_project ? string.Join(", ", _project.StartupGroups.Select(group => group.Id)) : "unconfigured");
         /// <summary>Describes the selected group's current owned interests without acquiring resources.</summary>
+        /// <param name="group">Caller-supplied AudioBankGroup input selecting the group for this operation.</param>
+        /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public string DescribeBankGroup(AudioBankGroup group) => _banks?.Describe(group) ?? "FMOD is unconfigured.";
+        /// <summary>Releases this owner&apos;s subscriptions, views and disposable resources; repeated cleanup retains unrelated state.</summary>
         public void Dispose()
         {
             bool ownedNativeContent = _banks != null;
@@ -169,9 +217,16 @@ namespace Geurts.GameForge.Audio
     public static class FmodAudioExtensions
     {
         /// <summary>Acquires an explicit native bank lease from the selected FMOD backend.</summary>
+        /// <param name="service">Existing registered service used by this view; creating the view does not enable its owner.</param>
+        /// <param name="group">Caller-supplied AudioBankGroup input selecting the group for this operation.</param>
+        /// <param name="cancellation">Caller-owned cancellation token; already completed changes retain their documented ownership.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public static Task<AudioBankLease> AcquireBankGroupAsync(this AudioService service, AudioBankGroup group, CancellationToken cancellation = default)
         { service.CheckThread(); if (!(service.Backend is FmodAudioBackend backend)) throw new InvalidOperationException("Select and prepare FMOD before acquiring native banks."); return backend.AcquireBankGroupAsync(group, cancellation); }
         /// <summary>Describes native bank interests without changing playback.</summary>
+        /// <param name="service">Existing registered service used by this view; creating the view does not enable its owner.</param>
+        /// <param name="group">Caller-supplied AudioBankGroup input selecting the group for this operation.</param>
+        /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static string DescribeBankGroup(this AudioService service, AudioBankGroup group) => service.Backend is FmodAudioBackend backend ? backend.DescribeBankGroup(group) : "FMOD is not selected.";
     }
 }
