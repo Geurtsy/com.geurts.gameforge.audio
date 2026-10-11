@@ -2,22 +2,25 @@
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.audio",
   "packageVersion": "0.9.3",
-  "sourceFingerprint": "ed7a53c71166b7dd32d8d8fb4738974670fd0edaae8c4659823963abb968348f",
-  "testedCandidateCommit": "6c0ca30a0384bbcbcf8e60f4d42b7a37398eeec4",
+  "sourceFingerprint": "839c24a19ae25d74d8616af916691c558d2e4b4b6a7eb1372feff02dd8ae5ec5",
+  "testedCandidateCommit": "76f28f81453bdbad478c3f6749a0756802dde2ae",
   "unityVersion": "6000.6.3f1",
-  "recordedUtc": "2026-10-10T23:14:12.382771+00:00",
-  "publicationReady": false,
-  "passed": 25,
+  "recordedUtc": "2026-10-11T00:24:28.605804+00:00",
+  "publicationReady": true,
+  "passed": 26,
   "failed": 0,
   "skipped": 0,
-  "examplesCompiled": false,
+  "examplesCompiled": true,
   "exampleSource": "Tools~/Examples/AutomationExample.cs",
   "commandmentsBaseline": {
-    "version": "0.59.0",
-    "commit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
-    "repository": "https://github.com/Geurtsy/GeurtsGameForge_Commandments.git"
+    "version": "0.59.1",
+    "commit": "1501f4644f1d750c7dd8ce7422163de648ee4d7d",
+    "repository": "https://github.com/Geurtsy/GeurtsGameForge_Commandments.git",
+    "originalAuditVersion": "0.59.0",
+    "originalAuditCommit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
+    "changeReview": "Reviewed the complete upstream delta. Brick Contract 1.22.1 adds catalogue-only installation routing and release-matched practical recipes. Published upstream recipes and executable tests were preserved, declared, compiled and re-exercised in this combined delivery; the original seventeen findings and corrections remain applicable. Other selected subject rules are unchanged."
   },
-  "scope": "Pending fresh validation after preserving upstream integration recipes and selecting unoccupied releases.",
+  "scope": "Demonstrated compliance corrections only; source-matched Editor/Play checks and separately scoped native evidence. Counts are actual successful executions across the named runs, including repeated independent/bootstrap checks.",
   "findings": [
     {
       "id": "GF-R3-001",
@@ -110,10 +113,10 @@
   "runs": [
     {
       "kind": "full",
-      "passed": 25,
+      "passed": 26,
       "failed": 0,
       "skipped": 0,
-      "wholeRunResultSha256": "1bcc013974f88ebbe44fb29ed39a1a4baa06965e0ff39a02acef115ef4ebecbd",
+      "wholeRunResultSha256": "b93de884c9d244b97b39ff0dfea134ef7cb3b1b168ca7910d8f7ff8bcebeba69",
       "resultFile": "Documentation~/Validation/Compliance17/fullResults.json"
     }
   ],
@@ -127,6 +130,24 @@
   ],
   "historicalEvidence": "Earlier evidence remains under Documentation~/History and is not used as validation for this release.",
   "bigBangDependencyExempt": false,
+  "exampleSources": [
+    "Tools~/Examples/AutomationExample.cs",
+    "Tools~/Examples/GameIntegrationRecipe.cs"
+  ],
+  "integrationRecipes": [
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "testSource": "Tools~/Examples/GameIntegrationRecipeTests.cs",
+      "compiled": true,
+      "failed": 0,
+      "skipped": 0,
+      "passedTests": [
+        "Geurts.GameForge.Examples.Tests.AudioIntegrationRecipeTests.BuiltInVoiceOwnsOnlyItsHandle"
+      ],
+      "testedCandidateCommit": "76f28f81453bdbad478c3f6749a0756802dde2ae",
+      "scope": "Copied declared source and tests exactly into the isolated real-dependency Editor fixture; complete declared workflows passed. Native, interactive and device limits remain separate."
+    }
+  ],
   "windowsPlayerValidation": "Documentation~/Validation/Compliance17/WindowsPlayers.json",
   "visualEvidence": [
     {
@@ -152,6 +173,6 @@
   ],
   "optionalFmodEvidence": "Integrations~/FMOD/Documentation~/ComplianceValidation.json",
   "optionalFmodFinalFoundationRecheck": "Documentation~/Validation/Compliance17/FmodFinalFoundationResults.json",
-  "ordinalSourceTreeSha256": "ed7a53c71166b7dd32d8d8fb4738974670fd0edaae8c4659823963abb968348f",
+  "ordinalSourceTreeSha256": "839c24a19ae25d74d8616af916691c558d2e4b4b6a7eb1372feff02dd8ae5ec5",
   "sourceFingerprintAlgorithm": "The owning Validate-Release.ps1 algorithm; independent ordinal source hashes additionally match the Git-resolved fixture byte for byte after newline normalization."
 }

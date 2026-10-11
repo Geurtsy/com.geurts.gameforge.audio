@@ -2,12 +2,12 @@
   "passed": 34,
   "failed": 0,
   "skipped": 0,
-  "resultFileSha256": "b7ef5930de9dd2ea0dd7c99d5eb2a8bd5b3bec17f419f570bbf9c0d56b07b35c",
-  "startUtc": "2026-10-10 23:07:57Z",
-  "endUtc": "2026-10-10 23:07:58Z",
-  "audioParentCommit": "6c0ca30a0384bbcbcf8e60f4d42b7a37398eeec4",
-  "godCommit": "392c0b1f6a93a9636ffda4bf41de78f2eef246d7",
-  "adapterSourceFingerprint": "b3312d1670e969349e2adf845b1ce4586d9039963d57d1ea64499e338be094c9",
+  "resultFileSha256": "4cd557d83e568c7cc1b22fc6be93a300c23067b215b89a824418e22b7c187762",
+  "startUtc": "2026-10-10 23:55:27Z",
+  "endUtc": "2026-10-10 23:55:28Z",
+  "audioParentCommit": "76f28f81453bdbad478c3f6749a0756802dde2ae",
+  "godCommit": "98052ff61d7bb7bcee0406e95be1b558e4365f0d",
+  "adapterSourceFingerprint": "875a62c6ca705521ba76d78a8265c1a99ffaab93ea3a014e7aef6eb66b46248c",
   "scope": "Real licensed FMOD 2.03.14 compilation, native NOSOUND_NRT VCA behavior and controlled optional integration workflows. Unmodified vendor source, synthetic banks and preserved legacy prefab identity; audible/device and vendor RuntimeManager persistence remain unverified.",
   "cases": [
     {
