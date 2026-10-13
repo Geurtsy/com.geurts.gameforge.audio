@@ -79,7 +79,7 @@ namespace Geurts.GameForge.Audio.Editor
             var navigation = new VisualElement { name = "audio_tabs" }; navigation.style.flexDirection = FlexDirection.Row; navigation.style.flexWrap = Wrap.Wrap; navigation.style.flexShrink = 0; root.Add(navigation);
             for (int i = 0; i < 3; i++)
             {
-                int selected = i; var button = new Button(() => { _activeTab = selected; SessionState.SetInt("Geurts.Audio.WorkflowTab", selected); RefreshTabs(); }); button.style.flexGrow = 1; button.style.minWidth = 100; button.style.whiteSpace = WhiteSpace.Normal; button.name = "audio_tab_" + i;
+                int selected = i; var button = new Button(() => { _activeTab = selected; SessionState.SetInt("Geurts.Audio.WorkflowTab", selected); RefreshTabs(); }); button.style.flexGrow = 1; button.style.minWidth = 136; button.style.whiteSpace = WhiteSpace.Normal; button.name = "audio_tab_" + i;
                 button.style.minHeight = 36; button.style.paddingLeft = 36;
                 var icon = new Image(); icon.style.position = Position.Absolute; icon.style.left = 8; icon.style.top = 8; icon.style.width = 20; icon.style.height = 20; button.Add(icon); _tabs[i] = button; _tabIcons[i] = icon; navigation.Add(button);
             }
