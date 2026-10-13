@@ -96,3 +96,5 @@ The header keeps its natural height; the longer integration introduction scrolls
 <!-- GEURTS-RELEASE-CONTEXT:END -->
 
 Use [practical game integration](Documentation~/GameIntegration.md) for setup, use, failure handling and cleanup.
+
+[Steam preparation and validation](Documentation~/SteamReadiness.md) records current source-bound checks and the remaining game/account boundary.

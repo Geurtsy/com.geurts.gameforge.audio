@@ -1,0 +1,234 @@
+[
+  {
+    "recordedUtc": "2026-10-13T00:31:55.7792731Z",
+    "fixture": "C:\\Dev\\SR",
+    "scope": "Exact resolved Git commit, normalized C#/assembly/style source and literal declared example/test copies. Documentation-only acceptance commits preserve these tested sources.",
+    "success": true,
+    "owners": [
+      {
+        "packageId": "com.geurts.gameforge.angels",
+        "version": "0.9.6",
+        "testedCandidateCommit": "7c264ff2f5c24e27d41ce8b91562c2e7c051a8c7",
+        "origin": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git",
+        "implementationFiles": 60,
+        "exampleFiles": 3,
+        "identical": true
+      },
+      {
+        "packageId": "com.geurts.gameforge.audio",
+        "version": "0.9.4",
+        "testedCandidateCommit": "9b795d3cfa3be48b188dd26200deefdcf39cfdc8",
+        "origin": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git",
+        "implementationFiles": 77,
+        "exampleFiles": 3,
+        "identical": true
+      },
+      {
+        "packageId": "com.geurts.gameforge.bigbang",
+        "version": "0.8.8",
+        "testedCandidateCommit": "5bcbdf7bc0e7d110082e3bd7bbeedaa2c3d8e0d9",
+        "origin": "https://github.com/Geurtsy/GeurtsGameForgeBigBang.git",
+        "implementationFiles": 35,
+        "exampleFiles": 1,
+        "identical": true
+      },
+      {
+        "packageId": "com.geurts.gameforge.documentation",
+        "version": "0.15.3",
+        "testedCandidateCommit": "0b003200424af7498fde5e1e98738d80ab20ebbe",
+        "origin": "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git",
+        "implementationFiles": 8,
+        "exampleFiles": 1,
+        "identical": true
+      },
+      {
+        "packageId": "com.geurts.gameforge.diagnostics",
+        "version": "0.11.2",
+        "testedCandidateCommit": "6ea3934c3b95f6c6a5dfe7df721e89292d71bd7f",
+        "origin": "https://github.com/Geurtsy/com.geurts.gameforge.diagnostics.git",
+        "implementationFiles": 60,
+        "exampleFiles": 3,
+        "identical": true
+      },
+      {
+        "packageId": "com.geurts.gameforge.god",
+        "version": "0.39.3",
+        "testedCandidateCommit": "5e1c38f0be577c68bb4e49b0e872440d5015ac81",
+        "origin": "https://github.com/Geurtsy/com.geurts.gameforge.god.git",
+        "implementationFiles": 155,
+        "exampleFiles": 3,
+        "identical": true
+      },
+      {
+        "packageId": "com.geurts.gameforge.objectpooling",
+        "version": "0.8.2",
+        "testedCandidateCommit": "1aba149fc7687d9976c4cfd7d18221e0d888b4b4",
+        "origin": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git",
+        "implementationFiles": 39,
+        "exampleFiles": 3,
+        "identical": true
+      },
+      {
+        "packageId": "com.geurts.gameforge.saveload",
+        "version": "0.4.0",
+        "testedCandidateCommit": "ad835c23eb5684d83f26ab2c0dcfd3648b762103",
+        "origin": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git",
+        "implementationFiles": 21,
+        "exampleFiles": 2,
+        "identical": true
+      },
+      {
+        "packageId": "com.geurts.gameforge.sceneloading",
+        "version": "0.7.2",
+        "testedCandidateCommit": "c53cbe5d69675ed39da027f5364c2c0da460ca7a",
+        "origin": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git",
+        "implementationFiles": 49,
+        "exampleFiles": 3,
+        "identical": true
+      },
+      {
+        "packageId": "com.geurts.gameforge.settings",
+        "version": "0.7.3",
+        "testedCandidateCommit": "243fb080d77761aba93d9b0aeb1f8c7a8c4569b4",
+        "origin": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git",
+        "implementationFiles": 95,
+        "exampleFiles": 3,
+        "identical": true
+      },
+      {
+        "packageId": "com.geurts.gameforge.steam",
+        "version": "0.3.0",
+        "testedCandidateCommit": "df6e482690631f580cc40e26fc3b194b59fc5216",
+        "origin": "https://github.com/Geurtsy/com.geurts.gameforge.steam.git",
+        "implementationFiles": 35,
+        "exampleFiles": 3,
+        "identical": true
+      },
+      {
+        "packageId": "com.geurts.gameforge.userinterface",
+        "version": "0.13.2",
+        "testedCandidateCommit": "f05d5bed388e7ca61bd0cadbbfd578aaf09ca09d",
+        "origin": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git",
+        "implementationFiles": 89,
+        "exampleFiles": 3,
+        "identical": true
+      }
+    ]
+  },
+  {
+    "recordedUtc": "2026-10-13T00:37:45.5776761Z",
+    "fixture": "C:\\Dev\\SRP",
+    "scope": "Exact resolved Git commit, normalized C#/assembly/style source and literal declared example/test copies. Documentation-only acceptance commits preserve these tested sources.",
+    "success": true,
+    "owners": [
+      {
+        "packageId": "com.geurts.gameforge.angels",
+        "version": "0.9.6",
+        "testedCandidateCommit": "7c264ff2f5c24e27d41ce8b91562c2e7c051a8c7",
+        "origin": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git",
+        "implementationFiles": 60,
+        "exampleFiles": 3,
+        "identical": true
+      },
+      {
+        "packageId": "com.geurts.gameforge.audio",
+        "version": "0.9.4",
+        "testedCandidateCommit": "9b795d3cfa3be48b188dd26200deefdcf39cfdc8",
+        "origin": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git",
+        "implementationFiles": 77,
+        "exampleFiles": 3,
+        "identical": true
+      },
+      {
+        "packageId": "com.geurts.gameforge.bigbang",
+        "version": "0.8.8",
+        "testedCandidateCommit": "5bcbdf7bc0e7d110082e3bd7bbeedaa2c3d8e0d9",
+        "origin": "https://github.com/Geurtsy/GeurtsGameForgeBigBang.git",
+        "implementationFiles": 35,
+        "exampleFiles": 1,
+        "identical": true
+      },
+      {
+        "packageId": "com.geurts.gameforge.documentation",
+        "version": "0.15.3",
+        "testedCandidateCommit": "0b003200424af7498fde5e1e98738d80ab20ebbe",
+        "origin": "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git",
+        "implementationFiles": 8,
+        "exampleFiles": 1,
+        "identical": true
+      },
+      {
+        "packageId": "com.geurts.gameforge.diagnostics",
+        "version": "0.11.2",
+        "testedCandidateCommit": "6ea3934c3b95f6c6a5dfe7df721e89292d71bd7f",
+        "origin": "https://github.com/Geurtsy/com.geurts.gameforge.diagnostics.git",
+        "implementationFiles": 60,
+        "exampleFiles": 3,
+        "identical": true
+      },
+      {
+        "packageId": "com.geurts.gameforge.god",
+        "version": "0.39.3",
+        "testedCandidateCommit": "5e1c38f0be577c68bb4e49b0e872440d5015ac81",
+        "origin": "https://github.com/Geurtsy/com.geurts.gameforge.god.git",
+        "implementationFiles": 155,
+        "exampleFiles": 3,
+        "identical": true
+      },
+      {
+        "packageId": "com.geurts.gameforge.objectpooling",
+        "version": "0.8.2",
+        "testedCandidateCommit": "1aba149fc7687d9976c4cfd7d18221e0d888b4b4",
+        "origin": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git",
+        "implementationFiles": 39,
+        "exampleFiles": 3,
+        "identical": true
+      },
+      {
+        "packageId": "com.geurts.gameforge.saveload",
+        "version": "0.4.0",
+        "testedCandidateCommit": "ad835c23eb5684d83f26ab2c0dcfd3648b762103",
+        "origin": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git",
+        "implementationFiles": 21,
+        "exampleFiles": 2,
+        "identical": true
+      },
+      {
+        "packageId": "com.geurts.gameforge.sceneloading",
+        "version": "0.7.2",
+        "testedCandidateCommit": "c53cbe5d69675ed39da027f5364c2c0da460ca7a",
+        "origin": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git",
+        "implementationFiles": 49,
+        "exampleFiles": 3,
+        "identical": true
+      },
+      {
+        "packageId": "com.geurts.gameforge.settings",
+        "version": "0.7.3",
+        "testedCandidateCommit": "243fb080d77761aba93d9b0aeb1f8c7a8c4569b4",
+        "origin": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git",
+        "implementationFiles": 95,
+        "exampleFiles": 3,
+        "identical": true
+      },
+      {
+        "packageId": "com.geurts.gameforge.steam",
+        "version": "0.3.0",
+        "testedCandidateCommit": "df6e482690631f580cc40e26fc3b194b59fc5216",
+        "origin": "https://github.com/Geurtsy/com.geurts.gameforge.steam.git",
+        "implementationFiles": 35,
+        "exampleFiles": 3,
+        "identical": true
+      },
+      {
+        "packageId": "com.geurts.gameforge.userinterface",
+        "version": "0.13.2",
+        "testedCandidateCommit": "f05d5bed388e7ca61bd0cadbbfd578aaf09ca09d",
+        "origin": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git",
+        "implementationFiles": 89,
+        "exampleFiles": 3,
+        "identical": true
+      }
+    ]
+  }
+]

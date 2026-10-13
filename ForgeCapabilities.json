@@ -122,7 +122,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "Candidate source and existing owner tests; final source-bound Windows/Editor evidence is required before publication.",
+    "scope": "Source-bound owning Editor/recipe checks and shared Windows x64 High-stripped Mono/IL2CPP lifecycle/persistence acceptance on Unity 6000.6.3f1 and 6000.6.5f1. Full account/device/native acceptance retains explicit limits.",
     "unverified": [
       "Interactive desktop and physical input acceptance.",
       "Declared runtime features have not been exercised by merely capturing a report."
