@@ -83,7 +83,7 @@ namespace Geurts.GameForge.Audio.Editor
                 button.style.minHeight = 36; button.style.paddingLeft = 36;
                 var icon = new Image(); icon.style.position = Position.Absolute; icon.style.left = 8; icon.style.top = 8; icon.style.width = 20; icon.style.height = 20; button.Add(icon); _tabs[i] = button; _tabIcons[i] = icon; navigation.Add(button);
             }
-            var scroll = new ScrollView { name = "audio_content" }; scroll.style.flexGrow = 1; scroll.style.minHeight = 0; root.Add(scroll);
+            var scroll = new ScrollView { name = "audio_content" }; scroll.style.flexGrow = 1; scroll.style.minHeight = 48; root.Add(scroll);
             _editState = Text(scroll, string.Empty, "audio_edit_state");
             _editable = new VisualElement(); scroll.Add(_editable);
             _setupView = new VisualElement { name = "audio_setup_workflow" }; _editable.Add(_setupView);
@@ -175,10 +175,10 @@ namespace Geurts.GameForge.Audio.Editor
             }
             _playerSave = Button(_runtimeView, "Save player mix", () => Require(AudioService.Current.Preferences.Flush()));
             Button(player, "Inspect owned playback", () => _result.text = AudioService.Current?.DescribeActive() ?? "Audio is unavailable.");
-            // Bound the independent action area so optional FMOD controls cannot squeeze the header or form to zero.
+            // Preserve a readable form row and let the independent action area scroll within its remaining height.
             // Actions/results stay outside the form scroll and every collapsed authoring section.
             var actions = new ScrollView(ScrollViewMode.Vertical) { name = "audio_actions" };
-            actions.style.flexShrink = 0; actions.style.maxHeight = Length.Percent(35); root.Add(actions);
+            actions.style.flexShrink = 1; actions.style.minHeight = 48; actions.style.maxHeight = Length.Percent(35); root.Add(actions);
             var god = new Button(BrickManagerWindow.Open) { text = "Open Game Forge God", name = "open_game_forge_god" }; actions.Add(god);
             _result = Callout(actions, "Action result", "Ready for an explicit action.", "audio_result");
             if (_panel is IAudioEditorPanelFeedback operationPanel) operationPanel.AttachOperationControls(actions);

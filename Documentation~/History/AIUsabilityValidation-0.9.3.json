@@ -1,0 +1,178 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.audio",
+  "packageVersion": "0.9.3",
+  "sourceFingerprint": "839c24a19ae25d74d8616af916691c558d2e4b4b6a7eb1372feff02dd8ae5ec5",
+  "testedCandidateCommit": "76f28f81453bdbad478c3f6749a0756802dde2ae",
+  "unityVersion": "6000.6.3f1",
+  "recordedUtc": "2026-10-11T00:24:28.605804+00:00",
+  "publicationReady": true,
+  "passed": 26,
+  "failed": 0,
+  "skipped": 0,
+  "examplesCompiled": true,
+  "exampleSource": "Tools~/Examples/AutomationExample.cs",
+  "commandmentsBaseline": {
+    "version": "0.59.1",
+    "commit": "1501f4644f1d750c7dd8ce7422163de648ee4d7d",
+    "repository": "https://github.com/Geurtsy/GeurtsGameForge_Commandments.git",
+    "originalAuditVersion": "0.59.0",
+    "originalAuditCommit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
+    "changeReview": "Reviewed the complete upstream delta. Brick Contract 1.22.1 adds catalogue-only installation routing and release-matched practical recipes. Published upstream recipes and executable tests were preserved, declared, compiled and re-exercised in this combined delivery; the original seventeen findings and corrections remain applicable. Other selected subject rules are unchanged."
+  },
+  "scope": "Demonstrated compliance corrections only; source-matched Editor/Play checks and separately scoped native evidence. Counts are actual successful executions across the named runs, including repeated independent/bootstrap checks.",
+  "findings": [
+    {
+      "id": "GF-R3-001",
+      "title": "Authoring entry points omit required foundation and operation safeguards",
+      "requirementReferences": [
+        {
+          "file": "GeurtsTechniques/GeurtsForgeSetupTechnique.md",
+          "section": "Separate readiness and ownership; Public Editor and provider contract",
+          "version": "1.8.2",
+          "baselineCommit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
+          "url": "https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/1efe5e03eb6b70a1188d9d999678dc6fb38b483a/GeurtsTechniques/GeurtsForgeSetupTechnique.md"
+        }
+      ]
+    },
+    {
+      "id": "GF-R3-003",
+      "title": "Major component inspectors lack local labelled collapsible Help",
+      "requirementReferences": [
+        {
+          "file": "GeurtsTechniques/GeurtsCodeTechnique.md",
+          "section": "Major Component Help",
+          "version": "0.1.1",
+          "baselineCommit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
+          "url": "https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/1efe5e03eb6b70a1188d9d999678dc6fb38b483a/GeurtsTechniques/GeurtsCodeTechnique.md"
+        },
+        {
+          "file": "GeurtsTechniques/GeurtsEditorAppearanceTechnique.md",
+          "section": "6.1 Component Help sections",
+          "version": "0.1.6",
+          "baselineCommit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
+          "url": "https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/1efe5e03eb6b70a1188d9d999678dc6fb38b483a/GeurtsTechniques/GeurtsEditorAppearanceTechnique.md"
+        }
+      ]
+    },
+    {
+      "id": "GF-R3-005",
+      "title": "Audio asset path preflight omits the generated metadata suffix",
+      "requirementReferences": [
+        {
+          "file": "GeurtsTechniques/GeurtsTechnicalTechnique.md",
+          "section": "Absolute path length and workspace roots",
+          "version": "0.20.2",
+          "baselineCommit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
+          "url": "https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/1efe5e03eb6b70a1188d9d999678dc6fb38b483a/GeurtsTechniques/GeurtsTechnicalTechnique.md"
+        }
+      ]
+    },
+    {
+      "id": "GF-R3-006",
+      "title": "Public classes still lack meaningful XML descriptions",
+      "requirementReferences": [
+        {
+          "file": "GeurtsTechniques/GeurtsCodeTechnique.md",
+          "section": "Public Classes",
+          "version": "0.1.1",
+          "baselineCommit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
+          "url": "https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/1efe5e03eb6b70a1188d9d999678dc6fb38b483a/GeurtsTechniques/GeurtsCodeTechnique.md"
+        }
+      ]
+    },
+    {
+      "id": "GF-R3-007",
+      "title": "Public methods have incomplete XML summaries and parameter/return contracts",
+      "requirementReferences": [
+        {
+          "file": "GeurtsTechniques/GeurtsCodeTechnique.md",
+          "section": "Public Methods",
+          "version": "0.1.1",
+          "baselineCommit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
+          "url": "https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/1efe5e03eb6b70a1188d9d999678dc6fb38b483a/GeurtsTechniques/GeurtsCodeTechnique.md"
+        }
+      ]
+    }
+  ],
+  "validationDependencies": {
+    "unmodifiedLicensedAssets": {
+      "Sirenix": {
+        "files": 99,
+        "treeSha256": "8e644e4845688597ad3f2eb19f6707afad960fa7196b4059d0afd64f84ec4a40",
+        "unmodifiedVendorSourceVerified": true
+      },
+      "QFSW": {
+        "files": 587,
+        "treeSha256": "80b5eb444a2ab188f25e7fa5f72ecc6a4b864f9613a284140d432795244d18b2",
+        "unmodifiedVendorSourceVerified": true
+      }
+    },
+    "allOwnerGitSourcesAndExamplesVerified": true
+  },
+  "runs": [
+    {
+      "kind": "full",
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "wholeRunResultSha256": "b93de884c9d244b97b39ff0dfea134ef7cb3b1b168ca7910d8f7ff8bcebeba69",
+      "resultFile": "Documentation~/Validation/Compliance17/fullResults.json"
+    }
+  ],
+  "conditionalChecks": [],
+  "unverified": [
+    "Physical keyboard/mouse, alternate skin, high-DPI and device acceptance were not performed. Native dark-skin Inspector captures are scoped to the recorded panels and widths.",
+    "Windows batch players validate APIs, persistence and ordinary bootstrap ownership. They do not certify visual console layout, physical input, audible output, native Steam sessions or every product capability.",
+    "FMOD has separately recorded real licensed compilation and native NOSOUND_NRT checks. Audible/device acceptance and unchanged vendor RuntimeManager behavior remain outside this correction.",
+    "Real paid model naming accuracy was not tested. Synthetic audio/filtering and controlled late/cancelled request tests do not certify semantic naming accuracy.",
+    "BigBang remains exempt from dependency compliance and dependency-driven changes. Consumer installation is manual; unfinished SaveLoad and Steam features were not implemented."
+  ],
+  "historicalEvidence": "Earlier evidence remains under Documentation~/History and is not used as validation for this release.",
+  "bigBangDependencyExempt": false,
+  "exampleSources": [
+    "Tools~/Examples/AutomationExample.cs",
+    "Tools~/Examples/GameIntegrationRecipe.cs"
+  ],
+  "integrationRecipes": [
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "testSource": "Tools~/Examples/GameIntegrationRecipeTests.cs",
+      "compiled": true,
+      "failed": 0,
+      "skipped": 0,
+      "passedTests": [
+        "Geurts.GameForge.Examples.Tests.AudioIntegrationRecipeTests.BuiltInVoiceOwnsOnlyItsHandle"
+      ],
+      "testedCandidateCommit": "76f28f81453bdbad478c3f6749a0756802dde2ae",
+      "scope": "Copied declared source and tests exactly into the isolated real-dependency Editor fixture; complete declared workflows passed. Native, interactive and device limits remain separate."
+    }
+  ],
+  "windowsPlayerValidation": "Documentation~/Validation/Compliance17/WindowsPlayers.json",
+  "visualEvidence": [
+    {
+      "file": "Documentation~/Validation/Compliance17/audio_binding_360_collapsed.png",
+      "sha256": "9ed4181b09ba063aa1105d7857e2c99ace5f6d9c5a56602bddef714cbd3c06ca",
+      "review": "Real native dark-skin collapsed/expanded Inspector rendering at the named actual width; representative captures inspected for wrapped Help, spacing, scroll access and field separation. Authored values unchanged across all 20 captures. No physical input or alternate DPI acceptance."
+    },
+    {
+      "file": "Documentation~/Validation/Compliance17/audio_binding_360_expanded.png",
+      "sha256": "2c478da63bc0d1dcb5f2b5823f02bdecd16327a609daa4e19398faa3174f5bd9",
+      "review": "Real native dark-skin collapsed/expanded Inspector rendering at the named actual width; representative captures inspected for wrapped Help, spacing, scroll access and field separation. Authored values unchanged across all 20 captures. No physical input or alternate DPI acceptance."
+    },
+    {
+      "file": "Documentation~/Validation/Compliance17/audio_binding_650_collapsed.png",
+      "sha256": "d0175ec4b3fcb3de343662259f156cd30205105d8d64ebf4e5a00f0ac07fd6c7",
+      "review": "Real native dark-skin collapsed/expanded Inspector rendering at the named actual width; representative captures inspected for wrapped Help, spacing, scroll access and field separation. Authored values unchanged across all 20 captures. No physical input or alternate DPI acceptance."
+    },
+    {
+      "file": "Documentation~/Validation/Compliance17/audio_binding_650_expanded.png",
+      "sha256": "9aa2cc2c032a82365022238494338110b711b39da6aa71bdc7d9c60ad5f0868e",
+      "review": "Real native dark-skin collapsed/expanded Inspector rendering at the named actual width; representative captures inspected for wrapped Help, spacing, scroll access and field separation. Authored values unchanged across all 20 captures. No physical input or alternate DPI acceptance."
+    }
+  ],
+  "optionalFmodEvidence": "Integrations~/FMOD/Documentation~/ComplianceValidation.json",
+  "optionalFmodFinalFoundationRecheck": "Documentation~/Validation/Compliance17/FmodFinalFoundationResults.json",
+  "ordinalSourceTreeSha256": "839c24a19ae25d74d8616af916691c558d2e4b4b6a7eb1372feff02dd8ae5ec5",
+  "sourceFingerprintAlgorithm": "The owning Validate-Release.ps1 algorithm; independent ordinal source hashes additionally match the Git-resolved fixture byte for byte after newline normalization."
+}

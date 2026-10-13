@@ -1,4 +1,9 @@
 # Changelog
+## 0.9.4 — 2026-10-13
+
+- Reserve a readable Audio form row at small panel sizes and allow the independent action area to shrink and scroll within its remaining height.
+- Preserve existing authoring controls, explicit actions, drafts and optional playback integrations.
+
 ## 0.9.3 — 2026-10-11
 
 - Protect asset/meta Windows limits and shared authoring eligibility; supply local Audio Help.

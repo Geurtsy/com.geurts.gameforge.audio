@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.audio",
-  "packageVersion": "0.9.3",
+  "packageVersion": "0.9.4",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -122,7 +122,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "Editor APIs, owner source rules, metadata and supported examples. See matching release evidence.",
+    "scope": "Candidate source and existing owner tests; final source-bound Windows/Editor evidence is required before publication.",
     "unverified": [
       "Interactive desktop and physical input acceptance.",
       "Declared runtime features have not been exercised by merely capturing a report."
