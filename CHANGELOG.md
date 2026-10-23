@@ -1,4 +1,8 @@
 # Changelog
+
+## 0.9.5 - 2026-10-23
+
+- Add concise task-based reading routes and preserve current installation, consent and compatibility boundaries.
 ## 0.9.4 — 2026-10-13
 
 - Reserve a readable Audio form row at small panel sizes and allow the independent action area to shrink and scroll within its remaining height.

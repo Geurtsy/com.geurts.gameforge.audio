@@ -1,4 +1,4 @@
-# Steam preparation 0.9.4
+# Steam preparation 0.9.5
 
 Small Audio panels retain a readable form row, independently scrolling actions and early tab wrapping. Authoring controls, drafts and optional playback integrations retain their existing contracts.
 
@@ -13,7 +13,7 @@ No game AppID or partner account is available for this delivery. Real native/ove
 <!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
 ```json
 {
-  "packageVersion": "0.9.4",
+  "packageVersion": "0.9.5",
   "dependencies": {
     "com.unity.nuget.newtonsoft-json": "3.2.2",
     "com.geurts.gameforge.god": "0.38.3",
