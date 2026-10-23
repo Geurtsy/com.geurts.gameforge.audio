@@ -15,6 +15,7 @@ After the current Commandments entry and manifest, select the row matching the t
 | Author a first Unity sound | [Read this section](../README.md#first-unity-sound) |
 | Connect and release playback | [Read this section](GameIntegration.md) |
 | Extend playback or optional backends | [Read this section](RuntimeAPI.md) |
+| Validate this owner (maintainers) | [Release gate](../Tools~/Validate-Release.ps1) and [recorded evidence](AIUsabilityValidation.json) |
 
 ## Supported operations
 
