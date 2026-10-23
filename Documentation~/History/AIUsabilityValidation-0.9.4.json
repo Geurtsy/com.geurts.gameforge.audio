@@ -1,0 +1,114 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.audio",
+  "packageVersion": "0.9.4",
+  "sourceFingerprint": "f150017a488ef9e8ed6953cd6c2d7b892a92078da1b854c749451a02ed012d6d",
+  "sourceFingerprintAlgorithm": "Owning Tools~/Validate-Release.ps1: normalized C# hashes including owning tests and supported examples. Documentation-only publication commits preserve this fingerprint.",
+  "testedCandidateCommit": "9b795d3cfa3be48b188dd26200deefdcf39cfdc8",
+  "unityVersion": "6000.6.3f1",
+  "recordedUtc": "2026-10-13T00:56:30.9716445Z",
+  "publicationReady": true,
+  "passed": 26,
+  "failed": 0,
+  "skipped": 0,
+  "examplesCompiled": true,
+  "exampleSources": [
+    "Tools~/Examples/AutomationExample.cs",
+    "Tools~/Examples/GameIntegrationRecipe.cs"
+  ],
+  "integrationRecipes": {
+    "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+    "testSource": "Tools~/Examples/GameIntegrationRecipeTests.cs",
+    "compiled": true,
+    "failed": 0,
+    "skipped": 0,
+    "passedTests": [
+      "Geurts.GameForge.Examples.Tests.AudioIntegrationRecipeTests.BuiltInVoiceOwnsOnlyItsHandle"
+    ],
+    "testedCandidateCommit": "9b795d3cfa3be48b188dd26200deefdcf39cfdc8",
+    "scope": "Exact literal source and tests compiled in the all-owner real-dependency fixture and exercised in the minimum Editor. The newer Editor scope includes all GDD/replacement regressions and each changed owner literal recipe."
+  },
+  "commandmentsBaseline": {
+    "scope": "Complete manifest-selected applicable requirements read before changes. Catalogue-wide preparation clarification is delivered separately in Commandments 0.61.6.",
+    "commit": "3da1e2c274c83605f837cc57ca7692983047944e",
+    "version": "0.61.5",
+    "steamTechnique": "0.3.1"
+  },
+  "scope": "Small Audio panels retain a readable form row, independently scrolling actions and early tab wrapping. Authoring controls, drafts and optional playback integrations retain their existing contracts.",
+  "runs": [
+    {
+      "skipped": 0,
+      "evidence": "Documentation~/Validation/Audio0094/EditorResults.json",
+      "passed": 26,
+      "failed": 0,
+      "kind": "minimum_owning_editor"
+    },
+    {
+      "passed": 26,
+      "kind": "newer_scoped_editor",
+      "skipped": 0,
+      "failed": 0,
+      "evidence": "Documentation~/Validation/Audio0094/NewerEditorResults.json",
+      "unity": "6000.6.5f1"
+    }
+  ],
+  "cohort": {
+    "runtimeOwners": 9,
+    "registeredOwners": 12,
+    "sourceVerification": "Documentation~/Validation/Audio0094/SourceVerification.json",
+    "editorOnlyOwners": 3,
+    "minimumAllOwnerEditor": {
+      "scope": "All twelve exact final candidate sources and literal examples, including both Audio layout corrections and the corrected Angels concurrency regression.",
+      "skipped": 13,
+      "passed": 1734,
+      "failed": 0,
+      "sha256": "c66ecb29da944a431b50abb25b440b362070166a0f1dec36355350c01a40ca04"
+    },
+    "playerMatrix": "Documentation~/Validation/Audio0094/PlayerMatrix.json"
+  },
+  "validationDependencies": {
+    "steamworksNetCommit": "c21a8f0e31c56ae8707130967faf491f7dd7c0d8",
+    "licensedVendorPayloads": "Documentation~/Validation/Audio0094/VendorPreservation.json",
+    "vendorChanges": 0
+  },
+  "supersededAttempts": {
+    "initialMonoInstrumentation": {
+      "accepted": false,
+      "scope": "Process.Modules in the private stripped probe crashed; the accepted probe uses a direct Windows native-module query."
+    },
+    "newerFixtureRouting": {
+      "scope": "Audio isolated recipe ran after a player build left optional Scene Loading startup enabled. Supported Editor preparation restored the intended isolated fixture; all 164 final scoped checks pass.",
+      "skipped": 0,
+      "accepted": false,
+      "passed": 162,
+      "failed": 1
+    },
+    "stableFocusedEditor": {
+      "scope": "Remaining Audio viewport failure corrected and re-exercised.",
+      "skipped": 3,
+      "accepted": false,
+      "passed": 293,
+      "failed": 1
+    },
+    "initialCombinedEditor": {
+      "scope": "Preserved failed attempt: real Windows replacement and Audio viewport issues, missing recipe prerequisites and private-fixture recompilation contamination. Subsequent stable runs supply acceptance.",
+      "skipped": 12,
+      "accepted": false,
+      "passed": 1653,
+      "failed": 78
+    },
+    "privateHelperInvocation": {
+      "scope": "Existing reflection regression invoked the new private helper with four instead of six arguments. The invocation was corrected and the full final minimum suite passes.",
+      "skipped": 13,
+      "accepted": false,
+      "passed": 1733,
+      "failed": 1
+    }
+  },
+  "historicalEvidence": "The prior current validation is preserved in Documentation~/History. Its desktop/native scopes keep their original source identities and are not counted as new acceptance.",
+  "unverified": [
+    "Real Steam AppID/partner entitlement, Steam-launched native initialization, callbacks, rendered overlay/input and shutdown.",
+    "Published achievements/stats server acknowledgement, actual cloud transfers, depot/launch/clean-machine acceptance.",
+    "Complete physical-input, skin/DPI, playback/listening/device/FMOD and game-specific performance matrices; untested future Editor/dependency graphs."
+  ]
+}

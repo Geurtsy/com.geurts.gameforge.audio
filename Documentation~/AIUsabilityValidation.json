@@ -1,114 +1,81 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.audio",
-  "packageVersion": "0.9.4",
-  "sourceFingerprint": "f150017a488ef9e8ed6953cd6c2d7b892a92078da1b854c749451a02ed012d6d",
-  "sourceFingerprintAlgorithm": "Owning Tools~/Validate-Release.ps1: normalized C# hashes including owning tests and supported examples. Documentation-only publication commits preserve this fingerprint.",
-  "testedCandidateCommit": "9b795d3cfa3be48b188dd26200deefdcf39cfdc8",
+  "packageVersion": "0.9.5",
+  "sourceFingerprint": "08720a15f3509e058f9d77d300e988b97a94c05ffd94b606d7e6d9fc07c3547b",
+  "sourceFingerprintAlgorithm": "Owning Tools~/Validate-Release.ps1 normalized C# hashes",
   "unityVersion": "6000.6.3f1",
-  "recordedUtc": "2026-10-13T00:56:30.9716445Z",
-  "publicationReady": true,
-  "passed": 26,
+  "candidateCommit": "2f3d6af7c694df1eaed01fc500ad077472182625",
+  "testedCandidateCommit": "2f3d6af7c694df1eaed01fc500ad077472182625",
+  "sourceKind": "git",
+  "resolvedPackageHash": "2f3d6af7c694df1eaed01fc500ad077472182625",
+  "testedPackagePins": {
+    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#2338772f7cf6232a3d40d30a8b37d23c88b6c3aa",
+    "com.geurts.gameforge.angels": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#83a0c2f0df50b6889a8777343bac2f26e9aeba21",
+    "com.geurts.gameforge.bigbang": "https://github.com/Geurtsy/GeurtsGameForgeBigBang.git#788536a921fd65af691c5ddc028a55650f8ecf28",
+    "com.geurts.gameforge.documentation": "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#05e5ec0ef91e7e41ee0fd7ec262a27f6231510f4",
+    "com.geurts.gameforge.steam": "https://github.com/Geurtsy/com.geurts.gameforge.steam.git#5775e713c9b71877f89caf8035d437a49fb3285f",
+    "com.geurts.gameforge.diagnostics": "https://github.com/Geurtsy/com.geurts.gameforge.diagnostics.git#300f8a17cf0ed28a4c5c0018933048231bdbdf85",
+    "com.geurts.gameforge.settings": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#d0d6d44b64e117b45e55193740402461ab482844",
+    "com.geurts.gameforge.sceneloading": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#fc5827bbe3f6a652029541319da12d037e5db947",
+    "com.geurts.gameforge.saveload": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#89259ddcaf89acda424a4b888af01ec80e3ed5c7",
+    "com.geurts.gameforge.audio": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#2f3d6af7c694df1eaed01fc500ad077472182625",
+    "com.geurts.gameforge.userinterface": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#c86f1ddbcd372b28090da23086f9980e4416b647",
+    "com.geurts.gameforge.objectpooling": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#3dcefd5c1adffc73ed8a3e7e31c141a8f6f76148",
+    "com.geurts.gameforge.gitflow": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#88abe279dd95b45f4294e7b348a342fdbee74ea3"
+  },
+  "passed": 1,
   "failed": 0,
   "skipped": 0,
+  "passedTests": [
+    "Geurts.GameForge.Examples.Tests.AudioIntegrationRecipeTests.BuiltInVoiceOwnsOnlyItsHandle"
+  ],
   "examplesCompiled": true,
   "exampleSources": [
     "Tools~/Examples/AutomationExample.cs",
     "Tools~/Examples/GameIntegrationRecipe.cs"
   ],
-  "integrationRecipes": {
-    "source": "Tools~/Examples/GameIntegrationRecipe.cs",
-    "testSource": "Tools~/Examples/GameIntegrationRecipeTests.cs",
-    "compiled": true,
-    "failed": 0,
-    "skipped": 0,
-    "passedTests": [
-      "Geurts.GameForge.Examples.Tests.AudioIntegrationRecipeTests.BuiltInVoiceOwnsOnlyItsHandle"
-    ],
-    "testedCandidateCommit": "9b795d3cfa3be48b188dd26200deefdcf39cfdc8",
-    "scope": "Exact literal source and tests compiled in the all-owner real-dependency fixture and exercised in the minimum Editor. The newer Editor scope includes all GDD/replacement regressions and each changed owner literal recipe."
-  },
-  "commandmentsBaseline": {
-    "scope": "Complete manifest-selected applicable requirements read before changes. Catalogue-wide preparation clarification is delivered separately in Commandments 0.61.6.",
-    "commit": "3da1e2c274c83605f837cc57ca7692983047944e",
-    "version": "0.61.5",
-    "steamTechnique": "0.3.1"
-  },
-  "scope": "Small Audio panels retain a readable form row, independently scrolling actions and early tab wrapping. Authoring controls, drafts and optional playback integrations retain their existing contracts.",
-  "runs": [
+  "integrationRecipes": [
     {
-      "skipped": 0,
-      "evidence": "Documentation~/Validation/Audio0094/EditorResults.json",
-      "passed": 26,
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "testSource": "Tools~/Examples/GameIntegrationRecipeTests.cs",
+      "compiled": true,
+      "compiledSourceSha256": "d6248b37b928e40b584c78b090730a9429c34b988ce468bb49d13c8514a0eb3c",
+      "passedTests": [
+        "Geurts.GameForge.Examples.Tests.AudioIntegrationRecipeTests.BuiltInVoiceOwnsOnlyItsHandle"
+      ],
       "failed": 0,
-      "kind": "minimum_owning_editor"
-    },
-    {
-      "passed": 26,
-      "kind": "newer_scoped_editor",
-      "skipped": 0,
-      "failed": 0,
-      "evidence": "Documentation~/Validation/Audio0094/NewerEditorResults.json",
-      "unity": "6000.6.5f1"
+      "skipped": 0
     }
   ],
-  "cohort": {
-    "runtimeOwners": 9,
-    "registeredOwners": 12,
-    "sourceVerification": "Documentation~/Validation/Audio0094/SourceVerification.json",
-    "editorOnlyOwners": 3,
-    "minimumAllOwnerEditor": {
-      "scope": "All twelve exact final candidate sources and literal examples, including both Audio layout corrections and the corrected Angels concurrency regression.",
-      "skipped": 13,
-      "passed": 1734,
+  "publicationReady": true,
+  "historicalEvidence": "Documentation~/History/AIUsabilityValidation-0.9.4.json",
+  "scope": "AI reading-efficiency maintenance: all supported examples compiled; ten practical recipes, selected owner lifecycle/preservation checks and all-owner operation parity executed. Package runtime behavior is unchanged apart from version metadata.",
+  "runs": [
+    {
+      "file": "recipes-results.xml",
+      "sha256": "eefe7e885911adfa93abe0051f3238ded7370f52066d6b5405abfabf699e230b",
+      "passed": 51,
+      "failed": 2,
+      "skipped": 0
+    },
+    {
+      "file": "graphics-results.xml",
+      "sha256": "46167c5cda34a00ea40f689f6ac09fed5d94b9bdb90ab180fd32e8e30d17aacb",
+      "passed": 5,
       "failed": 0,
-      "sha256": "c66ecb29da944a431b50abb25b440b362070166a0f1dec36355350c01a40ca04"
-    },
-    "playerMatrix": "Documentation~/Validation/Audio0094/PlayerMatrix.json"
-  },
-  "validationDependencies": {
-    "steamworksNetCommit": "c21a8f0e31c56ae8707130967faf491f7dd7c0d8",
-    "licensedVendorPayloads": "Documentation~/Validation/Audio0094/VendorPreservation.json",
-    "vendorChanges": 0
-  },
-  "supersededAttempts": {
-    "initialMonoInstrumentation": {
-      "accepted": false,
-      "scope": "Process.Modules in the private stripped probe crashed; the accepted probe uses a direct Windows native-module query."
-    },
-    "newerFixtureRouting": {
-      "scope": "Audio isolated recipe ran after a player build left optional Scene Loading startup enabled. Supported Editor preparation restored the intended isolated fixture; all 164 final scoped checks pass.",
-      "skipped": 0,
-      "accepted": false,
-      "passed": 162,
-      "failed": 1
-    },
-    "stableFocusedEditor": {
-      "scope": "Remaining Audio viewport failure corrected and re-exercised.",
-      "skipped": 3,
-      "accepted": false,
-      "passed": 293,
-      "failed": 1
-    },
-    "initialCombinedEditor": {
-      "scope": "Preserved failed attempt: real Windows replacement and Audio viewport issues, missing recipe prerequisites and private-fixture recompilation contamination. Subsequent stable runs supply acceptance.",
-      "skipped": 12,
-      "accepted": false,
-      "passed": 1653,
-      "failed": 78
-    },
-    "privateHelperInvocation": {
-      "scope": "Existing reflection regression invoked the new private helper with four instead of six arguments. The invocation was corrected and the full final minimum suite passes.",
-      "skipped": 13,
-      "accepted": false,
-      "passed": 1733,
-      "failed": 1
+      "skipped": 0
     }
+  ],
+  "resolvedFixtureFailures": {
+    "originalFailed": [
+      "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.PrimaryMenuIsTruthfulAndReadOnly",
+      "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.SharedSourceRulesAndExplicitCreationPreserveScope"
+    ],
+    "reason": "Initial headless fixture could not create a real Editor view and omitted the legacy test folder. The same unchanged cases passed with graphics and the missing disposable folder; no product assertion was changed."
   },
-  "historicalEvidence": "The prior current validation is preserved in Documentation~/History. Its desktop/native scopes keep their original source identities and are not counted as new acceptance.",
   "unverified": [
-    "Real Steam AppID/partner entitlement, Steam-launched native initialization, callbacks, rendered overlay/input and shutdown.",
-    "Published achievements/stats server acknowledgement, actual cloud transfers, depot/launch/clean-machine acceptance.",
-    "Complete physical-input, skin/DPI, playback/listening/device/FMOD and game-specific performance matrices; untested future Editor/dependency graphs."
+    "No new player/backend, native Steam, audio listening, physical input, visual-layout or newer-Editor acceptance is claimed. Prior release evidence retains its original source/environment scope.",
+    "No consumer project or Docs/GameDesign content was modified. Consumer adoption remains manual."
   ]
 }
