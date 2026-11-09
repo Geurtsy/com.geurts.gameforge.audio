@@ -136,7 +136,7 @@ namespace Geurts.GameForge.Audio.Editor
             var importVendor = Button(fmod, "Import licensed FMOD Unity package…", () =>
             {
                 string path = EditorUtility.OpenFilePanel("Choose licensed FMOD Unity 2.03.14 package", string.Empty, "unitypackage");
-                if (!string.IsNullOrEmpty(path)) AssetDatabase.ImportPackage(path, true);
+                if (!string.IsNullOrEmpty(path)) UnityEditor.AssetPackage.Package.Import(path, true);
             });
             Callout(fmod, "2 · Install Audio's FMOD integration", "After Unity finishes importing the vendor, install the optional integration. God manages the package operation. Use the standalone Audio window for package installation; God's embedded view hides package actions. Installation does not change your selected backend.");
             var install = Button(fmod, "Install optional FMOD integration", () => AudioSetup.InstallFmod());
