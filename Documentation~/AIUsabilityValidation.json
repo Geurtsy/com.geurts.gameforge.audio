@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.audio",
-  "packageVersion": "0.9.6",
-  "sourceFingerprint": "84691d17fad803baf2c7504266a71d6a01eabc49665e2bfe8c1b23e7c7d025d5",
+  "packageVersion": "0.9.7",
+  "sourceFingerprint": "194ab66ca98836367b40721af618c9efe598090bdf8d289fc5f4664b8e0bf42e",
   "sourceFingerprintAlgorithm": "Owning Tools~/Validate-Release.ps1 normalized C# text hashes and sorted relative paths.",
   "recordedUtc": "2026-11-09T12:27:16.919338+00:00",
   "unityVersion": "6000.6.3f1",
@@ -100,5 +100,24 @@
     "TestedGod0.44/Core0.1candidatecohort;sourceC#onlyownerfixesretainexistingGodminimumanduseNONEWGodAPI. Donotclaimallolderdependencyprofilesorstockvendorzero-warningacceptance.",
     "Actual192-assemblygameclosureandCore/God/Angels/BigBangpublicationremaindistinctandpending.",
     "Nativeimmutable-packagewarn0/defaultNoWarnisreportedseparately;independentcopiedresponsesretainALLactualinputsandremovefiltersonlyfromprivatecopies."
-  ]
+  ],
+  "assetMetadataPatch": {
+    "summary": "Documentation~/Validation/AssetMetadata/summary.json",
+    "previousEvidence": "Documentation~/Validation/AssetMetadata/previous-validation.json",
+    "functionalEvidenceReused": true,
+    "freshCompilerAssemblies": 3,
+    "freshCompilerDiagnostics": 0,
+    "consumerInstalled": false
+  },
+  "compilerQualification": {
+    "diagnosticPolicyVersion": "native-default-diagnostics-v1",
+    "assemblies": 3,
+    "diagnostics": 0,
+    "inputsUnchanged": true,
+    "diagnosticPolicyCopiesUnchanged": true,
+    "owningCSharpSourceFingerprint": "194ab66ca98836367b40721af618c9efe598090bdf8d289fc5f4664b8e0bf42e",
+    "summary": "Documentation~/Validation/AssetMetadata/summary.json",
+    "qualificationSha256": "9e6836b4e8fda9a1bff9aa1030297c8ca3adf80f7d83e11a921bdaffcf124dd6",
+    "unityVersion": "6000.6.3f1"
+  }
 }

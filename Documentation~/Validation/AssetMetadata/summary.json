@@ -1,0 +1,61 @@
+{
+  "packageId": "com.geurts.gameforge.audio",
+  "packageVersion": "0.9.7",
+  "documentationAuthorityCommit": "b87cc14388414faea0a06b3cd193bd17bb7f6baf",
+  "previousReleaseCommit": "6180f1448c3ab07293f3505b70995654659134cb",
+  "previousVersion": "0.9.6",
+  "changedCSharp": [
+    "Runtime/AudioBrick.cs"
+  ],
+  "csharpChangeScope": "Version string only; all other normalized C# text and owned C# inventory match the prior published release.",
+  "metadataGuid": "3ee70eadf9896c647b4a04514bb60009",
+  "metadataGenerator": "Unity 6000.6.8f1 AssetDatabase import",
+  "metadataSha256": "441ba92018a9057c3f9f4821139deb6aa6d346d792f2b8d805d3fa5e32da1264",
+  "compilerUnityVersion": "6000.6.3f1",
+  "compilerDiagnosticPolicy": "native-default-diagnostics-v1",
+  "assemblies": [
+    {
+      "assembly": "Geurts.GameForge.Audio",
+      "owner": "com.geurts.gameforge.audio",
+      "exitCode": 0,
+      "diagnostics": []
+    },
+    {
+      "assembly": "Geurts.GameForge.Audio.Editor",
+      "owner": "com.geurts.gameforge.audio",
+      "exitCode": 0,
+      "diagnostics": []
+    },
+    {
+      "assembly": "Geurts.GameForge.Audio.Editor.Tests",
+      "owner": "com.geurts.gameforge.audio",
+      "exitCode": 0,
+      "diagnostics": []
+    }
+  ],
+  "compilerSummarySha256": "9e6836b4e8fda9a1bff9aa1030297c8ca3adf80f7d83e11a921bdaffcf124dd6",
+  "compilerEvidencePath": "C:/gfmeta/compiler-summary.json",
+  "priorFunctionalEvidence": "previous-validation.json",
+  "reuseScope": "Prior functional/recipe results remain historical reused evidence for unchanged implementation and inputs. No new test execution or visual waiver is claimed. Candidate C# compilation is fresh. Diagnostics TMP resource import was not re-exercised.",
+  "consumerState": "Unchanged; explicit package update and confirmation still required.",
+  "recordedUtc": "2026-11-10T23:16:29.817204+00:00",
+  "immutableMetadataImport": {
+    "unityVersion": "6000.6.8f1",
+    "passed": true,
+    "scope": "Asset-only Git fixtures carry the exact AGENTS.md and Unity-generated .meta bytes. They do not contain runtime/Editor implementation and do not establish complete owner dependency or live-consumer acceptance.",
+    "importedOwners": 11,
+    "missingSidecarNegativeControlReproducedOriginalError": true,
+    "sourceNormalization": "Git CRLF/LF checkout normalization only; normalized text and GUID match.",
+    "logSha256": "594d2460bb2296e467bc4732d667174fb837d6efb373da20db09acd3fde8fe15",
+    "releaseGateNegativeControls": [
+      {
+        "case": "missing AGENTS.md.meta",
+        "rejected": true
+      },
+      {
+        "case": "malformed metadata GUID",
+        "rejected": true
+      }
+    ]
+  }
+}

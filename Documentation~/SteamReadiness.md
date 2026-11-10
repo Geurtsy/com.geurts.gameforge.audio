@@ -1,5 +1,4 @@
-# Steam preparation 0.9.6
-
+# Steam preparation 0.9.7
 Small Audio panels retain a readable form row, independently scrolling actions and early tab wrapping. Authoring controls, drafts and optional playback integrations retain their existing contracts.
 
 This release is prepared for Steam development on Windows x64. God remains the shared foundation; the Steam provider and concrete peer integrations retain optional lifetimes. BigBang, Angels and the passive compatibility adapter remain Editor-only.
@@ -13,7 +12,7 @@ No game AppID or partner account is available for this delivery. Real native/ove
 <!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
 ```json
 {
-  "packageVersion": "0.9.6",
+  "packageVersion": "0.9.7",
   "dependencies": {
     "com.unity.nuget.newtonsoft-json": "3.2.2",
     "com.geurts.gameforge.god": "0.38.3",
