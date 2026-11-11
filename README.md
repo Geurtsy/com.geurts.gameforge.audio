@@ -1,12 +1,16 @@
 # Geurts Game Forge Audio
 
+## Editor performance
+
+Refresh workflow tab summaries after actual navigation or finding changes instead of rebuilding them on each live-status poll. Live status, validation after edits and explicit action checks remain available. Consumer adoption requires a separate explicit Git package update.
+
 See [release capabilities and supported AI usage](Documentation~/AIUsability.md) for operation inputs and [this release validation](Documentation~/AIUsabilityValidation.json) for tested scope. Older fixture counts below are historical evidence and do not certify this release.
 
 This release requires **God 0.38.3**. Optional peer integrations retain their existing boundaries.
 
 The Audio panel reserves a readable form row when space is limited; its separate actions and results scroll within their remaining area.
 
-**Version:** 0.9.7 · **Unity:** 6000.6.3f1 · **Package:** `com.geurts.gameforge.audio`
+**Version:** 0.9.8 · **Unity:** 6000.6.3f1 · **Package:** `com.geurts.gameforge.audio`
 
 One Audio brick owns playback handles, lifetimes, reusable sound identities, music/ambience transitions, dialogue queues, six category controls and setup. New configurations use Unity AudioClips with no FMOD installation. God is the sole mandatory Geurts brick (0.33.1); licensed Odin Inspector and Quantum Console remain required external tools. Settings, UI, Object Pooling and Scene Loading are optional peers using God contracts.
 
@@ -83,7 +87,7 @@ The header keeps its natural height; the longer integration introduction scrolls
 ```json
 {
   "packageId": "com.geurts.gameforge.audio",
-  "packageVersion": "0.9.7",
+  "packageVersion": "0.9.8",
   "dependencies": {
     "com.unity.nuget.newtonsoft-json": "3.2.2",
     "com.geurts.gameforge.god": "0.38.3",

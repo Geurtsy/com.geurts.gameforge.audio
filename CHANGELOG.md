@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.8 — 2026-11-12
+
+- Refresh workflow tab summaries after actual navigation or finding changes instead of rebuilding them on each live-status poll.
+- Preserve settings, authored values, consent and existing public APIs. Validate with focused nonvisual checks.
+- Release evidence retains exact tested Git/package identity without using legacy content digests as an acceptance gate.
+
 ## [0.9.7] - 2026-11-11
 
 - Ship Unity-generated `AGENTS.md.meta` so installed Git packages import their AI instructions without immutable-folder errors.

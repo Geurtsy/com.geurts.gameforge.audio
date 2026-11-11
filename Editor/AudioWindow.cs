@@ -63,6 +63,7 @@ namespace Geurts.GameForge.Audio.Editor
         private bool _observedPlaying, _observedSettings;
         private long _observedDefaultsStamp;
         private bool _released, _lifetimeEnded;
+        private bool _navigationDirty = true;
         public static string BankFolder { get => EditorPrefs.GetString("Geurts.Audio.BankFolder." + Application.dataPath, string.Empty); set => EditorPrefs.SetString("Geurts.Audio.BankFolder." + Application.dataPath, value); }
         /// <summary>Opens the single Audio catalogue workspace without starting audio or changing content.</summary>
         [MenuItem("Tools/Geurts Game Forge/Audio"), BrickEditorMenu(AudioBrick.PackageId)]
@@ -71,7 +72,7 @@ namespace Geurts.GameForge.Audio.Editor
         public void CreateGUI()
         {
             if (_lifetimeEnded) return;
-            ReleaseView(false); _released = false;
+            ReleaseView(false); _released = false; _navigationDirty = true;
             var root = rootVisualElement; root.Clear(); ForgeEditorTheme.ApplyToolkit(root);
             var header = Card(root, "Audio", "Set up one playback backend, then manage shared sound levels.", "audio_header");
             header.AddToClassList("forge-header"); header.style.flexShrink = 0;
@@ -79,7 +80,7 @@ namespace Geurts.GameForge.Audio.Editor
             var navigation = new VisualElement { name = "audio_tabs" }; navigation.style.flexDirection = FlexDirection.Row; navigation.style.flexWrap = Wrap.Wrap; navigation.style.flexShrink = 0; root.Add(navigation);
             for (int i = 0; i < 3; i++)
             {
-                int selected = i; var button = new Button(() => { _activeTab = selected; SessionState.SetInt("Geurts.Audio.WorkflowTab", selected); RefreshTabs(); }); button.style.flexGrow = 1; button.style.minWidth = 136; button.style.whiteSpace = WhiteSpace.Normal; button.name = "audio_tab_" + i;
+                int selected = i; var button = new Button(() => { _activeTab = selected; SessionState.SetInt("Geurts.Audio.WorkflowTab", selected); NavigationChanged(); RefreshTabs(); }); button.style.flexGrow = 1; button.style.minWidth = 136; button.style.whiteSpace = WhiteSpace.Normal; button.name = "audio_tab_" + i;
                 button.style.minHeight = 36; button.style.paddingLeft = 36;
                 var icon = new Image(); icon.style.position = Position.Absolute; icon.style.left = 8; icon.style.top = 8; icon.style.width = 20; icon.style.height = 20; button.Add(icon); _tabs[i] = button; _tabIcons[i] = icon; navigation.Add(button);
             }
@@ -247,6 +248,7 @@ namespace Geurts.GameForge.Audio.Editor
         private VisualElement Section(VisualElement parent, string title, string description, string name, bool expanded)
         {
             var cache = new ForgeAuthoringValidation(() => EvaluateSection(name)); _validation.Add(cache); _sectionValidation[name] = cache;
+            cache.Invalidated += NavigationChanged;
             var section = new ForgeAuthoringSection(title, "", cache, expanded, name); section.Root.name = name; _sections.Add(section); parent.Add(section.Root);
             Text(section.Controls, description).AddToClassList("forge-secondary"); return section.Controls;
         }
@@ -288,10 +290,15 @@ namespace Geurts.GameForge.Audio.Editor
             }
             yield return new ForgeAuthoringObjectResult("Live audio", FORGE_AUTHORING_STATE.NOT_CHECKED, detail: "These controls expose actual runtime ownership. They do not start a health check or certify physical listening/device acceptance.");
         }
-        private void Invalidate() { foreach (var cache in _validation) cache.Invalidate(); }
+        /// <summary>Marks tab findings stale without rebuilding navigation during the live-status poll.</summary>
+        private void NavigationChanged() { _navigationDirty = true; }
+        /// <summary>Invalidates owned source findings and the dependent navigation summaries.</summary>
+        private void Invalidate() { NavigationChanged(); foreach (var cache in _validation) cache.Invalidate(); }
+        /// <summary>Updates navigation only after a tab, validation input or owned context changes.</summary>
         private void RefreshTabs()
         {
-            if (_released || _setupView == null) return;
+            if (_released || _setupView == null || !_navigationDirty) return;
+            _navigationDirty = false;
             _setupView.style.display = _activeTab == 0 ? DisplayStyle.Flex : DisplayStyle.None; _defaultsView.style.display = _activeTab == 1 ? DisplayStyle.Flex : DisplayStyle.None; _runtimeView.style.display = _activeTab == 2 ? DisplayStyle.Flex : DisplayStyle.None;
             var names = new[] { new[] { "audio_binding", "audio_unity_integration", "audio_fmod_integration", "audio_pooling" }, new[] { "audio_defaults" }, new[] { "audio_live_mix" } }; var titles = new[] { "Setup", "Defaults", "Runtime" };
             for (int i = 0; i < 3; i++)
