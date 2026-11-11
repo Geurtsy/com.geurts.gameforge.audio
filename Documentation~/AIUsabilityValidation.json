@@ -1,37 +1,91 @@
 {
-  "schemaVersion": "1.0.0",
-  "packageId": "com.geurts.gameforge.audio",
-  "packageVersion": "0.9.7",
-  "sourceFingerprint": "194ab66ca98836367b40721af618c9efe598090bdf8d289fc5f4664b8e0bf42e",
-  "sourceFingerprintAlgorithm": "Owning Tools~/Validate-Release.ps1 normalized C# text hashes and sorted relative paths.",
-  "recordedUtc": "2026-11-09T12:27:16.919338+00:00",
   "unityVersion": "6000.6.3f1",
-  "candidateCommit": "85f08262fe63e89748921a0c1c4f98e1b507ea5a",
-  "testedCandidateCommit": "85f08262fe63e89748921a0c1c4f98e1b507ea5a",
-  "sourceKind": "git",
-  "resolvedPackageHash": "85f08262fe63e89748921a0c1c4f98e1b507ea5a",
-  "publicationReady": true,
-  "passed": 11,
+  "documentationAuthorityCommit": "f64a82e6a22642a505edac2f8abe2be4ff235597",
+  "recordedUtc": "2026-11-11T23:14:30.062435+00:00",
+  "passed": 10,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
-    "Geurts.GameForge.Audio.Tests.AudioRuntimeContractTests.DefaultResultRejectsAndGodHasNoBackendReference",
-    "Geurts.GameForge.Audio.Tests.AudioRuntimeContractTests.DeniedPreferenceWriteRetainsExistingBytes",
-    "Geurts.GameForge.Audio.Tests.AudioRuntimeContractTests.DisabledProviderRejectsStaleReferenceWithoutStartingFmod",
-    "Geurts.GameForge.Audio.Tests.AudioRuntimeContractTests.InvalidPreferenceNeverChangesAcceptedValueOrNotifies",
-    "Geurts.GameForge.Audio.Tests.AudioRuntimeContractTests.LibraryRejectsDuplicateOrdinalIdsButPreservesCase",
-    "Geurts.GameForge.Audio.Tests.AudioRuntimeContractTests.MalformedLaterCategoryDoesNotPartiallyApplyEarlierValues",
-    "Geurts.GameForge.Audio.Tests.AudioRuntimeContractTests.MalformedPayloadIsNeverReplacedAndShutdownDoesNotClaimSaved",
-    "Geurts.GameForge.Audio.Tests.AudioRuntimeContractTests.PreferencesKeepForeignPayloadAndLatestEnabledState",
-    "Geurts.GameForge.Audio.Tests.AudioSettingsTests.ProviderWorksInEitherOrderAndWithdrawsBeforeBackendStops(True)",
-    "Geurts.GameForge.Audio.Tests.AudioSettingsTests.ProviderWorksInEitherOrderAndWithdrawsBeforeBackendStops(False)",
-    "Geurts.GameForge.Audio.Tests.AudioSettingsTests.SettingsOwnershipLeavesStandaloneFilesDormantAndHydrationInert"
+    "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.HiddenDescendantsAndInactiveScopesReportHighestSeverityBeforeOpening",
+    "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.MixedUncheckedUnavailableAndCheckedObjectsNeverInventClean",
+    "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.RepaintReadsReuseResultsAndExplicitDraftCorrectionClearsFinding",
+    "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.ScopeRestoresPreviousOwnerAfterExceptionAndDisposedCacheRejectsUse",
+    "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.ToolkitCollapsedSectionShowsEvidenceAndCorrectionRetainsOwnedControls",
+    "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.UnexpectedRuleExceptionRetainsIndependentUnavailableStatusOncePerEvaluation",
+    "Geurts.GameForge.God.Tests.ForgeAutomationTests.EveryInstalledDeclarationMatchesRealOwnerOperations",
+    "UiPerformanceChecks.AudioNavigationRefreshesOnlyAfterFindingsOrTabChanges",
+    "UiPerformanceChecks.SharedSummaryReusesAllocationFreeSnapshotUntilInvalidated",
+    "UiPerformanceChecks.PoolBrowserRetainsSearchInventoryAndRefreshesCreatedRemovedAssets"
   ],
   "examplesCompiled": true,
-  "exampleSources": [
-    "Tools~/Examples/AutomationExample.cs",
-    "Tools~/Examples/GameIntegrationRecipe.cs"
+  "visualChecks": {
+    "performed": false,
+    "required": false
+  },
+  "consumerInstallation": "Not performed; separate explicit Git UPM update required.",
+  "compilerQualification": {
+    "passed": true,
+    "assemblies": 111,
+    "diagnostics": 0,
+    "inputsUnchanged": true,
+    "diagnosticPolicyCopiesUnchanged": true,
+    "diagnosticPolicyVersion": "native-default-diagnostics-v1",
+    "source": "Documentation~/Validation/UIPerformance/qualification.json"
+  },
+  "measuredSummaryReads": {
+    "queries": 10000,
+    "allocatedBytes": 0,
+    "evaluationsBeforeCorrection": 1
+  },
+  "unverified": [
+    "Rendered/physical-input behavior and native services were not checked. No visual checks are required.",
+    "No player build or new audio/device/network acceptance. This patch changes Editor presentation only.",
+    "The isolated graph reuses existing reviewed private Input System, test-framework, uGUI, URP/Core/Shader Graph, FishNet and Steamworks.NET preparations; stock sources are not certified."
   ],
+  "attempts": [
+    {
+      "file": "focused.xml",
+      "passed": 9,
+      "failed": 1,
+      "reason": "The pool fixture initially attempted to save a DontSave draft."
+    },
+    {
+      "file": "pool.xml",
+      "passed": 0,
+      "failed": 1,
+      "reason": "The fixture incorrectly assumed CreateAsset could not synchronously raise projectChanged. Product invalidation correctly refreshed the inventory."
+    },
+    {
+      "file": "pool-corrected.xml",
+      "passed": 1,
+      "failed": 0,
+      "reason": "Corrected asset fixture verifies cached filtering and create/delete invalidation."
+    }
+  ],
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.audio",
+  "packageVersion": "0.9.8",
+  "publicationReady": true,
+  "testedSourceCommit": "e3dbe44895b7971ded42ca56594c34b99c34f171",
+  "testedPackageSources": {
+    "com.geurts.gameforge.compatibility": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#dc87a2d5cc1f4b1fe4bc777512abf006883214c0",
+    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#8525f7621915d97a3ed058186b54bb10567fc18a",
+    "com.geurts.gameforge.multiplayer": "https://github.com/Geurtsy/GeurtsGameForge.git?path=Packages/com.geurts.gameforge.multiplayer#d1dd1d7e05c6838c33fc1621a853fb9b3ca328fc",
+    "com.geurts.gameforge.bigbang": "https://github.com/Geurtsy/GeurtsGameForgeBigBang.git#d411efcd555416dc6281314f315ee8e7b682a38a",
+    "com.geurts.gameforge.documentation": "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#51b56c2703f96e72705da9f1bbcfee6993a2b49c",
+    "com.geurts.gameforge.steam": "https://github.com/Geurtsy/com.geurts.gameforge.steam.git#ae1c6c75e46717f599be10332c324025763ba3d2",
+    "com.geurts.gameforge.diagnostics": "https://github.com/Geurtsy/com.geurts.gameforge.diagnostics.git#d4c32a1a91f35c95a4f03ba97cdd335d9661ff22",
+    "com.geurts.gameforge.angels": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#1a32153bbd7a2d809f9a8e96bd2c2137792e342e",
+    "com.geurts.gameforge.settings": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#14c268b89391b2b64fff0b1c0a68237a71b01da2",
+    "com.geurts.gameforge.sceneloading": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#63001a08d3443eb8a1417eddf5c3751dcc3953f8",
+    "com.geurts.gameforge.saveload": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#5b59241423dbe7bda3bf910e533c8adc814e4cd3",
+    "com.geurts.gameforge.audio": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#e3dbe44895b7971ded42ca56594c34b99c34f171",
+    "com.geurts.gameforge.userinterface": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#2bd0d4b96bca6ea32e537ca6f40a4bc79e903afc",
+    "com.geurts.gameforge.objectpooling": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#dc0419d36fcbf69761227773c7661d80d67f9319",
+    "com.geurts.gameforge.gitflow": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#1692edbaca9c95e32c05bd645c38fede7d4b2673",
+    "com.geurts.gameforge.archangels": "https://github.com/Geurtsy/com.geurts.gameforge.archangels.git#9348b0338e424f4267e6d5f543cfca66d5559f96",
+    "com.geurts.gameforge.gitlfs": "https://github.com/Geurtsy/com.geurts.gameforge.gitlfs.git#2ebc750eb259043df567a124ea2ad44fb56820fd"
+  },
   "integrationRecipes": [
     {
       "source": "Tools~/Examples/GameIntegrationRecipe.cs",
@@ -43,81 +97,8 @@
       ]
     }
   ],
-  "runs": [
-    {
-      "path": "C:\\gfe68\\additional-owners2-results.xml",
-      "sha256": "743411bdff4b03fc52d2e84d1ce27852a74cbcada76ca17890c7a7de8ee2f351",
-      "total": 178,
-      "passed": 176,
-      "failed": 2,
-      "skipped": 0
-    },
-    {
-      "path": "C:\\gfe68\\additional-owner-recipes-results.xml",
-      "sha256": "30de9b2d681f0cc41c341bf8eb3d9fc3a69614c6f4b4355faf5a27a535450d7d",
-      "total": 8,
-      "passed": 8,
-      "failed": 0,
-      "skipped": 0
-    },
-    {
-      "path": "C:\\gfe68\\additional-test-fixes-results.xml",
-      "sha256": "f62878848d706f57f860f9ceab4e8892e665d043bb087e9b47172ee1cf368b08",
-      "total": 66,
-      "passed": 66,
-      "failed": 0,
-      "skipped": 0
-    }
-  ],
-  "nativeScope": "ActualUnityEditorheadlessfunctionalregressions; allsixliteralownerexamplefilescompiled. Fullcohort184passed/2failed. TwoUISettingscasescallEditorWindow.Showandfailbecause-nographics; no desktopwindow/renderedacceptance, noGUIretryafteruserstop, noLogAssertfilter/suppressionadded.",
-  "unresolvedCases": {},
-  "componentCompilerAudit": {
-    "path": "C:\\gfe68-evidence\\AdditionalOwnerFixes\\component-strict-v2\\summary.json",
-    "sha256": "1867f1a2c0ea94f8f8ad1e21be30d8fac333852cdbb12d757508010ea3dc2766",
-    "assemblyCount": 15,
-    "diagnostics": 0,
-    "recordedInputs": 1014,
-    "inputsUnchanged": true,
-    "scope": "Component-only candidate source audit using ALL actual immutable192 native sources/ref/analyzer/defines/options, replacing only declared owning C# source paths with current candidate sources; not a regenerated native full-game closure. Original native/cache files unchanged.",
-    "note": "CoverscurrentproductionRuntime/EditorsourcesofallsixownersandSteamcomponent; actualnewDiagnosticsforegroundclassretained. Thisisnotafreshfullgamenativegraphorindependentzero-warningproofforalltestassemblies."
-  },
-  "currentGraphWarningQualification": {
-    "path": "C:\\gfe68-evidence\\AdditionalOwnerFixes\\expanded-owner-final-delta\\qualification.json",
-    "sha256": "bf5070fb27bc2608d98a546b7058ce4c2d69b4c34ef0789833610f70c59fa3f9",
-    "assemblies": 60,
-    "reusedOnlyExactInputProofs": 51,
-    "recompiledChangedAssemblies": 9,
-    "diagnostics": 0,
-    "inputs": 2375,
-    "inputsUnchanged": true,
-    "scope": "Completecurrentactual60-assemblyfixturecoverage. PriorpassingassemblyproofreusedONLYwithidenticalassemblynameandorderedRSP/RSP2/source/ref/analyzer/additionalfilepathsANDallrawhashes/actualcompilerhashes; allchangedorpreviouslyfailingassembliesrecompiledatwarn4/errorwithoutfiltersinprivatecopies. Neveranative-flagsclaim."
-  },
-  "unityPackageImportBackendEvidence": "C:/gfe68-evidence/AdditionalOwnerFixes/UnityPackageImportBackend-IL.txt",
-  "preservation": "Serializedfieldidentities/types/attributesandimplicitzero/null/enumdefaultsretained; Checkpointdelegatesremainnulluntilinjected. NochangedGodAPIminimum, installed-source/cacheedits, warningfilters/compilerexclusions, featuredisablement, automaticupdates, orliveconsumerchanges.",
-  "remainingAcceptance": [],
-  "limits": [
-    "ExactprofileUnity6000.6.3f1,coherentStandalone/EditorFramework4.8,licensedOdin4.0.2.4/privatepreparedQC2.6.7andrevieweddependencyprofiles.",
-    "TestedGod0.44/Core0.1candidatecohort;sourceC#onlyownerfixesretainexistingGodminimumanduseNONEWGodAPI. Donotclaimallolderdependencyprofilesorstockvendorzero-warningacceptance.",
-    "Actual192-assemblygameclosureandCore/God/Angels/BigBangpublicationremaindistinctandpending.",
-    "Nativeimmutable-packagewarn0/defaultNoWarnisreportedseparately;independentcopiedresponsesretainALLactualinputsandremovefiltersonlyfromprivatecopies."
-  ],
-  "assetMetadataPatch": {
-    "summary": "Documentation~/Validation/AssetMetadata/summary.json",
-    "previousEvidence": "Documentation~/Validation/AssetMetadata/previous-validation.json",
-    "functionalEvidenceReused": true,
-    "freshCompilerAssemblies": 3,
-    "freshCompilerDiagnostics": 0,
-    "consumerInstalled": false
-  },
-  "compilerQualification": {
-    "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "assemblies": 3,
-    "diagnostics": 0,
-    "inputsUnchanged": true,
-    "diagnosticPolicyCopiesUnchanged": true,
-    "owningCSharpSourceFingerprint": "194ab66ca98836367b40721af618c9efe598090bdf8d289fc5f4664b8e0bf42e",
-    "summary": "Documentation~/Validation/AssetMetadata/summary.json",
-    "qualificationSha256": "9e6836b4e8fda9a1bff9aa1030297c8ca3adf80f7d83e11a921bdaffcf124dd6",
-    "unityVersion": "6000.6.3f1"
+  "unchangedRecipeEvidence": {
+    "source": "Documentation~/Validation/UIPerformance/previous-release.json",
+    "reason": "Only Editor view caching/refresh, release metadata and the owning runtime version constant changed. All supported recipe and runtime behavior sources are unchanged; their recorded functional evidence retains its original tested source and scope. Every literal recipe compiles again in the current complete candidate graph."
   }
 }
