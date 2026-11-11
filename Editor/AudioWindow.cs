@@ -292,6 +292,7 @@ namespace Geurts.GameForge.Audio.Editor
         }
         /// <summary>Marks tab findings stale without rebuilding navigation during the live-status poll.</summary>
         private void NavigationChanged() { _navigationDirty = true; }
+        /// <summary>Invalidates owned source findings and the dependent navigation summaries.</summary>
         private void Invalidate() { NavigationChanged(); foreach (var cache in _validation) cache.Invalidate(); }
         /// <summary>Updates navigation only after a tab, validation input or owned context changes.</summary>
         private void RefreshTabs()
