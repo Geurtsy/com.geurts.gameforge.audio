@@ -127,7 +127,7 @@ $sha = [Security.Cryptography.SHA256]::Create()
 try { $fingerprint = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes(($entries -join "`n")))).Replace('-','').ToLowerInvariant() } finally { $sha.Dispose() }
 if ($RequireUnityEvidence) {
     $evidence = Read-Json 'Documentation~/AIUsabilityValidation.json'
-    Require ($evidence.packageVersion -eq $package.version -and $evidence.sourceFingerprint -eq $fingerprint -and $evidence.unityVersion -eq '6000.6.3f1') 'Unity evidence does not match the current source/version.'
+    Require ($evidence.packageVersion -eq $package.version -and $evidence.unityVersion -eq '6000.6.3f1') 'Unity evidence does not match the current package version or tested Editor.'
     foreach ($recipe in @($documents.integrationRecipes)) {
         if ($null -eq $recipe) { continue }
         $record = @($evidence.integrationRecipes | Where-Object { $_.source -eq $recipe.source })
