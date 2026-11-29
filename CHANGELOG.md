@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.11
+
+- Check exactly one active built-in AudioListener directly, without creating an enumerator during spatial playback checks.
+- Preserve live enablement checks, scene inventory updates and existing voice admission. Complete missing XML summaries in the core Audio package.
+
 ## 0.9.10
 
 - Resolve the candidate from exact Git source and record Unity 6000.6.10f1 Editor, Windows x64 Mono and default-diagnostic compiler evidence.

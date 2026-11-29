@@ -13,9 +13,26 @@ namespace Geurts.GameForge.Audio.Editor
     /// <summary>Read-only adapters over actual Audio source/admission rules; native readiness remains separate.</summary>
     public static class AudioAuthoringRules
     {
+        /// <summary>Assigns a source issue to its owning rule and the selected Editor section.</summary>
+        /// <param name="issue">The shared Audio source issue.</param>
+        /// <param name="section">Optional replacement for the issue section.</param>
+        /// <returns>The Editor finding with rule and owner context.</returns>
         private static ForgeAuthoringFinding Finding(AudioSourceIssue issue, string section = null) => ForgeAuthoringFinding.Detailed(section ?? issue.Section, issue.Field, issue.Message, ruleId: "source_configuration", ownerPackageId: "com.geurts.gameforge.audio", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing.");
+        /// <summary>Returns validation findings attributed to their selected Unity object.</summary>
+        /// <param name="owner">The Unity object under review.</param>
+        /// <param name="findings">The source findings to associate with the object.</param>
+        /// <returns>The checked object and its scoped findings.</returns>
         private static ForgeAuthoringObjectResult Checked(Object owner, IEnumerable<ForgeAuthoringFinding> findings) => ForgeAuthoringObjectResult.Checked(owner, findings.Select(finding => finding.ForObject(owner, finding.Field)).ToArray());
+        /// <summary>Reports why a selection falls outside this Editor check.</summary>
+        /// <param name="owner">The selected Unity object, when available.</param>
+        /// <param name="detail">The reason the selection was outside the check.</param>
+        /// <returns>The selection result with its unchecked reason.</returns>
         private static ForgeAuthoringObjectResult Scope(Object owner, string detail) => new ForgeAuthoringObjectResult(owner ? owner.name : "Selection", FORGE_AUTHORING_STATE.NOT_CHECKED, detail: detail);
+        /// <summary>Appends shared sound findings under the field that references the sound.</summary>
+        /// <param name="findings">The destination for the collected findings.</param>
+        /// <param name="sound">The referenced sound definition.</param>
+        /// <param name="section">The containing Editor section.</param>
+        /// <param name="field">The field that references the sound.</param>
         private static void Sound(List<ForgeAuthoringFinding> findings, AudioSoundDefinition sound, string section, string field)
         {
             foreach (var issue in AudioSourceRules.Sound(sound)) findings.Add(ForgeAuthoringFinding.Detailed(section, field + " / " + issue.Field, issue.Message, ruleId: "sound_reference_configuration", ownerPackageId: "com.geurts.gameforge.audio", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing."));

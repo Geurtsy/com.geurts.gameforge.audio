@@ -90,8 +90,19 @@ namespace Geurts.GameForge.Audio.Tests
                 target.Release(); Object.DestroyImmediate(target);
             }
         }
+        /// <summary>Reads a private Audio window field for an isolated authoring assertion.</summary>
+        /// <param name="window">The disposable Audio window.</param>
+        /// <param name="name">The fixture field to read.</param>
+        /// <returns>The current value in that window.</returns>
         private static object Field(AudioWindow window, string name) => typeof(AudioWindow).GetField(name, BindingFlags.NonPublic | BindingFlags.Instance).GetValue(window);
+        /// <summary>Assigns an isolated draft value to a private Audio window field.</summary>
+        /// <param name="window">The disposable Audio window.</param>
+        /// <param name="name">The fixture field to set.</param>
+        /// <param name="value">The draft value supplied by the test.</param>
         private static void Set(AudioWindow window, string name, object value) => typeof(AudioWindow).GetField(name, BindingFlags.NonPublic | BindingFlags.Instance).SetValue(window, value);
+        /// <summary>Calls a private Audio window lifecycle method in the test fixture.</summary>
+        /// <param name="window">The disposable Audio window.</param>
+        /// <param name="name">The lifecycle method to invoke.</param>
         private static void Call(AudioWindow window, string name) => typeof(AudioWindow).GetMethod(name, BindingFlags.NonPublic | BindingFlags.Instance).Invoke(window, null);
         /// <summary>Asserts collected Source Rules Retain Fail First Contracts Without Repair Or Playback using isolated fixture state.</summary>
         [Test] public void CollectedSourceRulesRetainFailFirstContractsWithoutRepairOrPlayback()

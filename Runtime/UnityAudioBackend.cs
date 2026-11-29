@@ -21,7 +21,27 @@ namespace Geurts.GameForge.Audio
         public string Id => AudioBackends.UnityId;
         public string Limitations => "Unity uses AudioClips, AudioSource spatial falloff and optional authored mixer routing. FMOD banks, events, parameters and snapshots are unsupported. Stop has no authored FMOD fade; local gains above one clamp to one. Edit Mode audition uses Unity's clip Inspector; runtime audition requires Play Mode.";
         public int BankCount => 0;
-        public bool ListenerReady => _listener && _listener.isActiveAndEnabled && _listeners.Count(item => item && item.isActiveAndEnabled) == 1;
+        /// <summary>Checks the selected listener and confirms exactly one active listener in the loaded inventory.</summary>
+        public bool ListenerReady
+        {
+            get
+            {
+                if (!_listener || !_listener.isActiveAndEnabled)
+                    return false;
+
+                // Read live state so enablement changes take effect even when the loaded scene inventory is stable.
+                bool foundActiveListener = false;
+                foreach (var listener in _listeners)
+                {
+                    if (!listener || !listener.isActiveAndEnabled)
+                        continue;
+                    if (foundActiveListener)
+                        return false;
+                    foundActiveListener = true;
+                }
+                return foundActiveListener;
+            }
+        }
         /// <summary>Selects the authored Unity listener from the preferred and alternate bindings.</summary>
         /// <param name="preferred">The primary listener assigned to the binding.</param>
         /// <param name="additional">Alternative backend listeners assigned to the binding.</param>

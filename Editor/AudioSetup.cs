@@ -58,6 +58,8 @@ namespace Geurts.GameForge.Audio.Editor
             var sound = ScriptableObject.CreateInstance<AudioSoundDefinition>(); sound.Id = System.Text.RegularExpressions.Regex.Replace(clip.name.ToLowerInvariant(), "[^a-z0-9]+", "_").Trim('_'); if (string.IsNullOrEmpty(sound.Id)) sound.Id = "new_sound"; sound.DisplayName = clip.name; sound.Clip = clip;
             try { AssetDatabase.CreateAsset(sound, path); return sound; } catch { if (!AssetDatabase.Contains(sound)) UnityEngine.Object.DestroyImmediate(sound); throw; }
         }
+        /// <summary>Rejects invalid or occupied asset paths before a new Audio asset is created.</summary>
+        /// <param name="path">The requested new Audio asset path under Assets.</param>
         private static void RequireNewAssetPath(string path)
         {
             if (string.IsNullOrWhiteSpace(path) || !path.StartsWith("Assets/", StringComparison.Ordinal) || path.Contains("\\") || path.Split('/').Any(part => string.IsNullOrEmpty(part) || part == "." || part == "..") || !path.EndsWith(".asset", StringComparison.OrdinalIgnoreCase)) throw new ArgumentException("Choose a new .asset path inside Assets.", nameof(path));
@@ -95,6 +97,7 @@ namespace Geurts.GameForge.Audio.Editor
             if (!selected || EditorUtility.IsPersistent(selected)) throw new InvalidOperationException("Select a scene object or open the prefab in Prefab Mode.");
             if (!selected.GetComponent<AudioPoolCompletion>()) Undo.AddComponent<AudioPoolCompletion>(selected);
         }
+        /// <summary>Blocks explicit Audio setup writes while the Editor cannot author safely.</summary>
         private static void RequireEdit() { string reason = ForgeEditorOperations.MutationReason(AudioBrick.PackageId); if (reason != null) throw new InvalidOperationException(reason); }
     }
 }

@@ -25,6 +25,8 @@ namespace Geurts.GameForge.Audio.Editor
                 .Concat(ForgeAutomationUtility.Targets<AudioInterfaceBinding>(targets));
             foreach (var value in values.Distinct()) foreach (var result in AudioAuthoringRules.Evaluate(value)) yield return Owned(result);
         }
+        /// <summary>Exposes the supported explicit Editor operations through the shared Audio setup paths.</summary>
+        /// <returns>The owner operations with their previews and explicit authoring callbacks.</returns>
         protected override IEnumerable<ForgeOperation> Actions()
         {
             yield return new ForgeOperation("create_configuration", "Create a Unity Audio configuration at an explicit unused asset path.",

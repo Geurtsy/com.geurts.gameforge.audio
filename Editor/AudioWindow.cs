@@ -185,6 +185,8 @@ namespace Geurts.GameForge.Audio.Editor
             if (_panel is IAudioEditorPanelFeedback operationPanel) operationPanel.AttachOperationControls(actions);
             _refresh = root.schedule.Execute(Refresh).Every(200); Refresh();
         }
+        /// <summary>Draws editable controls for the retained shared defaults draft.</summary>
+        /// <param name="parent">The container for the category defaults controls.</param>
         private void DrawDefaults(VisualElement parent)
         {
             try
@@ -201,6 +203,7 @@ namespace Geurts.GameForge.Audio.Editor
             }
             catch (Exception error) { _defaultsReadError = error.Message; Callout(parent, "Unavailable · Shared defaults", error.Message); if (!(error is InvalidDataException || error is JsonException || error is ArgumentException || error is InvalidCastException)) ForgeLog.Exception(error, null, "Editor"); }
         }
+        /// <summary>Loads the current defaults into a new draft or records why the source is unavailable.</summary>
         private void LoadDefaults()
         {
             _defaultsReadError = null;
@@ -213,6 +216,7 @@ namespace Geurts.GameForge.Audio.Editor
             catch (Exception error) { _defaultsExpected = null; _defaultsReadError = error.Message; if (!(error is InvalidDataException || error is JsonException || error is ArgumentException || error is InvalidCastException)) ForgeLog.Exception(error, null, "Editor"); }
             Invalidate();
         }
+        /// <summary>Updates runtime status, control availability and validation when observed context changes.</summary>
         private void Refresh()
         {
             if (_released || _status == null) return;
@@ -234,17 +238,40 @@ namespace Geurts.GameForge.Audio.Editor
             if (service != null) for (int i = 0; i < 6; i++) { _sliders[i].SetValueWithoutNotify(service.Preferences.GetVolume((FORGE_AUDIO_CATEGORY)i)); _mutes[i].SetValueWithoutNotify(service.Preferences.GetMuted((FORGE_AUDIO_CATEGORY)i)); }
             RefreshTabs();
         }
+        /// <summary>Updates the action result and its severity in the current window.</summary>
+        /// <param name="text">The action message to display.</param>
+        /// <param name="type">The severity of that message.</param>
         private void Result(string text, HelpBoxMessageType type = HelpBoxMessageType.Info) { if (_result != null) { _result.text = text; _result.parent.RemoveFromClassList("forge-error"); if (_result.parent is HelpBox box) box.messageType = type; } }
+        /// <summary>Runs one explicit Audio action, then refreshes findings and presents any actionable failure.</summary>
+        /// <param name="action">The selected authoring or runtime action.</param>
         private void Act(Action action) { try { Result("Ready for an explicit action."); action(); Invalidate(); } catch (Exception error) { Result("Error · " + error.Message, HelpBoxMessageType.Error); if (!(error is InvalidOperationException || error is ArgumentException || error is InvalidDataException || error is JsonException)) ForgeLog.Exception(error, null, "Editor"); Invalidate(); } }
+        /// <summary>Creates a themed button that invokes the supplied explicit action.</summary>
+        /// <param name="parent">The destination for the button.</param>
+        /// <param name="label">The user-visible action label.</param>
+        /// <param name="action">The callback invoked through the action result handler.</param>
+        /// <returns>The attached button.</returns>
         private Button Button(VisualElement parent, string label, Action action)
         {
             var button = new Button(() => Act(action)) { text = label }; button.AddToClassList("forge-primary"); parent.Add(button); return button;
         }
+        /// <summary>Creates a titled instructional card in the selected workflow container.</summary>
+        /// <param name="parent">The destination for the card.</param>
+        /// <param name="title">The visible card heading.</param>
+        /// <param name="description">The instructional card copy.</param>
+        /// <param name="name">The stable Editor element name.</param>
+        /// <returns>The attached card container.</returns>
         private static VisualElement Card(VisualElement parent, string title, string description, string name)
         {
             var card = new VisualElement { name = name }; card.AddToClassList("forge-card");
             Text(card, title).AddToClassList("forge-title"); Text(card, description).AddToClassList("forge-secondary"); parent.Add(card); return card;
         }
+        /// <summary>Creates a collapsible section with a cached read-only Audio validation provider.</summary>
+        /// <param name="parent">The destination for the section.</param>
+        /// <param name="title">The visible section heading.</param>
+        /// <param name="description">The instructions shown inside the section.</param>
+        /// <param name="name">The stable section name used for validation routing.</param>
+        /// <param name="expanded">Whether the section starts expanded.</param>
+        /// <returns>The attached section content container.</returns>
         private VisualElement Section(VisualElement parent, string title, string description, string name, bool expanded)
         {
             var cache = new ForgeAuthoringValidation(() => EvaluateSection(name)); _validation.Add(cache); _sectionValidation[name] = cache;
@@ -252,6 +279,9 @@ namespace Geurts.GameForge.Audio.Editor
             var section = new ForgeAuthoringSection(title, "", cache, expanded, name); section.Root.name = name; _sections.Add(section); parent.Add(section.Root);
             Text(section.Controls, description).AddToClassList("forge-secondary"); return section.Controls;
         }
+        /// <summary>Dispatches one workflow section to its read-only source checks and reports unsupported scope.</summary>
+        /// <param name="name">The workflow section to inspect.</param>
+        /// <returns>The read-only results and their checked scope.</returns>
         private IEnumerable<ForgeAuthoringObjectResult> EvaluateSection(string name)
         {
             if (name == "audio_binding" || name == "audio_unity_integration")
@@ -310,6 +340,12 @@ namespace Geurts.GameForge.Audio.Editor
                 _tabs[i].EnableInClassList("forge-primary", _activeTab == i);
             }
         }
+        /// <summary>Creates a named HelpBox message label for owned status updates.</summary>
+        /// <param name="parent">The destination for the HelpBox.</param>
+        /// <param name="title">The visible message heading.</param>
+        /// <param name="message">The message body.</param>
+        /// <param name="name">An optional stable Editor element name.</param>
+        /// <returns>The wrapped message label inside the HelpBox.</returns>
         private static Label Callout(VisualElement parent, string title, string message, string name = null)
         {
             // Let Unity lay out one wrapped text column beside its native severity icon.
@@ -319,8 +355,17 @@ namespace Geurts.GameForge.Audio.Editor
             label.style.whiteSpace = WhiteSpace.Normal; label.style.minWidth = 0; label.style.flexShrink = 1;
             return label;
         }
+        /// <summary>Adds a named, wrapping text label to the selected workflow container.</summary>
+        /// <param name="parent">The destination for the label.</param>
+        /// <param name="value">The text to display.</param>
+        /// <param name="name">An optional stable Editor element name.</param>
+        /// <returns>The attached wrapping label.</returns>
         private static Label Text(VisualElement parent, string value, string name = null) { var label = new Label(value) { name = name }; label.style.whiteSpace = WhiteSpace.Normal; label.style.flexShrink = 0; parent.Add(label); return label; }
+        /// <summary>Reports a failed Audio operation with its supplied explanation or status.</summary>
+        /// <param name="result">The result returned by the selected Audio operation.</param>
         private static void Require(ForgeAudioResult result) { if (!result.Accepted) throw new InvalidOperationException(result.Explanation ?? result.Status.ToString()); }
+        /// <summary>Stops status refresh and disposes section validation, releasing the optional panel when requested.</summary>
+        /// <param name="releasePanel">Whether to dispose the optional panel instead of retaining a reusable feedback panel.</param>
         private void ReleaseView(bool releasePanel = true)
         {
             _released = true; _refresh?.Pause(); _refresh = null;
@@ -329,8 +374,11 @@ namespace Geurts.GameForge.Audio.Editor
             foreach (var section in _sections) section.Dispose(); _sections.Clear();
             foreach (var cache in _validation) cache.Dispose(); _validation.Clear(); _sectionValidation.Clear();
         }
+        /// <summary>Marks the window lifetime ended and releases every owned view resource.</summary>
         private void ReleaseResources() { _lifetimeEnded = true; ReleaseView(); }
+        /// <summary>Restores the last workflow tab and registers reload and quit cleanup.</summary>
         private void OnEnable() { _lifetimeEnded = false; _activeTab = Mathf.Clamp(SessionState.GetInt("Geurts.Audio.WorkflowTab", 0), 0, 2); AssemblyReloadEvents.beforeAssemblyReload += ReleaseResources; EditorApplication.quitting += ReleaseResources; }
+        /// <summary>Withdraws cleanup callbacks and releases resources when the window closes.</summary>
         private void OnDisable() { AssemblyReloadEvents.beforeAssemblyReload -= ReleaseResources; EditorApplication.quitting -= ReleaseResources; ReleaseResources(); }
     }
 }

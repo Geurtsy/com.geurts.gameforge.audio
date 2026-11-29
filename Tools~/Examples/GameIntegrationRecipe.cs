@@ -12,6 +12,9 @@ namespace Geurts.GameForge.Examples
         private AudioService _service;
         /// <summary>The immutable voice identity; do not substitute a newer voice's handle during cleanup.</summary>
         public AudioHandle Handle { get; }
+        /// <summary>Retains the service and the exact voice handle released on disposal.</summary>
+        /// <param name="service">The owning Audio service.</param>
+        /// <param name="handle">The active voice admitted by that service.</param>
         private GameSoundVoice(AudioService service, AudioHandle handle) { this._service = service; Handle = handle; }
         /// <summary>Prepares on the Unity thread, plays once and releases temporary preparation ownership.</summary>
         /// <param name="service">Ready AudioService.Current, bound to the authored bootstrap.</param>

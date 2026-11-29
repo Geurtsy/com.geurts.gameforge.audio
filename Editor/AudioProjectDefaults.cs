@@ -21,6 +21,8 @@ namespace Geurts.GameForge.Audio.Editor
                 return store;
             }
         }
+        /// <summary>Parses the Audio settings envelope and rejects duplicate properties.</summary>
+        /// <returns>The validated Audio settings JSON object.</returns>
         private static JObject Payload() => JObject.Parse(Store.Read(AudioBrick.PackageId).json, new JsonLoadSettings { DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error });
         /// <summary>Reads a snapshot of shared defaults without writing files; absent values inherit ordinary package defaults.</summary>
         /// <returns>The JObject result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
@@ -44,6 +46,9 @@ namespace Geurts.GameForge.Audio.Editor
             for (int i = 0; i < 6; i++) if (current[((FORGE_AUDIO_CATEGORY)i).ToString()] != null && !(current[((FORGE_AUDIO_CATEGORY)i).ToString()] is JObject)) return "Malformed category defaults were retained.";
             return null;
         }
+        /// <summary>Checks that every requested category volume is finite and within the normalized range.</summary>
+        /// <param name="volumes">The normalized category volume values to check.</param>
+        /// <returns>True if each supplied volume is finite and within zero to one.</returns>
         private static bool ValidVolumes(float[] volumes) { foreach (float value in volumes) if (!AudioValidation.Finite(value) || value < 0 || value > 1) return false; return true; }
         /// <summary>Reads the explicit optional pooling setup without writing or initialising FMOD.</summary>
         /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
