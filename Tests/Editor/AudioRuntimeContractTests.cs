@@ -148,6 +148,7 @@ namespace Geurts.GameForge.Audio.Tests
             }
             finally { UnityEngine.Object.DestroyImmediate(library); UnityEngine.Object.DestroyImmediate(second); UnityEngine.Object.DestroyImmediate(first); }
         }
+        /// <summary>Supplies the required God identity to the isolated runtime fixture.</summary>
         private sealed class TestGod : IBrick
         {
             public string Id => BrickHost.GodId; public string DisplayName => "Test God"; public string Version => "0.18.0"; public string[] Dependencies => Array.Empty<string>();

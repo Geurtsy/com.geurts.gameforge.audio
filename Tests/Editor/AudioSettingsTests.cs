@@ -75,19 +75,57 @@ namespace Geurts.GameForge.Audio.Tests
             }
         }
 
+        /// <summary>Supplies an isolated Settings registry and observes the lifetime of the registered Audio provider.</summary>
         private sealed class SettingsPeer : IBrick, IForgeSettingsProviderRegistry
         {
             public string Id => "com.geurts.gameforge.audio.testsettings"; public string DisplayName => "Test Settings registry"; public string Version => "1.0.0"; public string[] Dependencies => new[] { BrickHost.GodId };
             public IForgeSettingsProvider Provider; public bool WithdrawnWhileAlive;
+
+            /// <summary>Registers the test Settings registry in the isolated host.</summary>
+            /// <param name="context">The context of the isolated host.</param>
             public void Start(BrickContext context) { context.Provide<IForgeSettingsProviderRegistry>(this); }
+
+            /// <summary>Lets the host stop the peer after the provider has been withdrawn.</summary>
             public void Stop() { }
-            public IDisposable Register(IForgeSettingsProvider provider) { Provider = provider; return new Cleanup(() => { WithdrawnWhileAlive = Provider.Settings.All(s => !s.Adapter.UnavailableReason(s.Definition).Contains("STOPPED")); Provider = null; }); }
+
+            /// <summary>Retains the Audio provider and returns a lease that records whether withdrawal occurred while it was usable.</summary>
+            /// <param name="provider">The registered Audio settings provider.</param>
+            /// <returns>A callback lease that releases this registration.</returns>
+            public IDisposable Register(IForgeSettingsProvider provider)
+            {
+                Provider = provider;
+                return new Cleanup(() =>
+                {
+                    WithdrawnWhileAlive = Provider.Settings.All(s => !s.Adapter.UnavailableReason(s.Definition).Contains("STOPPED"));
+                    Provider = null;
+                });
+            }
         }
-        private sealed class Cleanup : IDisposable { private Action _action; internal Cleanup(Action action) { _action = action; } public void Dispose() { var action = _action; _action = null; action?.Invoke(); } }
+
+        /// <summary>Owns one callback that verifies provider withdrawal and clears the test registry.</summary>
+        private sealed class Cleanup : IDisposable
+        {
+            private Action _action;
+
+            /// <summary>Retains the provider cleanup callback for one eventual disposal.</summary>
+            /// <param name="action">The callback that withdraws the provider.</param>
+            internal Cleanup(Action action) { _action = action; }
+
+            /// <summary>Invokes and clears the cleanup callback the first time the lease is disposed.</summary>
+            public void Dispose() { var action = _action; _action = null; action?.Invoke(); }
+        }
+
+        /// <summary>Provides the God dependency identity without activating project services.</summary>
         private sealed class TestGod : IBrick
         {
             public string Id => BrickHost.GodId; public string DisplayName => "Test God"; public string Version => "0.20.0"; public string[] Dependencies => Array.Empty<string>();
-            public void Start(BrickContext context) { } public void Stop() { }
+
+            /// <summary>Starts the test dependency without registering project services.</summary>
+            /// <param name="context">The context of the isolated host.</param>
+            public void Start(BrickContext context) { }
+
+            /// <summary>Stops the test dependency without mutating project services.</summary>
+            public void Stop() { }
         }
     }
 }

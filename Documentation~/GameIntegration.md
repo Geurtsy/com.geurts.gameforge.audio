@@ -31,6 +31,9 @@ namespace Geurts.GameForge.Examples
         private AudioService _service;
         /// <summary>The immutable voice identity; do not substitute a newer voice's handle during cleanup.</summary>
         public AudioHandle Handle { get; }
+        /// <summary>Retains the service and the exact voice handle released on disposal.</summary>
+        /// <param name="service">The owning Audio service.</param>
+        /// <param name="handle">The active voice admitted by that service.</param>
         private GameSoundVoice(AudioService service, AudioHandle handle) { this._service = service; Handle = handle; }
         /// <summary>Prepares on the Unity thread, plays once and releases temporary preparation ownership.</summary>
         /// <param name="service">Ready AudioService.Current, bound to the authored bootstrap.</param>
@@ -71,7 +74,7 @@ Run the installed `Unity.exe` with `-batchmode -nographics -disable-audio -proje
 ```json
 {
   "packageId": "com.geurts.gameforge.audio",
-  "packageVersion": "0.9.10",
+  "packageVersion": "0.9.11",
   "dependencies": {
     "com.unity.nuget.newtonsoft-json": "3.2.2",
     "com.geurts.gameforge.god": "0.38.3",

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.audio",
-  "packageVersion": "0.9.10",
+  "packageVersion": "0.9.11",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -122,7 +122,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.10f1",
-    "scope": "Exact Git-resolved Editor audio admission and the owning recipe, plus Windows x64 Mono slot and handle checks.",
+    "scope": "Git-resolved Editor Audio checks and owning recipe, built-in spatial listener profiling, and Windows x64 Mono voice and listener checks.",
     "unverified": [
       "Audible output device, mixer tuning, FMOD and new IL2CPP acceptance were outside this follow-up."
     ]
