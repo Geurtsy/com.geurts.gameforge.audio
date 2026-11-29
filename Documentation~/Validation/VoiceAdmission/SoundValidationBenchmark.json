@@ -1,0 +1,120 @@
+{
+  "unityVersion": "6000.6.10f1",
+  "baselineCommit": "4bd99bae22e79e2e4f56096becbd527aeb2feb12",
+  "candidateCommit": "e3f7a994e2e260ce718b4d9eadd99cbad573205a",
+  "sourceFingerprint": "a9ca176980de9e6e7af212a5dbfd42a495f3c94349d4b3bb26e182c9fb7b1194",
+  "scope": "Native Editor Stopwatch cost of the individual shared sound validity check. Separate runs use the same probe, matching inputs and exact released or candidate Audio source. This is not a frame-time or whole-playback benchmark.",
+  "method": {
+    "warmupCalls": 256,
+    "batches": 13,
+    "callsPerBatch": 8192,
+    "probeSha256": "c967f31ebb21d1851633bcd10e6dbcf817e1f043ab198a079a018eebc4300325",
+    "parameterCounts": [
+      0,
+      2
+    ],
+    "allocationMeasurement": "Omitted. The Unity Mono current-thread allocation counter returned zero for both candidates, including the allocating baseline."
+  },
+  "baselineResult": {
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "resultSha256": "eb339e4936b11e617ab99912f5abdb47568bb8d541522334420d9f5965724faf",
+    "logSha256": "2fbe37aa1296f247f9f0a5238409a8ad43b3d29c3ebf570423bb48d6c888d20a",
+    "startUtc": "2026-11-29 10:11:46Z",
+    "endUtc": "2026-11-29 10:11:47Z"
+  },
+  "candidateResult": {
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0,
+    "resultSha256": "6fbbe13554c38e88ff7a30fbedec79b1ebbc5c9c1d8082bcb1a25fdad398cad8",
+    "logSha256": "6e4f4fc0541e682794415f81f439b562fa9a388a056dacba63b425c9f5d958f2",
+    "startUtc": "2026-11-29 10:19:56Z",
+    "endUtc": "2026-11-29 10:19:56Z"
+  },
+  "comparisons": {
+    "empty": {
+      "baseline": {
+        "calls": 106496,
+        "medianNanosecondsPerCall": 1677.039,
+        "sampleNanosecondsPerCall": [
+          2718.701,
+          1666.821,
+          1739.246,
+          1499.963,
+          1856.763,
+          1902.002,
+          1529.834,
+          1806.824,
+          1677.039,
+          1456.506,
+          2068.579,
+          1524.097,
+          1583.545
+        ]
+      },
+      "candidate": {
+        "calls": 106496,
+        "medianNanosecondsPerCall": 245.898,
+        "sampleNanosecondsPerCall": [
+          238.354,
+          247.485,
+          284.265,
+          231.653,
+          234.79,
+          238.611,
+          251.404,
+          251.746,
+          242.017,
+          336.279,
+          301.904,
+          245.898,
+          235.181
+        ]
+      },
+      "medianTimeReductionPercent": 85.34
+    },
+    "parameters": {
+      "baseline": {
+        "calls": 106496,
+        "medianNanosecondsPerCall": 4537.732,
+        "sampleNanosecondsPerCall": [
+          3701.123,
+          4176.843,
+          4537.732,
+          5182.593,
+          5696.973,
+          5312.83,
+          4440.906,
+          4956.348,
+          5204.297,
+          4152.197,
+          4482.019,
+          4749.878,
+          3660.767
+        ]
+      },
+      "candidate": {
+        "calls": 106496,
+        "medianNanosecondsPerCall": 391.809,
+        "sampleNanosecondsPerCall": [
+          737.842,
+          448.438,
+          396.24,
+          432.007,
+          391.809,
+          461.511,
+          507.117,
+          369.91,
+          384.375,
+          390.93,
+          391.467,
+          376.636,
+          359.29
+        ]
+      },
+      "medianTimeReductionPercent": 91.37
+    }
+  }
+}

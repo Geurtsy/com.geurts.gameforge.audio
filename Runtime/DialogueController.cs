@@ -24,12 +24,16 @@ namespace Geurts.GameForge.Audio
     /// <summary>Sixteen channels maximum; each has one active line and eight prepared queued lines.</summary>
     public sealed class DialogueController
     {
+        /// <summary>Retains a pending or playing dialogue line and its owned preparation, ducking and voice resources.</summary>
         private sealed class Entry { internal DialogueLine Line; internal IDisposable Bank; internal IDisposable Duck; internal AudioHandle Handle; internal bool Finished, Prepared; internal CancellationTokenSource Preparation; }
+        /// <summary>Tracks ordered pending entries and the active line for one dialogue channel.</summary>
         private sealed class Channel { internal readonly Queue<Entry> Queue = new Queue<Entry>(8); internal Entry Active; internal int Pending; internal bool PendingInterrupt; }
         private readonly AudioService _service;
         private readonly Dictionary<string, Channel> _channels = new Dictionary<string, Channel>(StringComparer.Ordinal);
         private readonly Channel[] _channelSlots = new Channel[16];
         private CancellationTokenSource _lifetime = new CancellationTokenSource();
+        /// <summary>Creates the bounded dialogue controller for an Audio service.</summary>
+        /// <param name="service">The service that owns playback and ducking handles.</param>
         internal DialogueController(AudioService service) { this._service = service; }
         /// <summary>Prepares and admits a bounded dialogue line under its explicit queue, reject or interrupt policy.</summary>
         /// <param name="line">Caller-supplied DialogueLine input selecting the line for this operation.</param>
@@ -79,6 +83,7 @@ namespace Geurts.GameForge.Audio
                 finally { entry.Preparation = null; channel.Pending--; if (line.Policy == AUDIO_DIALOGUE_POLICY.INTERRUPT) channel.PendingInterrupt = false; }
             }
         }
+        /// <summary>Starts prepared lines in channel order and releases finished or ownerless dialogue entries.</summary>
         internal void Tick()
         {
             foreach (var channel in _channelSlots)
@@ -99,7 +104,13 @@ namespace Geurts.GameForge.Audio
                 try { entry.Line.Started?.Invoke(entry.Line.SubtitleKey); } catch (Exception error) { AudioService.LogFailure("Dialogue started observer", error); }
             }
         }
+        /// <summary>Checks whether a dialogue owner still has an active hierarchy or enabled component.</summary>
+        /// <param name="owner">The object that owns the dialogue line.</param>
+        /// <returns>Whether the object can continue owning the queued or playing line.</returns>
         private static bool Alive(UnityEngine.Object owner) => owner && (!(owner is Behaviour behaviour) || behaviour.isActiveAndEnabled) && (!(owner is GameObject gameObject) || gameObject.activeInHierarchy);
+        /// <summary>Completes an entry once and releases only its own preparation, playback and ducking resources.</summary>
+        /// <param name="entry">The dialogue entry being completed.</param>
+        /// <param name="reason">The reason supplied to the completion observer.</param>
         private void End(Entry entry, AUDIO_COMPLETION_REASON reason)
         {
             if (entry.Finished) return; entry.Finished = true;
@@ -123,6 +134,7 @@ namespace Geurts.GameForge.Audio
                 for (int i = 0; i < count; i++) { var entry = channel.Queue.Dequeue(); if (entry.Line.Owner == owner) End(entry, AUDIO_COMPLETION_REASON.OWNER_RELEASED); else channel.Queue.Enqueue(entry); }
             }
         }
+        /// <summary>Cancels pending preparation and releases all active and queued dialogue from this service.</summary>
         internal void Reset()
         {
             _lifetime.Cancel(); _lifetime.Dispose(); _lifetime = new CancellationTokenSource();

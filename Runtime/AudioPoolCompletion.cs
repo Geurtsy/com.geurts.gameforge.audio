@@ -53,8 +53,11 @@ namespace Geurts.GameForge.Audio
         public void PoolReturning(ForgePoolLease lease, FORGE_POOL_RETURN_REASON reason) { if (lease.Equals(_lease)) { _prepared = false; Release(); } }
         /// <summary>Releases the final owned voice.</summary>
         public void PoolDispose() { _prepared = false; Release(); }
+        /// <summary>Invalidates the pool completion lease and releases owned playback when disabled.</summary>
         private void OnDisable() { _prepared = false; Release(); }
+        /// <summary>Invalidates the pool completion lease and releases owned playback when destroyed.</summary>
         private void OnDestroy() { _prepared = false; Release(); }
+        /// <summary>Immediately stops the current owned voice and clears playback and pause state.</summary>
         private void Release() { _service?.TryStop(_handle, true); _service = null; _handle = default; _paused = false; }
     }
 }

@@ -23,15 +23,23 @@ namespace Geurts.GameForge.Audio
         private AudioHandle _last;
         private AudioService _autoService;
         private long _autoRevision;
+        /// <summary>Registers this emitter and checks whether its configured automatic playback can start.</summary>
         private void OnEnable() { _autoService = null; if (!_registered.Contains(this)) _registered.Add(this); TryAuto(AudioService.Current); }
+        /// <summary>Unregisters this emitter and releases only the voices it owns.</summary>
         private void OnDisable() { _autoService = null; _registered.Remove(this); AudioService.Current?.ReleaseOwner(this); }
+        /// <summary>Attempts automatic playback once for an eligible enabled emitter per ready service.</summary>
+        /// <param name="service">The service to use for automatic playback.</param>
         private void TryAuto(AudioService service)
         {
             if (!Application.isPlaying || !PlayOnEnable || service?.State != FORGE_AUDIO_STATE.READY || (_autoService == service && _autoRevision == service.BindingRevision)) return;
             _autoService = service; _autoRevision = service.BindingRevision; Play();
         }
+        /// <summary>Prunes destroyed emitters and offers automatic playback to the remaining enabled owners.</summary>
+        /// <param name="service">The Audio service reporting readiness.</param>
         internal static void ServiceReady(AudioService service)
         { _registered.RemoveAll(item => !item); foreach (var emitter in _registered.ToArray()) if (emitter && emitter.isActiveAndEnabled) emitter.TryAuto(service); }
+        /// <summary>Restores enabled emitter registrations from loaded scenes and checks automatic playback.</summary>
+        /// <param name="service">The service for the restored registry.</param>
         internal static void RestoreRegistry(AudioService service)
         {
             foreach (var emitter in UnityEngine.Object.FindObjectsByType<AudioEmitter>(FindObjectsInactive.Exclude))

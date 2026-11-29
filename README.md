@@ -10,9 +10,9 @@ This release requires **God 0.38.3**. Optional peer integrations retain their ex
 
 The Audio panel reserves a readable form row when space is limited; its separate actions and results scroll within their remaining area.
 
-**Version:** 0.9.8 · **Unity:** 6000.6.3f1 · **Package:** `com.geurts.gameforge.audio`
+**Version:** 0.9.9 · **Unity minimum:** 6000.6.3f1 · **Package:** `com.geurts.gameforge.audio`
 
-One Audio brick owns playback handles, lifetimes, reusable sound identities, music/ambience transitions, dialogue queues, six category controls and setup. New configurations use Unity AudioClips with no FMOD installation. God is the sole mandatory Geurts brick (0.33.1); licensed Odin Inspector and Quantum Console remain required external tools. Settings, UI, Object Pooling and Scene Loading are optional peers using God contracts.
+One Audio brick owns playback handles, lifetimes, reusable sound identities, music/ambience transitions, dialogue queues, six category controls and setup. New configurations use Unity AudioClips with no FMOD installation. God is the sole mandatory Geurts brick; licensed Odin Inspector and Quantum Console remain required external tools. Settings, UI, Object Pooling and Scene Loading are optional peers using God contracts.
 
 Install the published immutable Git release through God. Source checkouts are separate authoring repositories, never embedded consumer packages. Consumer updates remain explicit.
 
@@ -22,7 +22,7 @@ Install the published immutable Git release through God. Source checkouts are se
 
 Shared read-only rules preserve existing runtime first-failure and normalization contracts. Common sound/project rules do not certify selected-backend preparation, parameter metadata, event wiring or physical listening. Scene binding uses the actual loaded ordinary bootstrap; a content-scene owner is rejected before creating a backend or runtime host. Existing bindings/scenes are retained, and any intended move remains explicit with Undo. See [the scoped authoring validation](Documentation~/AuthoringValidation.md) for exact evidence and remaining rendered/physical acceptance.
 
-## First Unity sound
+## Help for the first Unity sound
 
 1. Open **Tools > Geurts Game Forge > Audio**, then **Setup**. Create a Unity configuration at a project-owned Audio asset path; it includes an empty library. New filename suggestions use `DATA_Audio_UnityConfiguration`, `DATA_Audio_SoundLibrary` and `DATA_Audio_UnitySound`; existing asset identities are preserved.
 2. Select an imported AudioClip and choose **Create Unity sound from selected clip**. Set a unique lower_snake_case ID, content category and 2D/3D one-shot/loop mode. Add the definition to the configuration's library. Set Unity spatial distances and optional mixer output explicitly.
@@ -71,13 +71,13 @@ Backend selection is an explicit configuration edit outside Play, validated befo
 
 ## Shared behavior and limits
 
-Both backends implement one-shots, spatial positioning/attachments, controlled loops, owned pause, local gain, per-definition/owner/capacity limits, natural completion, scene cleanup and master/category volume controls. Settings owns transactional Apply/Cancel and persistence when installed; Audio adapters read and restore the selected backend's actual owned controls. Standalone preferences retain separate mute and volume, debounce saving and preserve foreign God settings fields.
+Both backends implement one-shots, spatial positioning/attachments, controlled loops, owned pause, local gain, per-definition/owner/capacity limits, natural completion, scene cleanup and master/category volume controls. For configuration and recovery, see [voice admission Help](Documentation~/RuntimeAPI.md#help-with-voice-admission). Settings owns transactional Apply/Cancel and persistence when installed; Audio adapters read and restore the selected backend's actual owned controls. Standalone preferences retain separate mute and volume, debounce saving and preserve foreign God settings fields.
 
 Unity controls its owned AudioSources and multiplies master/category/local gains. It never changes global AudioListener volume/pause or exposed mixer parameters. Unity clips have no FMOD events, banks, authored labels, global parameters or snapshots: these requests reject explicitly. Unity's final AudioSource gain clamps to one; Stop has no authored FMOD fade. Clip Inspector audition is supported outside Play; owned runtime audition requires Play.
 
 FMOD validates built event 2D/3D and one-shot/loop metadata, exact parameters, banks and snapshots. Category control reads native VCA base gains, excluding downstream snapshot modulation; shutdown restores original owned gains. The vendor 2.03.14 RuntimeManager internally uses DontDestroyOnLoad without a supported disabling option in the installed source. This is a vendor compatibility limitation; Audio does not patch or own that vendor system, and all first-party Audio runtime objects stay in the bootstrap scene.
 
-See [repeatable validation](Tools~/Validation/README.md), [current runtime API](Documentation~/RuntimeAPI.md), [current authoring evidence](Documentation~/AuthoringValidation.md) and [historical 0.6 evidence](Documentation~/Validation.md). Automated compilation/operation results do not certify listening, visual interaction or physical devices.
+See [repeatable validation](Tools~/Validation/README.md), [current runtime API](Documentation~/RuntimeAPI.md), [historical authoring evidence](Documentation~/AuthoringValidation.md) and [historical 0.6 evidence](Documentation~/Validation.md). Automated compilation/operation results do not certify listening, visual interaction or physical devices.
 
 ## Panel layout correction (0.9.0)
 
@@ -87,7 +87,7 @@ The header keeps its natural height; the longer integration introduction scrolls
 ```json
 {
   "packageId": "com.geurts.gameforge.audio",
-  "packageVersion": "0.9.8",
+  "packageVersion": "0.9.9",
   "dependencies": {
     "com.unity.nuget.newtonsoft-json": "3.2.2",
     "com.geurts.gameforge.god": "0.38.3",

@@ -23,6 +23,7 @@ namespace Geurts.GameForge.Audio
         [Required] public AudioSoundDefinition Ambience;
         [ForgeSection("Runtime"), BoxGroup("Runtime/Values")]
         [ShowInInspector, ReadOnly] public int ListenerColliderCount { get; private set; }
+        /// <summary>Registers a uniquely identified ambience zone and refreshes the listener's selection.</summary>
         private void OnEnable()
         {
             _zones.RemoveAll(zone => !zone);
@@ -31,9 +32,15 @@ namespace Geurts.GameForge.Audio
             if (!_zones.Contains(this)) _zones.Add(this);
             RefreshDesired();
         }
+        /// <summary>Removes the zone, clears its collider occupancy and updates the selected ambience.</summary>
         private void OnDisable() { _zones.Remove(this); _colliders.Clear(); ListenerColliderCount = 0; RefreshDesired(); }
+        /// <summary>Tracks an entering collider and reevaluates the listener's zone selection.</summary>
+        /// <param name="other">The collider entering this zone.</param>
         private void OnTriggerEnter(Collider other) { _colliders.Add(other); RefreshDesired(); }
+        /// <summary>Removes an exiting collider and reevaluates the listener's zone selection.</summary>
+        /// <param name="other">The collider leaving this zone.</param>
         private void OnTriggerExit(Collider other) { _colliders.Remove(other); RefreshDesired(); }
+        /// <summary>Restores enabled scene zones after a play session starts without a domain reload.</summary>
         internal static void RestoreRegistry()
         {
             _zones.RemoveAll(zone => !zone || !zone.isActiveAndEnabled);
@@ -41,6 +48,7 @@ namespace Geurts.GameForge.Audio
                 if (zone.isActiveAndEnabled && !_zones.Contains(zone)) zone.OnEnable();
             _lastService = null; _desired = null; RefreshDesired();
         }
+        /// <summary>Selects the valid listener zone by priority and ID, falling back to the bound project's default ambience.</summary>
         internal static void RefreshDesired()
         {
             var service = AudioService.Current;
@@ -59,11 +67,16 @@ namespace Geurts.GameForge.Audio
             _lastService = service; _desired = next;
             if (next) Observe(service, next); else service.Ambience.Stop();
         }
+        /// <summary>Observes the requested ambience transition and reports non-cancellation failures.</summary>
+        /// <param name="service">The service that owns the ambience controller.</param>
+        /// <param name="sound">The selected ambience cue.</param>
         private static async void Observe(AudioService service, AudioSoundDefinition sound)
         {
             var result = await service.Ambience.Play(sound);
             if (!result.Accepted && result.Status != FORGE_AUDIO_STATUS.CANCELLED) ForgeLog.Warning("Ambience: " + result.Status + ". " + result.Explanation, FORGE_AUDIENCE.DEVELOPER, sound, "Audio");
         }
+        /// <summary>Clears the last ambience selection when its owning service stops.</summary>
+        /// <param name="service">The stopped service.</param>
         internal static void ServiceStopped(AudioService service) { if (_lastService == service) { _lastService = null; _desired = null; } }
     }
 }

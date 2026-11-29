@@ -16,7 +16,7 @@ namespace Geurts.GameForge.Audio
         /// <summary>The stable Unity Package Manager identity.</summary>
         public const string PackageId = "com.geurts.gameforge.audio";
         /// <summary>The version shared by the package manifest and God registration.</summary>
-        public const string PackageVersion = "0.9.8";
+        public const string PackageVersion = "0.9.9";
         /// <summary>The full name displayed in Game Forge God.</summary>
         public const string PackageName = "Geurts Game Forge Audio";
 
@@ -68,11 +68,14 @@ namespace Geurts.GameForge.Audio
             _service?.Dispose(); _service = null;
         }
 
+        /// <summary>Refreshes the optional Settings adapter when the selected audio backend becomes ready.</summary>
+        /// <param name="state">The new state of the Audio service.</param>
         private void OnAudioStateChanged(FORGE_AUDIO_STATE state)
         {
             // One scoped token is refreshed when real banks become ready, so Settings can activate saved values.
             if (state == FORGE_AUDIO_STATE.READY) RefreshSettingsRegistration();
         }
+        /// <summary>Releases the prior Settings registration and attaches the current provider when its registry is available.</summary>
         private void RefreshSettingsRegistration()
         {
             if (_service == null || _context == null) return;

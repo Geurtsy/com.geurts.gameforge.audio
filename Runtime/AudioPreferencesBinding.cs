@@ -27,9 +27,12 @@ namespace Geurts.GameForge.Audio
         private BrickRegistry _registry;
         private Action _unsubscribe;
         private bool _hydrating;
+        /// <summary>Attaches this binding to the currently available Audio preferences.</summary>
         private void OnEnable() { Subscribe(); }
         // Registry replacement occurs on Play lifecycle; this cheap identity check does no scene scan.
+        /// <summary>Rebinds only when Unity's active Forge registry identity changes across play lifecycle transitions.</summary>
         private void Update() { if (_registry != BrickHost.Current) Subscribe(); }
+        /// <summary>Releases previous registrations and subscribes to capability changes in the current registry.</summary>
         private void Subscribe()
         {
             Disconnect(); _registry = BrickHost.Current;
@@ -39,6 +42,7 @@ namespace Geurts.GameForge.Audio
             _unsubscribe = () => observed.Changed -= Resolve;
             Resolve();
         }
+        /// <summary>Resolves the current preference provider and refreshes availability and displayed values.</summary>
         private void Resolve()
         {
             if (_provider != null) _provider.Changed -= OnChanged;
@@ -47,7 +51,10 @@ namespace Geurts.GameForge.Audio
             if (_provider != null) _provider.Changed += OnChanged;
             AvailabilityChanged.Invoke(Available); Hydrate();
         }
+        /// <summary>Refreshes the bound controls when their selected category changes.</summary>
+        /// <param name="category">The updated Audio category.</param>
         private void OnChanged(FORGE_AUDIO_CATEGORY category) { if (category == Category) Hydrate(); }
+        /// <summary>Publishes the current volume and mute state while blocking synchronous setter feedback.</summary>
         private void Hydrate()
         {
             if (_provider == null || !AudioValidation.Category(Category) || _hydrating) return;
@@ -65,7 +72,9 @@ namespace Geurts.GameForge.Audio
         public void ResetPreferences() { LastResult = _provider?.ResetPreferences().Status.ToString() ?? "AUDIO_UNAVAILABLE"; }
         /// <summary>Explicitly flushes this player's accepted Audio preferences and reports the result.</summary>
         public void Save() { LastResult = _provider?.Flush().Status.ToString() ?? "AUDIO_UNAVAILABLE"; }
+        /// <summary>Detaches this Audio preferences binding when the component is disabled.</summary>
         private void OnDisable() { Disconnect(); }
+        /// <summary>Releases current registry and preference subscriptions and clears the provider.</summary>
         private void Disconnect() { _unsubscribe?.Invoke(); _unsubscribe = null; if (_provider != null) _provider.Changed -= OnChanged; _provider = null; _registry = null; }
     }
 }
