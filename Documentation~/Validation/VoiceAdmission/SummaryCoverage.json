@@ -1,0 +1,27 @@
+{
+  "Scope": "All 23 Audio Runtime C# files and the affected integration test, under Windows Editor symbols. Checks class, method and constructor summaries, C# parsing and XML well-formedness.",
+  "Packages": [
+    {
+      "Owner": "com.geurts.gameforge.audio",
+      "Version": "0.9.9",
+      "Commit": "e3f7a994e2e260ce718b4d9eadd99cbad573205a",
+      "Files": 24,
+      "Declarations": {
+        "class": {
+          "Count": 39,
+          "MissingSummary": 0
+        },
+        "method": {
+          "Count": 222,
+          "MissingSummary": 0
+        },
+        "constructor": {
+          "Count": 13,
+          "MissingSummary": 0
+        }
+      }
+    }
+  ],
+  "ParseErrors": [],
+  "Findings": []
+}

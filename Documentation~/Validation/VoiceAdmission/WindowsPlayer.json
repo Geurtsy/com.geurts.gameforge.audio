@@ -1,0 +1,27 @@
+{
+  "sourceFingerprint": "a9ca176980de9e6e7af212a5dbfd42a495f3c94349d4b3bb26e182c9fb7b1194",
+  "unityVersion": "6000.6.10f1",
+  "target": "StandaloneWindows64",
+  "scriptingBackend": "Mono2x",
+  "configuration": "release, Low stripping",
+  "buildWarnings": 0,
+  "buildErrors": 0,
+  "buildExit": 0,
+  "playerExit": 0,
+  "succeeded": true,
+  "audioRoute": "An isolated bootstrap with no authored AudioSources. The single generated test clip is filled and read back as zero PCM and played at zero gain; no FMOD backend installed.",
+  "checks": [
+    "ready",
+    "retained handle",
+    "three limits",
+    "slot reuse",
+    "stale generation",
+    "exact cleanup"
+  ],
+  "buildReportSha256": "0f4558dbf690155dc0fdcce4e9ec942b06f1286f66d55ea77586ffeb124fe51a",
+  "buildLogSha256": "b4649d61c329b6f044d955c55ddd4bb8933d8f6cbc15dab9b32bf8f0e59b1285",
+  "playerReportSha256": "2a267707f8c68761f2265dfafa35ec9dcb51a7e35a4accc4fb51d2cf19db8373",
+  "playerLogSha256": "3cc5496113d5cb5f1ddac8cfcda8ea52d56d2c9a46d156c2611d185f61cc3774",
+  "playerBinarySha256": "e3e8927e9f5f56b116c63e5ddd8896838cd73b9a03dcdeae92ef0e6245601fdc",
+  "ownerAssemblySha256": "95da1cac3690ef3879eca73f8222a68dd17dd6de6d62156052c43d8145407a17"
+}
