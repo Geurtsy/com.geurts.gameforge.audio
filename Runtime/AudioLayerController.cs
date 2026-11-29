@@ -21,6 +21,11 @@ namespace Geurts.GameForge.Audio
         private float _outgoingGain = 1;
         public AudioSoundDefinition CurrentCue => _cue;
         public bool Transitioning => _progress < 1;
+        /// <summary>Initializes the bounded two-voice transition controller for one content category.</summary>
+        /// <param name="service">The Audio service managing both handles.</param>
+        /// <param name="owner">The lifetime owner of the layer voices.</param>
+        /// <param name="category">The accepted content category.</param>
+        /// <param name="duration">The gain transition duration in seconds.</param>
         internal AudioLayerController(AudioService service, UnityEngine.Object owner, FORGE_AUDIO_CATEGORY category, float duration)
         { this._service = service; this._owner = owner; this._category = category; this._duration = duration; }
 
@@ -53,6 +58,8 @@ namespace Geurts.GameForge.Audio
             catch (Exception error) { return new ForgeAudioResult(FORGE_AUDIO_STATUS.BANK_LOAD_FAILED, error.Message); }
             finally { preparation?.Dispose(); if (_pending == request) _pending = null; request.Dispose(); }
         }
+        /// <summary>Advances the equal-power gain transition and releases the outgoing voice at completion.</summary>
+        /// <param name="deltaTime">Elapsed unscaled time in seconds.</param>
         internal void Tick(float deltaTime)
         {
             if (_progress >= 1) return;
@@ -69,6 +76,7 @@ namespace Geurts.GameForge.Audio
             _outgoingGain = _progress < 1 ? Mathf.Sin(_progress * Mathf.PI * .5f) : 1;
             _service.TryStop(_outgoing, true); _outgoing = _current; _current = default; _cue = null; _progress = 0;
         }
+        /// <summary>Cancels pending preparation, stops owned voices and resets the layer to idle.</summary>
         internal void Reset()
         {
             _pending?.Cancel(); _pending = null;
@@ -87,6 +95,9 @@ namespace Geurts.GameForge.Audio
     {
         private readonly AudioLayerController _layers;
         public AudioSoundDefinition CurrentCue => _layers.CurrentCue;
+        /// <summary>Creates the music layer using the service's owned playback and its default crossfade duration.</summary>
+        /// <param name="service">The Audio service managing music handles.</param>
+        /// <param name="owner">The lifetime owner of the music layer.</param>
         internal MusicController(AudioService service, UnityEngine.Object owner) { _layers = new AudioLayerController(service, owner, FORGE_AUDIO_CATEGORY.MUSIC, 1.5f); }
         /// <summary>Prepares a music cue before replacing the current cue; repeating the current cue does not restart it.</summary>
         /// <param name="cue">Caller-supplied AudioSoundDefinition input selecting the cue for this operation.</param>
@@ -106,7 +117,10 @@ namespace Geurts.GameForge.Audio
         public ForgeAudioResult SetIntensity(string parameter, float value) => _layers.SetParameter(parameter, value);
         /// <summary>Requests this owner's sounds to stop, retaining authored fades where supported.</summary>
         public void Stop() => _layers.Stop();
+        /// <summary>Advances the backing music layer transition.</summary>
+        /// <param name="deltaTime">Elapsed unscaled time in seconds.</param>
         internal void Tick(float deltaTime) => _layers.Tick(deltaTime);
+        /// <summary>Cancels the pending music cue and releases both owned layer voices.</summary>
         internal void Reset() => _layers.Reset();
     }
 }

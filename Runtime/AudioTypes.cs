@@ -16,6 +16,10 @@ namespace Geurts.GameForge.Audio
         public readonly int Slot;
         public readonly uint SlotGeneration;
         public bool IsValid => ServiceGeneration != 0 && SlotGeneration != 0;
+        /// <summary>Creates a handle tied to one service and one generation of a voice slot.</summary>
+        /// <param name="service">The owning service generation.</param>
+        /// <param name="slot">The selected voice slot index.</param>
+        /// <param name="generation">The current slot generation.</param>
         internal AudioHandle(long service, int slot, uint generation) { ServiceGeneration = service; Slot = slot; SlotGeneration = generation; }
         /// <summary>Compares service generation, slot and slot generation as one immutable playback identity.</summary>
         /// <param name="other">Caller-supplied AudioHandle input selecting the other for this operation.</param>

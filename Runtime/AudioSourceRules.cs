@@ -13,6 +13,10 @@ namespace Geurts.GameForge.Audio
         public string Section { get; }
         public string Field { get; }
         public string Message { get; }
+        /// <summary>Creates a read-only finding for a specific Audio authoring field.</summary>
+        /// <param name="section">The affected authoring section.</param>
+        /// <param name="field">The affected field.</param>
+        /// <param name="message">The reason and correction guidance for the finding.</param>
         public AudioSourceIssue(string section, string field, string message) { Section = section; Field = field; Message = message; }
     }
     /// <summary>Collected read-only source rules shared by authoring and existing fail-first runtime APIs.</summary>
@@ -35,6 +39,9 @@ namespace Geurts.GameForge.Audio
             try { return owner.scene == ForgeBootstrap.RequireOwnershipScene() ? null : "Audio binding must belong to the retained ordinary bootstrap scene. Existing content was retained; move the intended binding explicitly with Undo before starting Audio."; }
             catch (InvalidOperationException error) { return error.Message; }
         }
+        /// <summary>Exposes collected findings through a read-only collection.</summary>
+        /// <param name="issues">The complete list of source validation findings.</param>
+        /// <returns>A read-only view of the findings.</returns>
         private static ReadOnlyCollection<AudioSourceIssue> Freeze(List<AudioSourceIssue> issues) => issues.AsReadOnly();
         /// <summary>Returns the first authored dialogue line matching the selected lookup identity.</summary>
         /// <param name="issues">Caller-supplied IEnumerable&lt;AudioSourceIssue&gt; input selecting the issues for this operation.</param>
@@ -45,19 +52,55 @@ namespace Geurts.GameForge.Audio
         /// <returns>The IReadOnlyList&lt;AudioSourceIssue&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static IReadOnlyList<AudioSourceIssue> Sound(AudioSoundDefinition sound)
         {
-            var issues = new List<AudioSourceIssue>();
-            if (!sound) { issues.Add(new AudioSourceIssue("Sound", "Sound", "Select a sound definition.")); return Freeze(issues); }
-            if (string.IsNullOrWhiteSpace(sound.Id) || sound.Id != sound.Id.Trim()) issues.Add(new AudioSourceIssue("Identity", "Id", "Assign a stable sound ID without surrounding spaces."));
-            if (!Enum.IsDefined(typeof(AUDIO_PLAYBACK_MODE), sound.Mode) || !AudioValidation.Category(sound.Category) || sound.Category == FORGE_AUDIO_CATEGORY.MASTER) issues.Add(new AudioSourceIssue("Playback", "Mode / Category", "Choose a valid playback mode and content category."));
-            if (!AudioValidation.Gain(sound.Gain) || sound.ConcurrentLimit < 1 || sound.ConcurrentLimit > 256) issues.Add(new AudioSourceIssue("Playback", "Gain / ConcurrentLimit", "Gain or voice limit is invalid."));
-            if (sound.Parameters == null || sound.BackendAssignments == null) issues.Add(new AudioSourceIssue("Backend assignments", "Parameters / BackendAssignments", "Assignment and parameter lists cannot be null."));
-            if (sound.Parameters != null) for (int i = 0; i < sound.Parameters.Length; i++)
+            List<AudioSourceIssue> issues = null;
+            if (!sound)
             {
-                var parameter = sound.Parameters[i];
-                if (string.IsNullOrWhiteSpace(parameter.Name) || !AudioValidation.Finite(parameter.Value) || !Enum.IsDefined(typeof(AUDIO_PARAMETER_VALUE_KIND), parameter.Kind) || (parameter.Kind == AUDIO_PARAMETER_VALUE_KIND.LABEL && string.IsNullOrEmpty(parameter.Label))) issues.Add(new AudioSourceIssue("Backend assignments", "Parameters[" + i + "]", "Use finite parameter values or exact labels with valid names."));
-                for (int j = 0; j < i; j++) if (sound.Parameters[j].Name == parameter.Name) { issues.Add(new AudioSourceIssue("Backend assignments", "Parameters[" + i + "]", "Duplicate parameter: " + parameter.Name)); break; }
+                AddSoundIssue(ref issues, "Sound", "Sound", "Select a sound definition.");
+                return Freeze(issues);
             }
-            return Freeze(issues);
+
+            if (string.IsNullOrWhiteSpace(sound.Id) || sound.Id != sound.Id.Trim())
+                AddSoundIssue(ref issues, "Identity", "Id", "Assign a stable sound ID without surrounding spaces.");
+            if (sound.Mode is not (AUDIO_PLAYBACK_MODE.ONE_SHOT_2D or AUDIO_PLAYBACK_MODE.ONE_SHOT_3D
+                    or AUDIO_PLAYBACK_MODE.LOOP_2D or AUDIO_PLAYBACK_MODE.LOOP_3D)
+                || !AudioValidation.Category(sound.Category) || sound.Category == FORGE_AUDIO_CATEGORY.MASTER)
+                AddSoundIssue(ref issues, "Playback", "Mode / Category", "Choose a valid playback mode and content category.");
+            if (!AudioValidation.Gain(sound.Gain) || sound.ConcurrentLimit < 1 || sound.ConcurrentLimit > 256)
+                AddSoundIssue(ref issues, "Playback", "Gain / ConcurrentLimit", "Gain or voice limit is invalid.");
+
+            // Keep finding order the same for fail-first runtime checks and full authoring reports.
+            var parameters = sound.Parameters;
+            if (parameters == null || sound.BackendAssignments == null)
+                AddSoundIssue(ref issues, "Backend assignments", "Parameters / BackendAssignments", "Assignment and parameter lists cannot be null.");
+
+            int parameterCount = parameters?.Length ?? 0;
+            for (int i = 0; i < parameterCount; i++)
+            {
+                var parameter = parameters[i];
+                if (string.IsNullOrWhiteSpace(parameter.Name) || !AudioValidation.Finite(parameter.Value)
+                    || parameter.Kind is not (AUDIO_PARAMETER_VALUE_KIND.NUMBER or AUDIO_PARAMETER_VALUE_KIND.LABEL)
+                    || (parameter.Kind == AUDIO_PARAMETER_VALUE_KIND.LABEL && string.IsNullOrEmpty(parameter.Label)))
+                    AddSoundIssue(ref issues, "Backend assignments", "Parameters[" + i + "]", "Use finite parameter values or exact labels with valid names.");
+
+                for (int j = 0; j < i; j++)
+                {
+                    if (parameters[j].Name != parameter.Name) continue;
+                    AddSoundIssue(ref issues, "Backend assignments", "Parameters[" + i + "]", "Duplicate parameter: " + parameter.Name);
+                    break;
+                }
+            }
+            return issues == null ? Array.Empty<AudioSourceIssue>() : Freeze(issues);
+        }
+
+        /// <summary>Allocates the finding collection only after discovering an invalid sound field.</summary>
+        /// <param name="issues">The optional collection of findings accumulated so far.</param>
+        /// <param name="section">The affected authoring section.</param>
+        /// <param name="field">The affected authoring field.</param>
+        /// <param name="message">The explanation reported to the caller.</param>
+        private static void AddSoundIssue(ref List<AudioSourceIssue> issues, string section, string field, string message)
+        {
+            issues ??= new List<AudioSourceIssue>();
+            issues.Add(new AudioSourceIssue(section, field, message));
         }
         /// <summary>Checks every library entry without constructing, caching or changing its authored lookup.</summary>
         /// <param name="library">Caller-supplied SoundLibrary input selecting the library for this operation.</param>

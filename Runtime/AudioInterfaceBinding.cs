@@ -26,6 +26,9 @@ namespace Geurts.GameForge.Audio
         public void Back() => Play(BackSound, 2);
         /// <summary>Submits the hover cue only when explicitly enabled; default hover behavior is silent.</summary>
         public void Hover() { if (HoverEnabled) Play(HoverSound, 3); }
+        /// <summary>Validates and throttles a configured interface cue before requesting a service-owned one-shot.</summary>
+        /// <param name="sound">The authored cue for this control action.</param>
+        /// <param name="cue">The per-action throttle index.</param>
         private void Play(AudioSoundDefinition sound, int cue)
         {
             if (!AudioSourceRules.InterfaceCue(sound)) { LastResult = "INVALID_CONFIGURATION"; return; }

@@ -1,4 +1,4 @@
-# Audio runtime API 0.9.8
+# Audio runtime API 0.9.9
 All playback calls require Unity's main thread. God 0.38.3 is the sole mandatory Geurts brick. Audio starts without acquired backend resources; Running registration does not certify a configured, Ready service. Resolve optional capabilities after registry changes and never retain a stopped provider.
 
 ## Optional consumers
@@ -16,6 +16,10 @@ Use AudioService.Current.PrepareSoundAsync(AudioSoundDefinition, cancellation) a
 TryStop, TryPause, TrySetVolume, numeric/exact-label TrySetParameter and IsActive validate service and slot generations. Stale handles cannot control replacement voices. TryStop(handle, true) requests immediate owned release; authored fade behavior depends on the backend. Owner/scene release, binding loss, backend replacement and shutdown release owned resources. Completion observers cannot prevent cleanup.
 
 The service preallocates 256 managed slots; configurations can select a smaller capacity. Default definition capacity is 16; emitters default to four one-shots or one loop. Overflow rejects the newest request. Definition, emitter, request and transition gains remain separate, including valid zero gain. Collected source rules retain runtime first-failure admission contracts without repair or playback.
+
+## Help with voice admission
+
+Assign the sound's **Concurrent Limit** to cap voices for that definition. **Managed Capacity** in the Audio configuration caps the service's managed voice slots. Custom calls to `TryPlay` also set `AudioPlayRequest.OwnerLimit` for the supplied owner. For example, set a looping sound's limit to one to keep a second request from starting another instance. Audio reports `VOICE_LIMIT_REACHED` and returns an invalid handle when any limit is reached. Wait for a voice to finish or release a handle you own before requesting another. See [the tested recipe](GameIntegration.md) for preparation, admission and cleanup.
 
 ## Backends and native API migration
 
@@ -69,7 +73,7 @@ See [current implementation status](ImplementationStatus.md), [authoring evidenc
 ```json
 {
   "packageId": "com.geurts.gameforge.audio",
-  "packageVersion": "0.9.8",
+  "packageVersion": "0.9.9",
   "dependencies": {
     "com.unity.nuget.newtonsoft-json": "3.2.2",
     "com.geurts.gameforge.god": "0.38.3",

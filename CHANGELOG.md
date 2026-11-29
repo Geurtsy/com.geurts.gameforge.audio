@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.9 — 2026-11-29
+
+- Reuse the empty result for valid sound definitions and stop scanning managed voices once a playback limit is reached.
+- Preserve ordered authoring findings, backend selection and generation-scoped playback ownership.
+- Complete Runtime XML summaries and document the voice admission controls. Qualify the release in Unity 6000.6.10f1.
+
 ## 0.9.8 — 2026-11-12
 
 - Refresh workflow tab summaries after actual navigation or finding changes instead of rebuilding them on each live-status poll.

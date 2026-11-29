@@ -9,14 +9,18 @@ namespace Geurts.GameForge.Audio
     /// <summary>Player overrides in God's envelope. Never writes shared ProjectSettings or source assets.</summary>
     public sealed class AudioPreferences : IForgeAudioPreferences, IDisposable
     {
+        /// <summary>Describes the supported Audio settings payload for validation and packaging.</summary>
         [Serializable] internal sealed class PayloadShape
         {
+            /// <summary>Creates the serializable Audio payload used by the settings contract.</summary>
             public PayloadShape() { }
             public CategoryShape audioDefaults, audioPlayerOverrides;
             public bool fmodObjectPoolingEnabled;
         }
+        /// <summary>Describes the six named category values in an Audio settings payload.</summary>
         [Serializable] internal sealed class CategoryShape
         { public ValueShape MASTER, MUSIC, SOUND_EFFECTS, AMBIENCE, INTERFACE, DIALOGUE; }
+        /// <summary>Describes the persisted volume and mute flag for one audio category.</summary>
         [Serializable] internal sealed class ValueShape { public float volume; public bool muted; }
         private readonly BrickSettingsStore _store;
         private readonly Func<bool> _writable;
@@ -48,7 +52,12 @@ namespace Geurts.GameForge.Audio
             catch (Exception error) { SetSaveState(FORGE_AUDIO_SAVE_STATE.FAILED); AudioService.LogFailure("Read player audio preferences", error); }
         }
 
+        /// <summary>Parses the Audio JSON payload while rejecting duplicate property names.</summary>
+        /// <param name="json">The serialized Audio payload, with null treated as an empty object.</param>
+        /// <returns>The parsed settings object.</returns>
         private static JObject Parse(string json) => JObject.Parse(json ?? "{}", new JsonLoadSettings { DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error });
+        /// <summary>Rejects malformed stored defaults or player overrides before the owning store accepts them.</summary>
+        /// <param name="json">The complete saved Audio settings object.</param>
         internal static void ValidateSavedPayload(string json)
         {
             BrickSettingsStore.ValidateJson<PayloadShape>(json);
@@ -56,8 +65,18 @@ namespace Geurts.GameForge.Audio
             ReadValues(Container(payload, "audioDefaults"), volumes, muted, null, null);
             ReadValues(Container(payload, "audioPlayerOverrides"), volumes, muted, new bool[6], new bool[6]);
         }
+        /// <summary>Reads a named optional object section from the Audio settings payload.</summary>
+        /// <param name="payload">The parsed Audio settings object.</param>
+        /// <param name="key">The expected section name.</param>
+        /// <returns>The section object, or null when absent.</returns>
         private static JObject Container(JObject payload, string key)
         { var value = payload[key]; if (value != null && !(value is JObject)) throw new JsonException(key + " must be an object."); return value as JObject; }
+        /// <summary>Validates all included categories before applying their values and override flags.</summary>
+        /// <param name="payload">The optional defaults or player override object.</param>
+        /// <param name="volumes">The staged collection of normalized volume values.</param>
+        /// <param name="muted">The staged collection of mute flags.</param>
+        /// <param name="volumeFlags">Optional destination for authored volume flags.</param>
+        /// <param name="muteFlags">Optional destination for authored mute flags.</param>
         private static void ReadValues(JObject payload, float[] volumes, bool[] muted, bool[] volumeFlags, bool[] muteFlags)
         {
             if (payload == null) return;
@@ -88,10 +107,16 @@ namespace Geurts.GameForge.Audio
             if (volumeFlags != null) Array.Copy(candidateVolumeFlags, volumeFlags, 6);
             if (muteFlags != null) Array.Copy(candidateMuteFlags, muteFlags, 6);
         }
+        /// <summary>Rejects preference operations outside the owning Unity main thread.</summary>
         private void CheckThread() { if (_thread != Environment.CurrentManagedThreadId) throw new InvalidOperationException("Audio preferences require the Unity main thread."); }
         private bool Available => !_disposed && !ExternallyControlled && _writable();
+        /// <summary>Returns the authored effective default gain for a category.</summary>
+        /// <param name="category">The content or master category to read.</param>
+        /// <returns>The authored gain, or zero for a muted default.</returns>
         internal float AuthoredDefault(FORGE_AUDIO_CATEGORY category) => _defaultMuted[(int)category] ? 0 : _defaults[(int)category];
         // Taking ownership is inert: retained standalone files are never copied into Settings or rewritten.
+        /// <summary>Transitions preference ownership and cancels any pending local save.</summary>
+        /// <param name="controlled">Whether an external Settings provider owns volume changes.</param>
         internal void SetExternalControl(bool controlled)
         {
             CheckThread();
@@ -99,6 +124,9 @@ namespace Geurts.GameForge.Audio
             _dirty = false;
             SetSaveState(FORGE_AUDIO_SAVE_STATE.SAVED);
         }
+        /// <summary>Hydrates an externally owned effective gain without scheduling a standalone save.</summary>
+        /// <param name="category">The category updated by the external Settings owner.</param>
+        /// <param name="value">The effective normalized gain.</param>
         internal void ObserveExternalGain(FORGE_AUDIO_CATEGORY category, float value)
         {
             CheckThread();
@@ -155,13 +183,19 @@ namespace Geurts.GameForge.Audio
             }
             MarkPending(); return new ForgeAudioResult(FORGE_AUDIO_STATUS.ACCEPTED);
         }
+        /// <summary>Marks player preferences pending and sets the coalesced save deadline.</summary>
         private void MarkPending() { _dirty = true; _saveAt = _clock() + .5; SetSaveState(FORGE_AUDIO_SAVE_STATE.PENDING); }
+        /// <summary>Notifies observers of the committed in-memory category value.</summary>
+        /// <param name="category">The changed Audio category.</param>
         private void Notify(FORGE_AUDIO_CATEGORY category) { try { Changed?.Invoke(category); } catch (Exception error) { AudioService.LogFailure("Preference observer", error); } }
+        /// <summary>Updates persistence status and notifies observers when the state changes.</summary>
+        /// <param name="state">The new Audio preference persistence state.</param>
         private void SetSaveState(FORGE_AUDIO_SAVE_STATE value)
         {
             if (SaveState == value) return; SaveState = value;
             try { SaveStateChanged?.Invoke(value); } catch (Exception error) { AudioService.LogFailure("Save observer", error); }
         }
+        /// <summary>Flushes a dirty pending preference when its scheduled deadline has elapsed.</summary>
         internal void Tick() { if (!_disposed && _dirty && SaveState == FORGE_AUDIO_SAVE_STATE.PENDING && _clock() >= _saveAt) Flush(); }
         /// <summary>Attempts one fresh-envelope save and reports failure without erasing malformed existing data.</summary>
         /// <returns>The ForgeAudioResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
