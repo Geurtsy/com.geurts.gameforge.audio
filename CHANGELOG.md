@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.10
+
+- Resolve the candidate from exact Git source and record Unity 6000.6.10f1 Editor, Windows x64 Mono and default-diagnostic compiler evidence.
+- Preserve built-in audio admission, reusable validation storage and generation-safe handle cleanup.
+
 ## 0.9.9 — 2026-11-29
 
 - Reuse the empty result for valid sound definitions and stop scanning managed voices once a playback limit is reached.

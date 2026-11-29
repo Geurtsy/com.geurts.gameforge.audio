@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.audio",
-  "packageVersion": "0.9.9",
+  "packageVersion": "0.9.10",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -122,10 +122,9 @@
   ],
   "validation": {
     "unityVersion": "6000.6.10f1",
-    "scope": "Strict Editor compiler replay, nonvisual sound validation and the supported built-in playback integration. See current evidence for Windows player scope.",
+    "scope": "Exact Git-resolved Editor audio admission and the owning recipe, plus Windows x64 Mono slot and handle checks.",
     "unverified": [
-      "Interactive desktop and physical input acceptance.",
-      "Declared runtime features have not been exercised by merely capturing a report."
+      "Audible output device, mixer tuning, FMOD and new IL2CPP acceptance were outside this follow-up."
     ]
   }
 }
