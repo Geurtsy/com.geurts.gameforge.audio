@@ -1,24 +1,20 @@
 {
+  "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.audio",
-  "packageVersion": "0.9.11",
+  "packageVersion": "0.9.12",
+  "publicationReady": true,
+  "recordedUtc": "2026-12-02T23:22:57.961123+00:00",
+  "documentationAuthorityCommit": "e6b1f52e303ae4f40d9092a2cfc9e14f5a6a27bd",
+  "fixtureCommandmentsVersion": "0.81.41",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "8b7a6aaeb608bd6b5fc0b20ab4408b11af1c5a28",
-  "commandmentsVersion": "0.81.41",
-  "commandmentsCommit": "87aef0e4c6b795885d46f4e8f199a5cb5a9ec2d8",
+  "testedSourceCommit": "39c77fd6d0d5806dbac948b8de7a97e2b45a0304",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.audio",
-      "version": "0.9.11",
+      "version": "0.9.12",
       "source": "git",
-      "commit": "8b7a6aaeb608bd6b5fc0b20ab4408b11af1c5a28",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#8b7a6aaeb608bd6b5fc0b20ab4408b11af1c5a28"
-    },
-    {
-      "packageId": "com.geurts.gameforge.god",
-      "version": "0.48.6",
-      "source": "git",
-      "commit": "b0511f09c7a174bd1ab3344a95ece52ab4df9047",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#b0511f09c7a174bd1ab3344a95ece52ab4df9047"
+      "commit": "39c77fd6d0d5806dbac948b8de7a97e2b45a0304",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#39c77fd6d0d5806dbac948b8de7a97e2b45a0304"
     },
     {
       "packageId": "com.geurts.gameforge.compatibility",
@@ -26,38 +22,39 @@
       "source": "git",
       "commit": "dae019cbc10071ccc4228791b0c1c754a0190eeb",
       "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#dae019cbc10071ccc4228791b0c1c754a0190eeb"
+    },
+    {
+      "packageId": "com.geurts.gameforge.god",
+      "version": "0.48.6",
+      "source": "git",
+      "commit": "b0511f09c7a174bd1ab3344a95ece52ab4df9047",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#b0511f09c7a174bd1ab3344a95ece52ab4df9047"
     }
   ],
-  "passed": 27,
+  "localDependencyProfile": {
+    "com.rlabrecque.steamworks.net": {
+      "version": "2025.165.1-geurts.1",
+      "source": "local prepared fixture input"
+    },
+    "com.unity.inputsystem": {
+      "version": "1.20.3-geurts.1",
+      "source": "local prepared fixture input"
+    },
+    "com.unity.test-framework": {
+      "version": "1.8.1-geurts.1",
+      "source": "local prepared fixture input"
+    },
+    "com.unity.ugui": {
+      "version": "2.6.3-geurts.1",
+      "source": "local prepared fixture input"
+    }
+  },
+  "passed": 3,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
-    "Geurts.GameForge.Audio.Tests.AudioAuthoringTests.AuthoredOwnerOutsideBootstrapRejectsBeforeSceneOrBackendMutation",
-    "Geurts.GameForge.Audio.Tests.AudioAuthoringTests.ClosedSectionsExposeSharedErrorsAndRebuildRetainsDefaultsDraft",
     "Geurts.GameForge.Audio.Tests.AudioAuthoringTests.CollectedSourceRulesRetainFailFirstContractsWithoutRepairOrPlayback",
-    "Geurts.GameForge.Audio.Tests.AudioAuthoringTests.DialogueAndInterfaceAdmissionShareRuntimeRulesAndRetainIgnoredScope",
-    "Geurts.GameForge.Audio.Tests.AudioAuthoringTests.EmbeddedOwnerRebuildCannotRestorePackageOperationsAndStandaloneKeepsThem",
-    "Geurts.GameForge.Audio.Tests.AudioAuthoringTests.PublicAssetCreationPersistsLibraryAndRefusesExistingIdentityOrOutsidePaths",
-    "Geurts.GameForge.Audio.Tests.AudioAuthoringTests.RelevantUndoCorrectsCachedOwnerFindingsAndMultipleSelectionsKeepNames",
-    "Geurts.GameForge.Audio.Tests.AudioAuthoringTests.ReloadReleaseDisposesCachesAndLateCreationCannotReacquireThem",
-    "Geurts.GameForge.Audio.Tests.AudioBackendTests.CoreHasNoFmodAssemblyReferenceAndNewConfigurationDefaultsToUnity",
-    "Geurts.GameForge.Audio.Tests.AudioBackendTests.IntegrationSectionsAreReadOnlyAndKeepTheSelectedBackend(False)",
-    "Geurts.GameForge.Audio.Tests.AudioBackendTests.IntegrationSectionsAreReadOnlyAndKeepTheSelectedBackend(True)",
-    "Geurts.GameForge.Audio.Tests.AudioBackendTests.UnityRejectsMissingClipAndSnapshotWithoutDiscardingReferences",
-    "Geurts.GameForge.Audio.Tests.AudioBackendTests.UnityReportsUnsupportedNativeOperations",
-    "Geurts.GameForge.Audio.Tests.AudioRuntimeContractTests.DefaultResultRejectsAndGodHasNoBackendReference",
-    "Geurts.GameForge.Audio.Tests.AudioRuntimeContractTests.DeniedPreferenceWriteRetainsExistingBytes",
-    "Geurts.GameForge.Audio.Tests.AudioRuntimeContractTests.DisabledProviderRejectsStaleReferenceWithoutStartingFmod",
-    "Geurts.GameForge.Audio.Tests.AudioRuntimeContractTests.InvalidPreferenceNeverChangesAcceptedValueOrNotifies",
-    "Geurts.GameForge.Audio.Tests.AudioRuntimeContractTests.LibraryRejectsDuplicateOrdinalIdsButPreservesCase",
-    "Geurts.GameForge.Audio.Tests.AudioRuntimeContractTests.MalformedLaterCategoryDoesNotPartiallyApplyEarlierValues",
-    "Geurts.GameForge.Audio.Tests.AudioRuntimeContractTests.MalformedPayloadIsNeverReplacedAndShutdownDoesNotClaimSaved",
-    "Geurts.GameForge.Audio.Tests.AudioRuntimeContractTests.PreferencesKeepForeignPayloadAndLatestEnabledState",
-    "Geurts.GameForge.Audio.Tests.AudioSettingsTests.ProviderWorksInEitherOrderAndWithdrawsBeforeBackendStops(True)",
-    "Geurts.GameForge.Audio.Tests.AudioSettingsTests.ProviderWorksInEitherOrderAndWithdrawsBeforeBackendStops(False)",
-    "Geurts.GameForge.Audio.Tests.AudioSettingsTests.SettingsOwnershipLeavesStandaloneFilesDormantAndHydrationInert",
-    "Geurts.GameForge.Audio.Validation.SoundValidationCost.SoundValidationRead(False)",
-    "Geurts.GameForge.Audio.Validation.SoundValidationCost.SoundValidationRead(True)",
+    "Geurts.GameForge.Audio.Tests.AudioAuthoringTests.OffscreenPanelKeepsHeaderCalloutsTabsAndActionsSeparate",
     "Geurts.GameForge.Examples.Tests.AudioIntegrationRecipeTests.BuiltInVoiceOwnsOnlyItsHandle"
   ],
   "examplesCompiled": true,
@@ -77,7 +74,7 @@
     "profile": "Windows batch-mode Editor test fixture",
     "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "8b7a6aaeb608bd6b5fc0b20ab4408b11af1c5a28",
+    "testedSourceCommit": "39c77fd6d0d5806dbac948b8de7a97e2b45a0304",
     "diagnostics": 0,
     "inputsUnchanged": true,
     "verifiedInputCount": 1947,
@@ -446,10 +443,19 @@
       }
     ]
   },
-  "publicationReady": true,
+  "nonvisualValidation": {
+    "sourceChanges": "The four-size offscreen authoring test checks layout geometry, voice ownership and scene state without pixel reads.",
+    "compiledTools": [],
+    "captureSourceScanMatches": 0
+  },
+  "limits": [
+    "Validation uses isolated fixtures and locally prepared Unity dependencies.",
+    "Historical performance measurements retain their exact source identities.",
+    "No visual, live consumer, device or production deployment acceptance is claimed."
+  ],
   "windowsPlayer": {
     "unityVersion": "6000.6.10f1",
-    "testedSourceCommit": "8b7a6aaeb608bd6b5fc0b20ab4408b11af1c5a28",
+    "testedSourceCommit": "39c77fd6d0d5806dbac948b8de7a97e2b45a0304",
     "platform": "Windows x64 Mono",
     "succeeded": true,
     "warnings": 0,
@@ -472,7 +478,7 @@
       "profile": "Windows x64 Mono release player",
       "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
       "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-      "testedSourceCommit": "8b7a6aaeb608bd6b5fc0b20ab4408b11af1c5a28",
+      "testedSourceCommit": "39c77fd6d0d5806dbac948b8de7a97e2b45a0304",
       "diagnostics": 0,
       "inputsUnchanged": true,
       "verifiedInputCount": 1212,
@@ -668,51 +674,5 @@
         }
       ]
     }
-  },
-  "spatialListenerObservation": {
-    "registeredListeners": 16,
-    "checksPerSample": 1024,
-    "positiveControlEvents": 1,
-    "matchedCases": 6,
-    "releasedAllocationEvents": [
-      1024,
-      1024
-    ],
-    "candidateAllocationEvents": [
-      0,
-      0
-    ],
-    "releasedSourceCommit": "625bdb661c5505465876b3e2caf4a305aa87b42e",
-    "testedSourceCommit": "8b7a6aaeb608bd6b5fc0b20ab4408b11af1c5a28",
-    "scope": "Warmed Editor calls to built-in spatial playback readiness with a direct copy of the released readiness expression on the same 16 discovered listener entries. One listener remains enabled. Each sample makes 1,024 checks using a calibrated current-thread managed allocation event recorder. Behavior parity covers one listener, duplicates, disabled selection, destruction, no ready listener and re-enablement. The recorder measured only this operation in the Editor."
-  },
-  "summaryAudit": {
-    "sourceFiles": 37,
-    "catalogueSummaryGapsClosed": 51,
-    "supportedExampleGapsClosed": 1,
-    "missingSummaries": 0,
-    "syntaxErrors": 0
-  },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.9.10.json",
-  "soundValidationObservation": {
-    "scope": "Warmed main-thread validation of eligible sound definitions. Only managed allocation events in the isolated Editor were measured.",
-    "points": [
-      {
-        "case": "empty",
-        "allocationEvents": 0,
-        "profiledValidations": 106496,
-        "medianNanoseconds": 292.358
-      },
-      {
-        "case": "parameters",
-        "allocationEvents": 0,
-        "profiledValidations": 106496,
-        "medianNanoseconds": 423.999
-      }
-    ]
-  },
-  "scope": "Disposable Windows batch-mode Editor tests and a real isolated Windows x64 Mono player. Exercises built-in voice admission and live spatial listener changes, limits, retained handle boundaries, generation safety and owned cleanup. The native probe uses a silent audio route. The fixture uses local licensed Odin Inspector and Quantum Console and local prepared Unity dependencies.",
-  "unverified": [
-    "Audible output, mixer and device tuning, FMOD, new IL2CPP and consumer installation remain outside this qualification."
-  ]
+  }
 }

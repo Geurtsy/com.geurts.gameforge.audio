@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.12
+
+- Remove GPU pixel readback and PNG output from the offscreen Audio authoring test while retaining panel geometry, service and scene assertions.
+
 ## 0.9.11
 
 - Check exactly one active built-in AudioListener directly, without creating an enumerator during spatial playback checks.
