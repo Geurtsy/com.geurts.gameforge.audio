@@ -1,20 +1,20 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.audio",
-  "packageVersion": "0.9.16",
+  "packageVersion": "0.9.17",
   "publicationReady": true,
-  "recordedUtc": "2026-12-03T07:08:09.707529+00:00",
-  "documentationAuthorityCommit": "62d5728e11a00b341bc225f1270c5c9262bda474",
-  "fixtureCommandmentsVersion": "0.81.97",
+  "recordedUtc": "2026-12-03T08:27:54.861561+00:00",
+  "documentationAuthorityCommit": "3a443f58952103a2f95023f999145e7dbbcfb999",
+  "fixtureCommandmentsVersion": "0.81.103",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "097d6abc963caecdff3ab58c886307a144264105",
+  "testedSourceCommit": "665f7b3d4aae5b1e688e52f8e1b2bbbb3d0e76a2",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.audio",
-      "version": "0.9.16",
+      "version": "0.9.17",
       "source": "git",
-      "commit": "097d6abc963caecdff3ab58c886307a144264105",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#097d6abc963caecdff3ab58c886307a144264105"
+      "commit": "665f7b3d4aae5b1e688e52f8e1b2bbbb3d0e76a2",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#665f7b3d4aae5b1e688e52f8e1b2bbbb3d0e76a2"
     },
     {
       "packageId": "com.geurts.gameforge.compatibility",
@@ -71,7 +71,7 @@
     "Geurts.GameForge.Audio.Tests.AudioSettingsTests.ProviderWorksInEitherOrderAndWithdrawsBeforeBackendStops(False)",
     "Geurts.GameForge.Audio.Tests.AudioSettingsTests.SettingsOwnershipLeavesStandaloneFilesDormantAndHydrationInert",
     "Geurts.GameForge.Examples.Tests.AudioIntegrationRecipeTests.BuiltInVoiceOwnsOnlyItsHandle",
-    "Geurts.GameForge.Validation.AudioSlotProbe.CountsSparseVoicesInSlotOrder"
+    "Geurts.GameForge.Validation.AudioMixProbe.ChangesCategoryAndMasterGainsForSilentVoices"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [
@@ -90,7 +90,7 @@
     "profile": "Windows batch-mode Editor test fixture",
     "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "097d6abc963caecdff3ab58c886307a144264105",
+    "testedSourceCommit": "665f7b3d4aae5b1e688e52f8e1b2bbbb3d0e76a2",
     "diagnostics": 0,
     "inputsUnchanged": true,
     "verifiedInputCount": 1944,
@@ -443,13 +443,13 @@
   },
   "windowsPlayer": {
     "unityVersion": "6000.6.10f1",
-    "testedSourceCommit": "097d6abc963caecdff3ab58c886307a144264105",
+    "testedSourceCommit": "665f7b3d4aae5b1e688e52f8e1b2bbbb3d0e76a2",
     "platform": "Windows x64 Mono",
     "succeeded": true,
     "warnings": 0,
     "errors": 0,
     "exitCode": 0,
-    "passedChecks": 13,
+    "passedChecks": 14,
     "checks": [
       "ready",
       "retained handle",
@@ -461,6 +461,7 @@
       "disabled listener rejection",
       "duplicate listener recovery",
       "sparse cross-slot cleanup and callback reuse",
+      "category and master volume routing",
       "silent focus envelope",
       "owner release",
       "ambience start and cleanup"
@@ -470,7 +471,7 @@
       "profile": "Windows x64 Mono release player",
       "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
       "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-      "testedSourceCommit": "097d6abc963caecdff3ab58c886307a144264105",
+      "testedSourceCommit": "665f7b3d4aae5b1e688e52f8e1b2bbbb3d0e76a2",
       "diagnostics": 0,
       "inputsUnchanged": true,
       "verifiedInputCount": 1212,
@@ -672,85 +673,66 @@
     "missingSummaries": 0,
     "syntaxErrors": 0
   },
-  "voiceTraversalBenchmark": {
-    "baselineCommit": "52a4a94d09c1da45154a78931d8ac4c1845f24a3",
-    "candidateCommit": "097d6abc963caecdff3ab58c886307a144264105",
-    "probeSha256": "eb65c296f3ac0977eae37822155dadbfde1bfe2bf618936d0a909271c14b0373",
-    "scope": "Sequential matched Unity Editor Play Mode sessions with silent built-in voices. The timed owner-count API enumerates the same active voice slots as admission and cleanup. It excludes backend playback costs and consumer frame time.",
-    "callsPerSample": 8192,
-    "warmupCalls": 1024,
+  "categoryMixBenchmark": {
+    "baselineCommit": "246f6104555f1d0d73bf6e029920ea74ee7cdf25",
+    "candidateCommit": "665f7b3d4aae5b1e688e52f8e1b2bbbb3d0e76a2",
+    "probeSha256": "66c7e096a399eef931967144c3333f9bfd1c4b9680dc1aa1df6e31fbc5e58b40",
+    "scope": "Sequential matched Unity Editor Play Mode sessions with silent built-in voices. The timed preference API changes gains in a matched 72-voice mix with eight music voices and 64 effects voices. Source-write counts are derived from the backend loops and checked against the exact voice inventory.",
+    "timingLimit": "The master workload had identical source-write counts and its elapsed samples shifted between sessions. Report source-write counts as the performance result.",
+    "callsPerSample": 2048,
+    "warmupCalls": 256,
     "workloads": [
       {
-        "workload": "dense",
-        "activeVoices": 66,
+        "workload": "category",
+        "activeVoices": 72,
+        "baselineSourceWritesPerChange": 72,
+        "candidateSourceWritesPerChange": 8,
         "baselineMicroseconds": [
-          1.93859,
-          1.91982,
-          2.59846,
-          1.69984,
-          1.80836,
-          1.62826,
-          1.72992
+          50.647509765625,
+          49.264404296875,
+          46.2845703125,
+          48.830322265625,
+          47.187939453125,
+          49.03740234375,
+          41.906689453125
         ],
         "candidateMicroseconds": [
-          1.88662,
-          1.80975,
-          1.79083,
-          1.94354,
-          2.09391,
-          2.11588,
-          1.83712
+          22.554541015625,
+          22.653369140625,
+          23.040576171875,
+          22.220751953125,
+          22.99052734375,
+          25.679443359375,
+          21.9658203125
         ],
-        "baselineMedianMicroseconds": 1.80836,
-        "candidateMedianMicroseconds": 1.88662
+        "baselineMedianMicroseconds": 48.830322265625,
+        "candidateMedianMicroseconds": 22.653369140625
       },
       {
-        "workload": "mixed",
-        "activeVoices": 9,
+        "workload": "master",
+        "activeVoices": 72,
+        "baselineSourceWritesPerChange": 72,
+        "candidateSourceWritesPerChange": 72,
         "baselineMicroseconds": [
-          0.75779,
-          0.74628,
-          0.92871,
-          0.72338,
-          0.75596,
-          0.80431,
-          0.74943
+          46.791650390625,
+          41.153857421875,
+          44.49619140625,
+          46.3470703125,
+          45.0646484375,
+          39.81611328125,
+          42.826025390625
         ],
         "candidateMicroseconds": [
-          0.3094,
-          0.33942,
-          0.31237,
-          0.3165,
-          0.31252,
-          0.33682,
-          0.30533
+          25.3076171875,
+          26.018603515625,
+          23.659423828125,
+          24.15556640625,
+          24.6677734375,
+          23.826220703125,
+          25.8373046875
         ],
-        "baselineMedianMicroseconds": 0.75596,
-        "candidateMedianMicroseconds": 0.31252
-      },
-      {
-        "workload": "sparse",
-        "activeVoices": 2,
-        "baselineMicroseconds": [
-          0.61367,
-          0.60826,
-          0.63805,
-          0.66622,
-          0.69185,
-          0.63574,
-          0.71968
-        ],
-        "candidateMicroseconds": [
-          0.11743,
-          0.12114,
-          0.11871,
-          0.11982,
-          0.12168,
-          0.1157,
-          0.14531
-        ],
-        "baselineMedianMicroseconds": 0.63805,
-        "candidateMedianMicroseconds": 0.11982
+        "baselineMedianMicroseconds": 44.49619140625,
+        "candidateMedianMicroseconds": 24.6677734375
       }
     ]
   },

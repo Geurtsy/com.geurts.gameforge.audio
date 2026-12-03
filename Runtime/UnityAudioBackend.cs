@@ -128,12 +128,18 @@ namespace Geurts.GameForge.Audio
         /// <returns>The successful gain read result.</returns>
         public ForgeAudioResult ReadVolume(FORGE_AUDIO_CATEGORY category, out float value)
         { value = _volumes[(int)category]; return new ForgeAudioResult(FORGE_AUDIO_STATUS.ACCEPTED); }
-        /// <summary>Writes an owned category gain and refreshes existing voices.</summary>
+        /// <summary>Writes an owned category gain and refreshes voices that use it.</summary>
         /// <param name="category">The category to change.</param>
         /// <param name="value">The normalized base gain.</param>
         /// <returns>The successful gain update result.</returns>
         public ForgeAudioResult SetVolume(FORGE_AUDIO_CATEGORY category, float value)
-        { _volumes[(int)category] = value; foreach (var voice in _voices) voice.RefreshGain(); return new ForgeAudioResult(FORGE_AUDIO_STATUS.ACCEPTED); }
+        {
+            _volumes[(int)category] = value;
+            foreach (var voice in _voices)
+                if (category == FORGE_AUDIO_CATEGORY.MASTER || voice.Category == category)
+                    voice.RefreshGain();
+            return new ForgeAudioResult(FORGE_AUDIO_STATUS.ACCEPTED);
+        }
         /// <summary>Reports the Unity backend's unsupported snapshot operation without creating playback.</summary>
         /// <param name="sound">The authored snapshot definition supplied by the caller.</param>
         /// <returns>The unsupported snapshot result.</returns>
@@ -152,7 +158,8 @@ namespace Geurts.GameForge.Audio
         {
             private UnityAudioBackend _backend;
             private AudioSource _source;
-            private readonly FORGE_AUDIO_CATEGORY _category;
+            /// <summary>The category used by this voice's mix.</summary>
+            internal FORGE_AUDIO_CATEGORY Category { get; }
             private readonly Transform _attachment;
             private float _gain;
             private bool _paused, _stopped;
@@ -163,7 +170,7 @@ namespace Geurts.GameForge.Audio
             /// <param name="attachment">The optional transform the voice follows.</param>
             /// <param name="gain">The temporary voice gain before mixing.</param>
             internal Voice(UnityAudioBackend backend, AudioSource source, FORGE_AUDIO_CATEGORY category, Transform attachment, float gain)
-            { _backend = backend; _source = source; _category = category; _attachment = attachment; _gain = gain; }
+            { _backend = backend; _source = source; Category = category; _attachment = attachment; _gain = gain; }
             /// <summary>Updates the voice attachment position and reports whether the source finished or stopped.</summary>
             /// <param name="completed">Receives whether playback is finished.</param>
             /// <returns>The successful polling result.</returns>
@@ -178,7 +185,7 @@ namespace Geurts.GameForge.Audio
             /// <returns>The successful pause update result.</returns>
             public ForgeAudioResult Pause(bool paused) { if (_source && paused != _paused) { if (paused) _source.Pause(); else _source.UnPause(); } _paused = paused; return new ForgeAudioResult(FORGE_AUDIO_STATUS.ACCEPTED); }
             /// <summary>Applies the current voice gain and backend mix to the owned AudioSource.</summary>
-            internal void RefreshGain() { if (_source && _backend != null) _source.volume = Mathf.Clamp01(_gain * _backend.Mix(_category)); }
+            internal void RefreshGain() { if (_source && _backend != null) _source.volume = Mathf.Clamp01(_gain * _backend.Mix(Category)); }
             /// <summary>Updates the temporary voice gain and refreshes the mixed source volume.</summary>
             /// <param name="gain">The new voice gain before category mixing.</param>
             /// <returns>The successful gain update result.</returns>

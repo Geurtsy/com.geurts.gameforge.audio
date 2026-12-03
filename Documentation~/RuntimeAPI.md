@@ -1,4 +1,4 @@
-# Audio runtime API 0.9.16
+# Audio runtime API 0.9.17
 All playback calls require Unity's main thread. God 0.49.0 is the sole mandatory Geurts brick. Audio starts without acquired backend resources; Running registration does not certify a configured, Ready service. Resolve optional capabilities after registry changes and never retain a stopped provider.
 
 ## Optional consumers
@@ -29,7 +29,7 @@ Assign the sound's **Concurrent Limit** to cap voices for that definition. **Man
 
 New common configurations select AudioBackends.UnityId (unity_audio). Source selection is explicit outside Play, validates before saving and retains alternative assignments. SwitchBackend(id) is runtime-only: source rejection retains existing playback; accepted replacement stops owned resources before initializing one candidate. Native initialization failure reports failure without silent fallback. Saved asset selection is unchanged.
 
-Unity uses owned AudioSources/AudioClips and optional AudioMixer routing. It multiplies master/category/local gains and clamps final source volume to one. It never changes global AudioListener volume/pause or exposed mixer parameters. Native local/global parameters and snapshots reject explicitly. Stop has no authored FMOD fade. Clip Inspector audition is available in Edit Mode; runtime playback requires Play.
+Unity uses owned AudioSources/AudioClips and optional AudioMixer routing. It multiplies master/category/local gains and clamps final source volume to one. Category gain changes refresh voices in that category. Master gain refreshes all owned voices. It never changes global AudioListener volume/pause or exposed mixer parameters. Native local/global parameters and snapshots reject explicitly. Stop has no authored FMOD fade. Clip Inspector audition is available in Edit Mode; runtime playback requires Play.
 
 FMOD-specific SoundDefinition, AudioProjectDefinition, AudioBankGroup, AudioBankLease and native bank extension methods live in the optional Geurts.GameForge.Audio.FMOD assembly under Integrations~/FMOD. They require the separately licensed supported vendor and built banks. Existing native script GUIDs/types remain assignable to common base classes. Direct native consumers must reference the optional assembly; core consumers do not need it. Event GUIDs, built spatial/loop metadata and exact parameters govern admission. Unknown, duplicate, automatic, read-only, global, nonfinite, fractional discrete, out-of-range and wrong-label local parameters reject before playback; global setters are separate explicit APIs. Releasing banks invalidates metadata caches.
 
@@ -77,7 +77,7 @@ See [current implementation status](ImplementationStatus.md), [authoring evidenc
 ```json
 {
   "packageId": "com.geurts.gameforge.audio",
-  "packageVersion": "0.9.16",
+  "packageVersion": "0.9.17",
   "dependencies": {
     "com.unity.nuget.newtonsoft-json": "3.2.2",
     "com.geurts.gameforge.god": "0.49.0",

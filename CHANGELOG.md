@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.17 — 2026-12-03
+
+- Refresh only the affected built-in voice category when its gain changes. Master gain still refreshes every voice.
+
 ## 0.9.16 — 2026-12-03
 
 - Skip empty slots during voice admission, maintenance, focus updates and owner cleanup. Preserve lowest-vacancy reuse and ascending completion order.
