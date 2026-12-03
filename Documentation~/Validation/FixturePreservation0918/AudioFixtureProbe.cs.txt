@@ -1,0 +1,145 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.IO;
+using System.Linq;
+using Geurts.GameForge.Audio.Editor;
+using Geurts.GameForge.God.Editor;
+using UnityEditor;
+using UnityEditor.PackageManager;
+using UnityEngine;
+using PackageInfo = UnityEditor.PackageManager.PackageInfo;
+
+/// <summary>Verifies native fixture ownership, retained bytes and throttling across a real Editor reload.</summary>
+[InitializeOnLoad]
+internal static class AudioFixtureProbe
+{
+    private const string Key = "Geurts.Audio.FixtureProbe";
+    private static readonly AudioValidationFixture Observer = new("ReleaseProbe");
+    private const string Synthetic = "Library/AudioFixtureProbe/data.bin";
+    private const string Configuration = "Assets/unity_configuration.asset";
+    private static string OptionalReport => Path.Combine(AudioValidationFixture.Root, "Evidence/optional-install.json");
+    private static string MigrationReport => Path.Combine(AudioValidationFixture.Root, "Evidence/migration.json");
+    private static string Report => Path.Combine(AudioValidationFixture.Root, "Evidence/fixture-preservation.json");
+    private static double completeAfter;
+    private static int admitted;
+    private static bool throttled;
+
+    static AudioFixtureProbe()
+    {
+        if (!SessionState.GetBool(Key + ".reload", false)) return;
+        completeAfter = EditorApplication.timeSinceStartup + 0.8;
+        Observer.Resume(Pulse);
+        EditorApplication.update += Complete;
+    }
+
+    /// <summary>Exercises unmarked guards and the actual optional install's vendor refusal before reloading.</summary>
+    public static void Run()
+    {
+        AudioValidationFixture.RequireMarked();
+        Require(Type.GetType("FMODUnity.RuntimeManager, FMODUnity") == null, "This probe requires the FMOD-absent profile.");
+        Require(!PackageInfo.GetAllRegisteredPackages().Any(item => item.name == AudioSetup.FmodPackageId), "Optional integration was already present.");
+        string marker = Path.Combine(AudioValidationFixture.Root, "AUDIO_BACKEND_VALIDATION_ONLY.txt");
+        string held = marker + ".probe";
+        File.Move(marker, held);
+        try
+        {
+            Require(Refused(AudioOptionalInstallAcceptance.Begin, "marked") &&
+                Refused(AudioMigrationAcceptance.Begin, "marked"), "Both workflows must reject an unmarked Editor.");
+        }
+        finally { File.Move(held, marker); }
+
+        string before = JsonUtility.ToJson(PackageOperations.instance.Record);
+        Require(Refused(AudioOptionalInstallAcceptance.Begin, "FMOD for Unity 2.03.14"), "Missing vendor admission did not fail.");
+        var rejected = JsonUtility.FromJson<OptionalState>(File.ReadAllText(OptionalReport));
+        Require(rejected.stage == "failed", "A rejected dispatch must retain a failed report.");
+        Require(before == JsonUtility.ToJson(PackageOperations.instance.Record), "Missing vendor admission touched the God operation record.");
+        Require(AudioValidationFixture.Preserved(rejected.originals, new[] { Configuration }), "Unity configuration changed during refusal.");
+        SessionState.SetString(Key + ".operation", before);
+        SessionState.SetString(Key + ".configuration", rejected.originals);
+
+        rejected.stage = "queued";
+        string staleOptional = JsonUtility.ToJson(rejected, true);
+        File.WriteAllText(OptionalReport, staleOptional);
+        const string staleMigration = "{\"stage\":\"queued\"}";
+        File.WriteAllText(MigrationReport, staleMigration);
+        SessionState.SetString(Key + ".staleOptional", staleOptional);
+        SessionState.SetString(Key + ".staleMigration", staleMigration);
+        string synthetic = Path.Combine(AudioValidationFixture.Root, Synthetic);
+        Directory.CreateDirectory(Path.GetDirectoryName(synthetic));
+        using (var file = File.Open(synthetic, FileMode.CreateNew)) file.SetLength(256 * 1024 + 11);
+        SessionState.SetString(Key + ".originals", AudioValidationFixture.Capture(new[] { Synthetic }));
+        SessionState.SetBool(Key + ".reload", true);
+        Observer.Start(Pulse);
+        EditorUtility.RequestScriptReload();
+    }
+
+    /// <summary>Measures admission through the restored fixture callback and checks the immediate-repeat fence.</summary>
+    private static void Pulse()
+    {
+        if (!Observer.Ready(Pulse)) return;
+        admitted++;
+        throttled |= !Observer.Ready(Pulse);
+    }
+
+    /// <summary>Verifies stale reports, reload ownership and preserved bytes before recording the actual result.</summary>
+    private static void Complete()
+    {
+        if (EditorApplication.timeSinceStartup < completeAfter || EditorApplication.isCompiling || EditorApplication.isUpdating) return;
+        EditorApplication.update -= Complete;
+        var result = new Result { unityVersion = Application.unityVersion, admittedChecks = admitted };
+        try
+        {
+            result.rejectedUnmarked = true;
+            result.refusedMissingVendor = true;
+            result.operationUnchanged = SessionState.GetString(Key + ".operation", "") == JsonUtility.ToJson(PackageOperations.instance.Record);
+            result.ignoredStaleReports = File.ReadAllText(OptionalReport) == SessionState.GetString(Key + ".staleOptional", "") &&
+                File.ReadAllText(MigrationReport) == SessionState.GetString(Key + ".staleMigration", "");
+            result.configurationPreserved = AudioValidationFixture.Preserved(SessionState.GetString(Key + ".configuration", ""), new[] { Configuration });
+            result.resumedAfterReload = Observer.Active && admitted > 0;
+            result.consecutivePollThrottled = throttled;
+            var paths = new[] { Synthetic };
+            string identity = SessionState.GetString(Key + ".originals", "");
+            Require(AudioValidationFixture.Preserved(identity, paths), "Originals did not survive the reload.");
+            string current = Path.Combine(AudioValidationFixture.Root, Synthetic);
+            DateTime timestamp = File.GetLastWriteTimeUtc(current);
+            using (var stream = File.Open(current, FileMode.Open, FileAccess.Write))
+            { stream.Position = stream.Length - 5; stream.WriteByte(57); }
+            File.SetLastWriteTimeUtc(current, timestamp);
+            result.sameSizeEditRejected = timestamp == File.GetLastWriteTimeUtc(current) &&
+                new FileInfo(current).Length == 256 * 1024 + 11 && !AudioValidationFixture.Preserved(identity, paths);
+            Observer.Stop(Pulse);
+            result.stoppedSession = !Observer.Active;
+            result.passed = result.ignoredStaleReports && result.operationUnchanged && result.configurationPreserved &&
+                result.resumedAfterReload && result.consecutivePollThrottled && result.sameSizeEditRejected && result.stoppedSession;
+        }
+        catch (Exception error) { result.failure = error.ToString(); }
+        SessionState.EraseBool(Key + ".reload");
+        File.WriteAllText(Report, JsonUtility.ToJson(result, true));
+        EditorApplication.Exit(result.passed ? 0 : 1);
+    }
+
+    /// <summary>Checks that the native entry point rejects the given precondition.</summary>
+    private static bool Refused(Action action, string finding)
+    {
+        try { action(); }
+        catch (InvalidOperationException error) { return error.Message.Contains(finding); }
+        return false;
+    }
+
+    /// <summary>Fails the experiment on an invalid positive or negative control.</summary>
+    private static void Require(bool condition, string detail)
+    {
+        if (!condition) throw new InvalidOperationException(detail);
+    }
+
+    [Serializable] private sealed class OptionalState { public string stage; public string originals = ""; }
+
+    [Serializable]
+    private sealed class Result
+    {
+        public string unityVersion, failure;
+        public bool passed, rejectedUnmarked, ignoredStaleReports, refusedMissingVendor, operationUnchanged, configurationPreserved;
+        public bool resumedAfterReload, consecutivePollThrottled, sameSizeEditRejected, stoppedSession;
+        public int admittedChecks;
+    }
+}
