@@ -1,20 +1,20 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.audio",
-  "packageVersion": "0.9.14",
+  "packageVersion": "0.9.15",
   "publicationReady": true,
-  "recordedUtc": "2026-12-03T03:11:02.704994+00:00",
-  "documentationAuthorityCommit": "1c40c09c39f059445a9886076665f81fb33c74d2",
-  "fixtureCommandmentsVersion": "0.81.80",
+  "recordedUtc": "2026-12-03T05:18:07.159295+00:00",
+  "documentationAuthorityCommit": "85d4a91b3087cf19b88bf570ada2dfd015e6a505",
+  "fixtureCommandmentsVersion": "0.81.90",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "28697ad8641f02dd790a1357b5180d3aefd6754e",
+  "testedSourceCommit": "17d1a7f769378d9bd5108b9ad7b7f32e69d11dc3",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.audio",
-      "version": "0.9.14",
+      "version": "0.9.15",
       "source": "git",
-      "commit": "28697ad8641f02dd790a1357b5180d3aefd6754e",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#28697ad8641f02dd790a1357b5180d3aefd6754e"
+      "commit": "17d1a7f769378d9bd5108b9ad7b7f32e69d11dc3",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#17d1a7f769378d9bd5108b9ad7b7f32e69d11dc3"
     },
     {
       "packageId": "com.geurts.gameforge.compatibility",
@@ -49,7 +49,7 @@
       "source": "local prepared fixture input"
     }
   },
-  "passed": 18,
+  "passed": 19,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
@@ -70,7 +70,8 @@
     "Geurts.GameForge.Audio.Tests.AudioSettingsTests.ProviderWorksInEitherOrderAndWithdrawsBeforeBackendStops(True)",
     "Geurts.GameForge.Audio.Tests.AudioSettingsTests.ProviderWorksInEitherOrderAndWithdrawsBeforeBackendStops(False)",
     "Geurts.GameForge.Audio.Tests.AudioSettingsTests.SettingsOwnershipLeavesStandaloneFilesDormantAndHydrationInert",
-    "Geurts.GameForge.Examples.Tests.AudioIntegrationRecipeTests.BuiltInVoiceOwnsOnlyItsHandle"
+    "Geurts.GameForge.Examples.Tests.AudioIntegrationRecipeTests.BuiltInVoiceOwnsOnlyItsHandle",
+    "Geurts.GameForge.Validation.IdleAudioProbe.SilentMaintenanceUsesEmptyVoiceTable"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [
@@ -89,7 +90,7 @@
     "profile": "Windows batch-mode Editor test fixture",
     "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "28697ad8641f02dd790a1357b5180d3aefd6754e",
+    "testedSourceCommit": "17d1a7f769378d9bd5108b9ad7b7f32e69d11dc3",
     "diagnostics": 0,
     "inputsUnchanged": true,
     "verifiedInputCount": 1950,
@@ -431,7 +432,7 @@
       },
       {
         "assembly": "Geurts.GameForge.Audio.Editor.Tests",
-        "sourceCount": 8,
+        "sourceCount": 9,
         "ownerSources": [
           "Tools~/Examples/AutomationExample.cs",
           "Tools~/Examples/GameIntegrationRecipe.cs",
@@ -449,7 +450,7 @@
       },
       {
         "assembly": "Assembly-CSharp-Editor",
-        "sourceCount": 2,
+        "sourceCount": 1,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [
           "-warnaserror+"
@@ -458,20 +459,15 @@
       }
     ]
   },
-  "limits": [
-    "Validation uses isolated fixtures and locally prepared Unity dependencies.",
-    "Historical performance measurements retain their exact source identities.",
-    "No visual, live consumer, device or production deployment acceptance is claimed."
-  ],
   "windowsPlayer": {
     "unityVersion": "6000.6.10f1",
-    "testedSourceCommit": "28697ad8641f02dd790a1357b5180d3aefd6754e",
+    "testedSourceCommit": "17d1a7f769378d9bd5108b9ad7b7f32e69d11dc3",
     "platform": "Windows x64 Mono",
     "succeeded": true,
     "warnings": 0,
     "errors": 0,
     "exitCode": 0,
-    "passedChecks": 9,
+    "passedChecks": 12,
     "checks": [
       "ready",
       "retained handle",
@@ -481,14 +477,17 @@
       "exact cleanup",
       "spatial admission",
       "disabled listener rejection",
-      "duplicate listener recovery"
+      "duplicate listener recovery",
+      "silent focus envelope",
+      "owner release",
+      "ambience start and cleanup"
     ],
     "compiler": {
       "unityVersion": "6000.6.10f1",
       "profile": "Windows x64 Mono release player",
       "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
       "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-      "testedSourceCommit": "28697ad8641f02dd790a1357b5180d3aefd6754e",
+      "testedSourceCommit": "17d1a7f769378d9bd5108b9ad7b7f32e69d11dc3",
       "diagnostics": 0,
       "inputsUnchanged": true,
       "verifiedInputCount": 1212,
@@ -690,12 +689,47 @@
     "missingSummaries": 0,
     "syntaxErrors": 0
   },
-  "preferencesBindingLifecycle": {
-    "baselineCommit": "208121398126fcd74ccb5b8cc35191da68ffc32f",
-    "baselinePerFrameCallbacksPerActiveBinding": 1,
-    "candidatePerFrameCallbacksPerActiveBinding": 0,
-    "callbackCountsBasis": "Exact source comparison of AudioPreferencesBinding's Unity Update message.",
-    "testedBehavior": "Unity Play Mode checks immediate initial attach, provider removal and restoration within a registry, replacement with no intervening frame, hydration, and release on disable.",
-    "scope": "The Windows smoke fixture separately covers silent built-in and injected backend playback admission and cleanup. No consumer frame-time or device-level audio measurement."
-  }
+  "idleMaintenanceBenchmark": {
+    "baselineCommit": "830569a23b48d9f87464fa8bc1a11718258b8568",
+    "candidateCommit": "17d1a7f769378d9bd5108b9ad7b7f32e69d11dc3",
+    "probeSha256": "0f1ee14e5264babc9c1855e5447f02495de35ae03b349dbe5138bef405611f35",
+    "scope": "Matched warmed Unity Editor fixtures with zero active voices and a due maintenance tick. Each sample includes identical reflective deadline reset overhead.",
+    "baseline": {
+      "frequency": 10000000,
+      "passes": 16384,
+      "elapsed": [
+        386441,
+        323186,
+        319345,
+        302647,
+        337554,
+        369596,
+        300168,
+        310195,
+        341526
+      ]
+    },
+    "candidate": {
+      "frequency": 10000000,
+      "passes": 16384,
+      "elapsed": [
+        164667,
+        136843,
+        143233,
+        138010,
+        141355,
+        136436,
+        137536,
+        139755,
+        158720
+      ]
+    },
+    "baselineMedianMicrosecondsPerCall": 1.9726,
+    "candidateMedianMicrosecondsPerCall": 0.853,
+    "relativeReductionPercent": 56.76
+  },
+  "limits": [
+    "Native playback used silent PCM and a scripted focus notification with the built-in backend.",
+    "Audible output, physical focus transitions, device behavior, FMOD and consumer frame time were outside this qualification."
+  ]
 }

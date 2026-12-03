@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.audio",
-  "packageVersion": "0.9.14",
+  "packageVersion": "0.9.15",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -122,7 +122,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.10f1",
-    "scope": "Exact Git-resolved Unity 6000.6.10f1 preferences lifecycle checks, Audio ownership and Windows Mono playback admission, with default compiler diagnostics.",
+    "scope": "Exact Git-resolved Unity 6000.6.10f1 Audio recipes, idle maintenance benchmark, and silent Windows Mono admission, focus, owner release and ambience checks with default compiler diagnostics.",
     "unverified": [
       "Audible output device, mixer tuning, FMOD and new IL2CPP acceptance were outside this follow-up."
     ]

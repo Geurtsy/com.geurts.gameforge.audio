@@ -1,4 +1,4 @@
-# Audio runtime API 0.9.14
+# Audio runtime API 0.9.15
 All playback calls require Unity's main thread. God 0.49.0 is the sole mandatory Geurts brick. Audio starts without acquired backend resources; Running registration does not certify a configured, Ready service. Resolve optional capabilities after registry changes and never retain a stopped provider.
 
 ## Optional consumers
@@ -16,6 +16,8 @@ Use AudioService.Current.PrepareSoundAsync(AudioSoundDefinition, cancellation) a
 TryStop, TryPause, TrySetVolume, numeric/exact-label TrySetParameter and IsActive validate service and slot generations. Stale handles cannot control replacement voices. TryStop(handle, true) requests immediate owned release; authored fade behavior depends on the backend. Owner/scene release, binding loss, backend replacement and shutdown release owned resources. Completion observers cannot prevent cleanup.
 
 The service preallocates 256 managed slots; configurations can select a smaller capacity. Default definition capacity is 16; emitters default to four one-shots or one loop. Overflow rejects the newest request. Definition, emitter, request and transition gains remain separate, including valid zero gain. Collected source rules retain runtime first-failure admission contracts without repair or playback.
+
+During silence, Audio continues ambience selection and advances the focus envelope. Maintenance scans the voice table while voices are active, including when an ambience refresh starts playback.
 
 ## Help with voice admission
 
@@ -73,7 +75,7 @@ See [current implementation status](ImplementationStatus.md), [authoring evidenc
 ```json
 {
   "packageId": "com.geurts.gameforge.audio",
-  "packageVersion": "0.9.14",
+  "packageVersion": "0.9.15",
   "dependencies": {
     "com.unity.nuget.newtonsoft-json": "3.2.2",
     "com.geurts.gameforge.god": "0.49.0",
