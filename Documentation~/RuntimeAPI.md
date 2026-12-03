@@ -1,5 +1,5 @@
-# Audio runtime API 0.9.13
-All playback calls require Unity's main thread. God 0.38.3 is the sole mandatory Geurts brick. Audio starts without acquired backend resources; Running registration does not certify a configured, Ready service. Resolve optional capabilities after registry changes and never retain a stopped provider.
+# Audio runtime API 0.9.14
+All playback calls require Unity's main thread. God 0.49.0 is the sole mandatory Geurts brick. Audio starts without acquired backend resources; Running registration does not certify a configured, Ready service. Resolve optional capabilities after registry changes and never retain a stopped provider.
 
 ## Optional consumers
 
@@ -47,7 +47,7 @@ Master defaults to 0.8, all five content categories to one and mute false. IForg
 
 Project defaults occupy Audio's audioDefaults object in its God project record. The Defaults workflow saves in Edit Mode using an expected snapshot, preserving foreign keys and enabled state. Configuration changes retain unsaved drafts; Reload discards them explicitly. Stale/malformed records are reported without replacement. Export defaults through God's normal settings build workflow and restart Audio to load changed defaults.
 
-Standalone overrides occupy audioPlayerOverrides under Application.persistentDataPath/GeurtsGameForge, including Editor Play. Reset removes only owned keys. AudioPreferencesBinding connects typed UnityEvents without requiring a UI package; use silent setters where available. Hydration guards synchronous callback loops, and AvailabilityChanged can disable unavailable controls.
+Standalone overrides occupy audioPlayerOverrides under Application.persistentDataPath/GeurtsGameForge, including Editor Play. Reset removes only owned keys. AudioPreferencesBinding connects typed UnityEvents without requiring a UI package; use silent setters where available. Hydration guards synchronous callback loops, and AvailabilityChanged can disable unavailable controls. The binding follows God 0.49.0 registry notifications after startup or shutdown, and follows provider changes inside the current registry. Disable the component to release both subscriptions.
 
 AcquirePause returns an owned disposable lease; its default pauses Sound Effects, Ambience and Dialogue while Music and Interface continue. Dispose only your lease to resume its interest. Time scale does not pause audio. Focus changes affect owned envelopes while retaining category preferences. UNITY_SERVER suppresses backend initialization before binding.
 
@@ -73,10 +73,10 @@ See [current implementation status](ImplementationStatus.md), [authoring evidenc
 ```json
 {
   "packageId": "com.geurts.gameforge.audio",
-  "packageVersion": "0.9.13",
+  "packageVersion": "0.9.14",
   "dependencies": {
     "com.unity.nuget.newtonsoft-json": "3.2.2",
-    "com.geurts.gameforge.god": "0.38.3",
+    "com.geurts.gameforge.god": "0.49.0",
     "com.unity.modules.uielements": "1.0.0",
     "com.unity.modules.physics": "1.0.0",
     "com.unity.modules.audio": "1.0.0"

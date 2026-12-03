@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.audio",
-  "packageVersion": "0.9.13",
-  "previousVersion": "0.9.12",
+  "packageVersion": "0.9.14",
+  "previousVersion": "0.9.13",
   "currentDocuments": [
     "Documentation~/AIUsability.md",
     "Documentation~/RuntimeAPI.md",
@@ -20,7 +20,8 @@
     "Documentation~/History/AIUsabilityValidation-0.9.9.json",
     "Documentation~/History/AIUsabilityValidation-0.9.10.json",
     "Documentation~/History/AIUsabilityValidation-0.9.11.json",
-    "Documentation~/History/AIUsabilityValidation-0.9.12.json"
+    "Documentation~/History/AIUsabilityValidation-0.9.12.json",
+    "Documentation~/History/AIUsabilityValidation-0.9.13.json"
   ],
   "examples": [
     {

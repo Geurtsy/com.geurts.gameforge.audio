@@ -1,5 +1,4 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
-using System;
 using Geurts.GameForge.God;
 using Sirenix.OdinInspector;
 using UnityEngine;
@@ -25,21 +24,23 @@ namespace Geurts.GameForge.Audio
         [ShowInInspector, ReadOnly] public string LastResult { get; private set; } = "Unavailable";
         private IForgeAudioPreferences _provider;
         private BrickRegistry _registry;
-        private Action _unsubscribe;
         private bool _hydrating;
-        /// <summary>Attaches this binding to the currently available Audio preferences.</summary>
-        private void OnEnable() { Subscribe(); }
-        // Registry replacement occurs on Play lifecycle; this cheap identity check does no scene scan.
-        /// <summary>Rebinds only when Unity's active Forge registry identity changes across play lifecycle transitions.</summary>
-        private void Update() { if (_registry != BrickHost.Current) Subscribe(); }
-        /// <summary>Releases previous registrations and subscribes to capability changes in the current registry.</summary>
-        private void Subscribe()
+        /// <summary>Observes God startup and shutdown and binds an already-running Audio provider.</summary>
+        private void OnEnable()
         {
-            Disconnect(); _registry = BrickHost.Current;
-            if (_registry == null) return;
-            var observed = _registry;
-            observed.Changed += Resolve;
-            _unsubscribe = () => observed.Changed -= Resolve;
+            BrickHost.CurrentChanged += Rebind;
+            Rebind();
+        }
+
+        /// <summary>Releases stale registry subscriptions and resolves preferences from the current registry.</summary>
+        private void Rebind()
+        {
+            var current = BrickHost.Current;
+            if (_registry == current) return;
+
+            Disconnect();
+            _registry = current;
+            if (_registry != null) _registry.Changed += Resolve;
             Resolve();
         }
         /// <summary>Resolves the current preference provider and refreshes availability and displayed values.</summary>
@@ -73,8 +74,19 @@ namespace Geurts.GameForge.Audio
         /// <summary>Explicitly flushes this player's accepted Audio preferences and reports the result.</summary>
         public void Save() { LastResult = _provider?.Flush().Status.ToString() ?? "AUDIO_UNAVAILABLE"; }
         /// <summary>Detaches this Audio preferences binding when the component is disabled.</summary>
-        private void OnDisable() { Disconnect(); }
+        private void OnDisable()
+        {
+            BrickHost.CurrentChanged -= Rebind;
+            Disconnect();
+        }
+
         /// <summary>Releases current registry and preference subscriptions and clears the provider.</summary>
-        private void Disconnect() { _unsubscribe?.Invoke(); _unsubscribe = null; if (_provider != null) _provider.Changed -= OnChanged; _provider = null; _registry = null; }
+        private void Disconnect()
+        {
+            if (_registry != null) _registry.Changed -= Resolve;
+            if (_provider != null) _provider.Changed -= OnChanged;
+            _provider = null;
+            _registry = null;
+        }
     }
 }
