@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.16 — 2026-12-03
+
+- Skip empty slots during voice admission, maintenance, focus updates and owner cleanup. Preserve lowest-vacancy reuse and ascending completion order.
+
 ## 0.9.15 — 2026-12-03
 
 - Skip empty voice-table scans during maintenance and focus transitions. Keep ambience selection and its current focus gain available during silence.
