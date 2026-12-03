@@ -10,7 +10,7 @@ This release requires **God 0.49.0**. Optional peer integrations retain their ex
 
 The Audio panel reserves a readable form row when space is limited; its separate actions and results scroll within their remaining area.
 
-**Version:** 0.9.14 · **Unity minimum:** 6000.6.3f1 · **Package:** `com.geurts.gameforge.audio`
+**Version:** 0.9.15 · **Unity minimum:** 6000.6.3f1 · **Package:** `com.geurts.gameforge.audio`
 
 One Audio brick owns playback handles, lifetimes, reusable sound identities, music/ambience transitions, dialogue queues, six category controls and setup. New configurations use Unity AudioClips with no FMOD installation. God is the sole mandatory Geurts brick; licensed Odin Inspector and Quantum Console remain required external tools. Settings, UI, Object Pooling and Scene Loading are optional peers using God contracts.
 
@@ -87,7 +87,7 @@ The header keeps its natural height; the longer integration introduction scrolls
 ```json
 {
   "packageId": "com.geurts.gameforge.audio",
-  "packageVersion": "0.9.14",
+  "packageVersion": "0.9.15",
   "dependencies": {
     "com.unity.nuget.newtonsoft-json": "3.2.2",
     "com.geurts.gameforge.god": "0.49.0",

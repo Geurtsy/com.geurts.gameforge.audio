@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.15 — 2026-12-03
+
+- Skip empty voice-table scans during maintenance and focus transitions. Keep ambience selection and its current focus gain available during silence.
+
 ## 0.9.14 â€” 2026-12-03
 
 - Bind scene preference controls on God registry lifecycle events instead of checking each frame. The minimum God release is 0.49.0.

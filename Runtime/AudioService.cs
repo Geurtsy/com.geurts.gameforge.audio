@@ -258,13 +258,16 @@ namespace Geurts.GameForge.Audio
                     _pauseCounts[(int)sound.Category] > 0, out voice);
                 if (!result.Accepted) { voice?.Dispose(); return result; }
                 if (voice == null) return Result(FORGE_AUDIO_STATUS.NATIVE_FAILURE, "Backend accepted playback without an owned voice.");
+                var component = request.Owner as Component;
+                var gameObject = request.Owner as GameObject;
+                var scene = component ? component.gameObject.scene.handle : gameObject ? gameObject.scene.handle : SceneHandle.None;
                 var slot = _slots[free]; if (++slot.Generation == 0) slot.Generation++;
-                slot.Active = true; slot.Voice = voice; slot.Sound = sound; slot.Owner = request.Owner;
+                slot.Voice = voice; slot.Sound = sound; slot.Owner = request.Owner;
                 slot.Persistent = request.Persistent; slot.Completed = request.Completed; slot.Paused = false;
                 slot.Reason = AUDIO_COMPLETION_REASON.NATURAL; slot.EmitterGain = request.EmitterGain; slot.RequestGain = request.Gain; slot.Envelope = request.Envelope;
-                var component = request.Owner as Component; var gameObject = request.Owner as GameObject;
-                slot.Scene = component ? component.gameObject.scene.handle : gameObject ? gameObject.scene.handle : SceneHandle.None;
-                ActiveCount++; handle = new AudioHandle(_generation, free, slot.Generation);
+                slot.Scene = scene;
+                slot.Active = true; ActiveCount++;
+                handle = new AudioHandle(_generation, free, slot.Generation);
                 return result;
             }
             catch (Exception error) { voice?.Dispose(); LogFailure("Playback", error); return Result(FORGE_AUDIO_STATUS.NATIVE_FAILURE, error.Message); }
@@ -396,13 +399,19 @@ namespace Geurts.GameForge.Audio
             if (newFocus != _focusGain)
             {
                 _focusGain = newFocus;
-                // Focus is a temporary instance envelope, never a competing write to a Settings-owned VCA.
-                foreach (var slot in _slots) if (slot.Active)
-                    slot.Voice.SetGain(slot.Sound.Gain * slot.EmitterGain * slot.RequestGain * slot.Envelope * _focusGain);
+                // Retain the focus envelope during silence so the next voice starts at the current gain.
+                if (ActiveCount > 0)
+                {
+                    foreach (var slot in _slots) if (slot.Active)
+                        slot.Voice.SetGain(slot.Sound.Gain * slot.EmitterGain * slot.RequestGain * slot.Envelope * _focusGain);
+                }
             }
-            if (_disposed || Time.realtimeSinceStartupAsDouble < _nextMaintenance) return;
-            _nextMaintenance = Time.realtimeSinceStartupAsDouble + .05;
+            if (_disposed) return;
+            double now = Time.realtimeSinceStartupAsDouble;
+            if (now < _nextMaintenance) return;
+            _nextMaintenance = now + .05;
             AudioAmbienceZone.RefreshDesired();
+            if (ActiveCount == 0) return;
             for (int i = 0; i < _slots.Length; i++)
             {
                 var slot = _slots[i]; if (!slot.Active) continue;
