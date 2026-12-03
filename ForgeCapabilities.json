@@ -122,7 +122,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.10f1",
-    "scope": "Exact Git-resolved Unity 6000.6.10f1 Editor and Windows Mono checks with zero compiler diagnostics, plus a targeted Audio Editor refresh allocation comparison.",
+    "scope": "Exact Git-resolved Unity 6000.6.10f1 preferences lifecycle checks, Audio ownership and Windows Mono playback admission, with default compiler diagnostics.",
     "unverified": [
       "Audible output device, mixer tuning, FMOD and new IL2CPP acceptance were outside this follow-up."
     ]
