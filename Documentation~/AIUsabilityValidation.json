@@ -1,20 +1,20 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.audio",
-  "packageVersion": "0.9.15",
+  "packageVersion": "0.9.16",
   "publicationReady": true,
-  "recordedUtc": "2026-12-03T05:18:07.159295+00:00",
-  "documentationAuthorityCommit": "85d4a91b3087cf19b88bf570ada2dfd015e6a505",
-  "fixtureCommandmentsVersion": "0.81.90",
+  "recordedUtc": "2026-12-03T07:08:09.707529+00:00",
+  "documentationAuthorityCommit": "62d5728e11a00b341bc225f1270c5c9262bda474",
+  "fixtureCommandmentsVersion": "0.81.97",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "17d1a7f769378d9bd5108b9ad7b7f32e69d11dc3",
+  "testedSourceCommit": "097d6abc963caecdff3ab58c886307a144264105",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.audio",
-      "version": "0.9.15",
+      "version": "0.9.16",
       "source": "git",
-      "commit": "17d1a7f769378d9bd5108b9ad7b7f32e69d11dc3",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#17d1a7f769378d9bd5108b9ad7b7f32e69d11dc3"
+      "commit": "097d6abc963caecdff3ab58c886307a144264105",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#097d6abc963caecdff3ab58c886307a144264105"
     },
     {
       "packageId": "com.geurts.gameforge.compatibility",
@@ -25,10 +25,10 @@
     },
     {
       "packageId": "com.geurts.gameforge.god",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "source": "git",
-      "commit": "93f20e354820331be2a2670d1f32f17609ece239",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#93f20e354820331be2a2670d1f32f17609ece239"
+      "commit": "75acf7bded1e21749c9d7c2cf7c5bcfb96f58937",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#75acf7bded1e21749c9d7c2cf7c5bcfb96f58937"
     }
   ],
   "localDependencyProfile": {
@@ -71,7 +71,7 @@
     "Geurts.GameForge.Audio.Tests.AudioSettingsTests.ProviderWorksInEitherOrderAndWithdrawsBeforeBackendStops(False)",
     "Geurts.GameForge.Audio.Tests.AudioSettingsTests.SettingsOwnershipLeavesStandaloneFilesDormantAndHydrationInert",
     "Geurts.GameForge.Examples.Tests.AudioIntegrationRecipeTests.BuiltInVoiceOwnsOnlyItsHandle",
-    "Geurts.GameForge.Validation.IdleAudioProbe.SilentMaintenanceUsesEmptyVoiceTable"
+    "Geurts.GameForge.Validation.AudioSlotProbe.CountsSparseVoicesInSlotOrder"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [
@@ -90,11 +90,11 @@
     "profile": "Windows batch-mode Editor test fixture",
     "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "17d1a7f769378d9bd5108b9ad7b7f32e69d11dc3",
+    "testedSourceCommit": "097d6abc963caecdff3ab58c886307a144264105",
     "diagnostics": 0,
     "inputsUnchanged": true,
-    "verifiedInputCount": 1950,
-    "sourceCount": 1569,
+    "verifiedInputCount": 1944,
+    "sourceCount": 1567,
     "assemblies": [
       {
         "assembly": "UnityEngine.TestRunner",
@@ -422,15 +422,6 @@
         "diagnostics": 0
       },
       {
-        "assembly": "Assembly-CSharp",
-        "sourceCount": 1,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [
-          "-warnaserror+"
-        ],
-        "diagnostics": 0
-      },
-      {
         "assembly": "Geurts.GameForge.Audio.Editor.Tests",
         "sourceCount": 9,
         "ownerSources": [
@@ -447,27 +438,18 @@
           "-warn:0"
         ],
         "diagnostics": 0
-      },
-      {
-        "assembly": "Assembly-CSharp-Editor",
-        "sourceCount": 1,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [
-          "-warnaserror+"
-        ],
-        "diagnostics": 0
       }
     ]
   },
   "windowsPlayer": {
     "unityVersion": "6000.6.10f1",
-    "testedSourceCommit": "17d1a7f769378d9bd5108b9ad7b7f32e69d11dc3",
+    "testedSourceCommit": "097d6abc963caecdff3ab58c886307a144264105",
     "platform": "Windows x64 Mono",
     "succeeded": true,
     "warnings": 0,
     "errors": 0,
     "exitCode": 0,
-    "passedChecks": 12,
+    "passedChecks": 13,
     "checks": [
       "ready",
       "retained handle",
@@ -478,6 +460,7 @@
       "spatial admission",
       "disabled listener rejection",
       "duplicate listener recovery",
+      "sparse cross-slot cleanup and callback reuse",
       "silent focus envelope",
       "owner release",
       "ambience start and cleanup"
@@ -487,7 +470,7 @@
       "profile": "Windows x64 Mono release player",
       "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
       "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-      "testedSourceCommit": "17d1a7f769378d9bd5108b9ad7b7f32e69d11dc3",
+      "testedSourceCommit": "097d6abc963caecdff3ab58c886307a144264105",
       "diagnostics": 0,
       "inputsUnchanged": true,
       "verifiedInputCount": 1212,
@@ -689,44 +672,87 @@
     "missingSummaries": 0,
     "syntaxErrors": 0
   },
-  "idleMaintenanceBenchmark": {
-    "baselineCommit": "830569a23b48d9f87464fa8bc1a11718258b8568",
-    "candidateCommit": "17d1a7f769378d9bd5108b9ad7b7f32e69d11dc3",
-    "probeSha256": "0f1ee14e5264babc9c1855e5447f02495de35ae03b349dbe5138bef405611f35",
-    "scope": "Matched warmed Unity Editor fixtures with zero active voices and a due maintenance tick. Each sample includes identical reflective deadline reset overhead.",
-    "baseline": {
-      "frequency": 10000000,
-      "passes": 16384,
-      "elapsed": [
-        386441,
-        323186,
-        319345,
-        302647,
-        337554,
-        369596,
-        300168,
-        310195,
-        341526
-      ]
-    },
-    "candidate": {
-      "frequency": 10000000,
-      "passes": 16384,
-      "elapsed": [
-        164667,
-        136843,
-        143233,
-        138010,
-        141355,
-        136436,
-        137536,
-        139755,
-        158720
-      ]
-    },
-    "baselineMedianMicrosecondsPerCall": 1.9726,
-    "candidateMedianMicrosecondsPerCall": 0.853,
-    "relativeReductionPercent": 56.76
+  "voiceTraversalBenchmark": {
+    "baselineCommit": "52a4a94d09c1da45154a78931d8ac4c1845f24a3",
+    "candidateCommit": "097d6abc963caecdff3ab58c886307a144264105",
+    "probeSha256": "eb65c296f3ac0977eae37822155dadbfde1bfe2bf618936d0a909271c14b0373",
+    "scope": "Sequential matched Unity Editor Play Mode sessions with silent built-in voices. The timed owner-count API enumerates the same active voice slots as admission and cleanup. It excludes backend playback costs and consumer frame time.",
+    "callsPerSample": 8192,
+    "warmupCalls": 1024,
+    "workloads": [
+      {
+        "workload": "dense",
+        "activeVoices": 66,
+        "baselineMicroseconds": [
+          1.93859,
+          1.91982,
+          2.59846,
+          1.69984,
+          1.80836,
+          1.62826,
+          1.72992
+        ],
+        "candidateMicroseconds": [
+          1.88662,
+          1.80975,
+          1.79083,
+          1.94354,
+          2.09391,
+          2.11588,
+          1.83712
+        ],
+        "baselineMedianMicroseconds": 1.80836,
+        "candidateMedianMicroseconds": 1.88662
+      },
+      {
+        "workload": "mixed",
+        "activeVoices": 9,
+        "baselineMicroseconds": [
+          0.75779,
+          0.74628,
+          0.92871,
+          0.72338,
+          0.75596,
+          0.80431,
+          0.74943
+        ],
+        "candidateMicroseconds": [
+          0.3094,
+          0.33942,
+          0.31237,
+          0.3165,
+          0.31252,
+          0.33682,
+          0.30533
+        ],
+        "baselineMedianMicroseconds": 0.75596,
+        "candidateMedianMicroseconds": 0.31252
+      },
+      {
+        "workload": "sparse",
+        "activeVoices": 2,
+        "baselineMicroseconds": [
+          0.61367,
+          0.60826,
+          0.63805,
+          0.66622,
+          0.69185,
+          0.63574,
+          0.71968
+        ],
+        "candidateMicroseconds": [
+          0.11743,
+          0.12114,
+          0.11871,
+          0.11982,
+          0.12168,
+          0.1157,
+          0.14531
+        ],
+        "baselineMedianMicroseconds": 0.63805,
+        "candidateMedianMicroseconds": 0.11982
+      }
+    ]
   },
   "limits": [
     "Native playback used silent PCM and a scripted focus notification with the built-in backend.",

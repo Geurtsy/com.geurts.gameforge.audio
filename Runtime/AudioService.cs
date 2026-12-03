@@ -31,7 +31,10 @@ namespace Geurts.GameForge.Audio
         private static long _nextGeneration;
         private readonly long _generation = Interlocked.Increment(ref _nextGeneration);
         private readonly int _thread = Environment.CurrentManagedThreadId;
-        private readonly Slot[] _slots = new Slot[256];
+        private const int MaximumManagedVoices = 256;
+        private const int SlotsPerWord = 32;
+        private readonly Slot[] _slots = new Slot[MaximumManagedVoices];
+        private readonly uint[] _activeVoiceWords = new uint[MaximumManagedVoices / SlotsPerWord];
         private readonly int[] _pauseCounts = new int[6];
         private readonly Dictionary<AudioSoundDefinition, SnapshotEntry> _snapshots = new Dictionary<AudioSoundDefinition, SnapshotEntry>();
         private readonly Dictionary<object, Action> _externalPlayback = new Dictionary<object, Action>();
@@ -234,23 +237,20 @@ namespace Geurts.GameForge.Audio
             if (!AudioValidation.Gain(request.Gain) || !AudioValidation.Gain(request.EmitterGain) || !AudioValidation.Finite(request.Position) || request.OwnerLimit < 1 || request.OwnerLimit > 256) return Result(FORGE_AUDIO_STATUS.INVALID_PARAMETER);
             if (sound.Spatial && !ListenerReady()) return Result(FORGE_AUDIO_STATUS.LISTENER_UNAVAILABLE);
             if (sound.Spatial && !request.HasPosition && !request.Attachment) return Result(FORGE_AUDIO_STATUS.INVALID_PARAMETER, "Spatial playback needs a position or attachment.");
-            int free = -1, definitionCount = 0, ownerCount = 0;
+            int free = 0, definitionCount = 0, ownerCount = 0;
+            int capacity = Math.Min(_slots.Length, _project.ManagedCapacity);
             int definitionLimit = sound.ConcurrentLimit, ownerLimit = request.OwnerLimit;
             var owner = request.Owner;
-            for (int i = 0; i < _project.ManagedCapacity; i++)
+            for (int i = NextActiveVoice(0); i < capacity; i = NextActiveVoice(i + 1))
             {
                 var slot = _slots[i];
-                if (!slot.Active)
-                {
-                    if (free < 0) free = i;
-                    continue;
-                }
+                if (i == free) free++;
                 // A reached limit is conclusive even if an earlier slot was free.
                 if ((slot.Sound == sound && ++definitionCount == definitionLimit) ||
                     (slot.Owner == owner && ++ownerCount == ownerLimit))
                     return Result(FORGE_AUDIO_STATUS.VOICE_LIMIT_REACHED);
             }
-            if (free < 0) return Result(FORGE_AUDIO_STATUS.VOICE_LIMIT_REACHED);
+            if (free >= capacity) return Result(FORGE_AUDIO_STATUS.VOICE_LIMIT_REACHED);
             IAudioVoice voice = null;
             try
             {
@@ -266,7 +266,7 @@ namespace Geurts.GameForge.Audio
                 slot.Persistent = request.Persistent; slot.Completed = request.Completed; slot.Paused = false;
                 slot.Reason = AUDIO_COMPLETION_REASON.NATURAL; slot.EmitterGain = request.EmitterGain; slot.RequestGain = request.Gain; slot.Envelope = request.Envelope;
                 slot.Scene = scene;
-                slot.Active = true; ActiveCount++;
+                SetSlotActive(free, true);
                 handle = new AudioHandle(_generation, free, slot.Generation);
                 return result;
             }
@@ -402,8 +402,11 @@ namespace Geurts.GameForge.Audio
                 // Retain the focus envelope during silence so the next voice starts at the current gain.
                 if (ActiveCount > 0)
                 {
-                    foreach (var slot in _slots) if (slot.Active)
+                    for (int i = NextActiveVoice(0); i < _slots.Length; i = NextActiveVoice(i + 1))
+                    {
+                        var slot = _slots[i];
                         slot.Voice.SetGain(slot.Sound.Gain * slot.EmitterGain * slot.RequestGain * slot.Envelope * _focusGain);
+                    }
                 }
             }
             if (_disposed) return;
@@ -412,9 +415,9 @@ namespace Geurts.GameForge.Audio
             _nextMaintenance = now + .05;
             AudioAmbienceZone.RefreshDesired();
             if (ActiveCount == 0) return;
-            for (int i = 0; i < _slots.Length; i++)
+            for (int i = NextActiveVoice(0); i < _slots.Length; i = NextActiveVoice(i + 1))
             {
-                var slot = _slots[i]; if (!slot.Active) continue;
+                var slot = _slots[i];
                 bool dead = !slot.Owner || (slot.Owner is Behaviour behaviour && !behaviour.isActiveAndEnabled) || (slot.Owner is GameObject gameObject && !gameObject.activeInHierarchy);
                 if (!slot.Persistent && dead) { Complete(i, AUDIO_COMPLETION_REASON.OWNER_RELEASED); continue; }
                 if (!slot.Voice.Poll(out bool completed).Accepted) { Complete(i, AUDIO_COMPLETION_REASON.NATIVE_FAILURE); continue; }
@@ -522,13 +525,19 @@ namespace Geurts.GameForge.Audio
         public void ReleaseOwner(UnityEngine.Object owner)
         {
             CheckThread();
-            for (int i = 0; i < _slots.Length; i++) if (_slots[i].Active && _slots[i].Owner == owner && !_slots[i].Persistent) Complete(i, AUDIO_COMPLETION_REASON.OWNER_RELEASED);
+            for (int i = NextActiveVoice(0); i < _slots.Length; i = NextActiveVoice(i + 1)) if (_slots[i].Owner == owner && !_slots[i].Persistent) Complete(i, AUDIO_COMPLETION_REASON.OWNER_RELEASED);
         }
         /// <summary>Counts currently active managed instances belonging to this owner on demand.</summary>
         /// <param name="owner">Caller-supplied UnityEngine.Object input selecting the owner for this operation.</param>
         /// <returns>The int result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public int CountOwner(UnityEngine.Object owner)
-        { CheckThread(); int count = 0; foreach (var slot in _slots) if (slot.Active && slot.Owner == owner) count++; return count; }
+        {
+            CheckThread();
+            int count = 0;
+            for (int i = NextActiveVoice(0); i < _slots.Length; i = NextActiveVoice(i + 1))
+                if (_slots[i].Owner == owner) count++;
+            return count;
+        }
         /// <summary>Inspects this service's metadata, samples and bank interests without acquiring a bank or starting playback.</summary>
         /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public string DescribeBackend() { CheckThread(); return _backend?.Describe() ?? "Audio is unconfigured; no backend resources acquired."; }
@@ -536,23 +545,61 @@ namespace Geurts.GameForge.Audio
         /// <param name="owner">Caller-supplied UnityEngine.Object input selecting the owner for this operation.</param>
         /// <param name="immediate">Caller-supplied bool input selecting the immediate for this operation.</param>
         public void StopOwner(UnityEngine.Object owner, bool immediate = false)
-        { CheckThread(); for (int i = 0; i < _slots.Length; i++) if (_slots[i].Active && _slots[i].Owner == owner) TryStop(new AudioHandle(_generation, i, _slots[i].Generation), immediate); }
+        { CheckThread(); for (int i = NextActiveVoice(0); i < _slots.Length; i = NextActiveVoice(i + 1)) if (_slots[i].Owner == owner) TryStop(new AudioHandle(_generation, i, _slots[i].Generation), immediate); }
         /// <summary>Updates pause intent only for instances belonging to the supplied owner.</summary>
         /// <param name="owner">Caller-supplied UnityEngine.Object input selecting the owner for this operation.</param>
         /// <param name="paused">Caller-supplied bool input selecting the paused for this operation.</param>
         public void PauseOwner(UnityEngine.Object owner, bool paused)
-        { CheckThread(); for (int i = 0; i < _slots.Length; i++) if (_slots[i].Active && _slots[i].Owner == owner) TryPause(new AudioHandle(_generation, i, _slots[i].Generation), paused); }
+        { CheckThread(); for (int i = NextActiveVoice(0); i < _slots.Length; i = NextActiveVoice(i + 1)) if (_slots[i].Owner == owner) TryPause(new AudioHandle(_generation, i, _slots[i].Generation), paused); }
         /// <summary>Bounded, on-demand diagnostic inventory; no native handles or arbitrary file paths are exposed.</summary>
         /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public string DescribeActive()
         {
             CheckThread(); var text = new StringBuilder();
-            for (int i = 0; i < _slots.Length; i++) if (_slots[i].Active) { var slot = _slots[i]; text.Append(i).Append(": ").Append(slot.Sound.Id).Append("; owner=").Append(slot.Owner ? slot.Owner.name : "released").Append("; localGain=").Append(slot.Sound.Gain * slot.EmitterGain * slot.RequestGain * slot.Envelope).AppendLine(); }
+            for (int i = NextActiveVoice(0); i < _slots.Length; i = NextActiveVoice(i + 1)) { var slot = _slots[i]; text.Append(i).Append(": ").Append(slot.Sound.Id).Append("; owner=").Append(slot.Owner ? slot.Owner.name : "released").Append("; localGain=").Append(slot.Sound.Gain * slot.EmitterGain * slot.RequestGain * slot.Envelope).AppendLine(); }
             return text.Length == 0 ? "No owned active sounds." : text.ToString();
         }
         /// <summary>Completes nonpersistent voices owned by the unloaded scene.</summary>
         /// <param name="scene">The scene that Unity has unloaded.</param>
-        private void SceneUnloaded(Scene scene) { for (int i = 0; i < _slots.Length; i++) if (_slots[i].Active && !_slots[i].Persistent && _slots[i].Scene == scene.handle) Complete(i, AUDIO_COMPLETION_REASON.SCENE_UNLOADED); }
+        private void SceneUnloaded(Scene scene) { for (int i = NextActiveVoice(0); i < _slots.Length; i = NextActiveVoice(i + 1)) if (!_slots[i].Persistent && _slots[i].Scene == scene.handle) Complete(i, AUDIO_COMPLETION_REASON.SCENE_UNLOADED); }
+        /// <summary>Resolves the next occupied index from live state, preserving order when callbacks start or stop voices.</summary>
+        /// <param name="start">First index that can be visited during this pass.</param>
+        /// <returns>The next occupied index, or the slot count when the pass is exhausted.</returns>
+        private int NextActiveVoice(int start)
+        {
+            if (start >= _slots.Length || ActiveCount == 0) return _slots.Length;
+            if (_slots[start].Active) return start;
+
+            int word = start / SlotsPerWord;
+            int offset = start % SlotsPerWord;
+            uint remaining = _activeVoiceWords[word] >> offset;
+            while (remaining == 0)
+            {
+                if (++word == _activeVoiceWords.Length) return _slots.Length;
+                remaining = _activeVoiceWords[word];
+                offset = 0;
+            }
+            while ((remaining & 1) == 0)
+            {
+                remaining >>= 1;
+                offset++;
+            }
+            return word * SlotsPerWord + offset;
+        }
+
+        /// <summary>Changes the slot and its occupancy index before backend or completion callbacks can reenter.</summary>
+        /// <param name="index">Index of the changed slot.</param>
+        /// <param name="active">Whether the slot now owns a voice.</param>
+        private void SetSlotActive(int index, bool active)
+        {
+            _slots[index].Active = active;
+            int word = index / SlotsPerWord;
+            uint bit = 1u << (index % SlotsPerWord);
+            if (active) _activeVoiceWords[word] |= bit;
+            else _activeVoiceWords[word] &= ~bit;
+            ActiveCount += active ? 1 : -1;
+        }
+
         /// <summary>Releases one voice slot and notifies its completion observer after clearing ownership.</summary>
         /// <param name="index">The index of the active voice slot.</param>
         /// <param name="reason">The reason presented to the completion observer.</param>
@@ -561,7 +608,8 @@ namespace Geurts.GameForge.Audio
             var slot = _slots[index]; if (!slot.Active) return;
             var handle = new AudioHandle(_generation, index, slot.Generation);
             var callback = slot.Completed; var voice = slot.Voice;
-            slot.Active = false; slot.Completed = null; slot.Voice = null; slot.Owner = null; slot.Sound = null; ActiveCount--;
+            SetSlotActive(index, false);
+            slot.Completed = null; slot.Voice = null; slot.Owner = null; slot.Sound = null;
             try { voice?.Dispose(); } catch (Exception error) { _cleanupFailed = true; LastError = error.Message; LogFailure("Instance cleanup", error); }
             try { callback?.Invoke(handle, reason); } catch (Exception error) { LogFailure("Completion observer", error); }
         }
@@ -584,7 +632,7 @@ namespace Geurts.GameForge.Audio
             Music?.Reset(); Ambience?.Reset();
             Dialogue?.Reset(); _snapshots.Clear();
             _preparation?.Cancel(); _preparation?.Dispose(); _preparation = null;
-            for (int i = 0; i < _slots.Length; i++) if (_slots[i].Active) Complete(i, AUDIO_COMPLETION_REASON.SERVICE_STOPPED);
+            for (int i = NextActiveVoice(0); i < _slots.Length; i = NextActiveVoice(i + 1)) Complete(i, AUDIO_COMPLETION_REASON.SERVICE_STOPPED);
             try { _backend?.Dispose(); } catch (Exception error) { _cleanupFailed = true; LastError = error.Message; LogFailure("Backend cleanup", error); }
             _backend = null; _binding = null; _activeListener = null; _project = null; _library = _empty;
             if (_driver) { _driver.Service = null; UnityEngine.Object.Destroy(_driver.gameObject); } _driver = null;
