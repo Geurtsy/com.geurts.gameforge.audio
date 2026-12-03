@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.14 â€” 2026-12-03
+
+- Bind scene preference controls on God registry lifecycle events instead of checking each frame. The minimum God release is 0.49.0.
+
 ## 0.9.13
 
 - Reuse the Audio Editor's shared-default path and update status text and control state when the displayed values change.

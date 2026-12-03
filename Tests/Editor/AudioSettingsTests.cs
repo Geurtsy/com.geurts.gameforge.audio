@@ -1,11 +1,16 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
 using Geurts.GameForge.God;
 using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.TestTools;
 
 namespace Geurts.GameForge.Audio.Tests
 {
@@ -45,6 +50,67 @@ namespace Geurts.GameForge.Audio.Tests
                 Assert.That(peer.WithdrawnWhileAlive, Is.True);
                 Assert.That(audio.State, Is.EqualTo(FORGE_AUDIO_STATE.STOPPED));
                 Assert.That(Directory.Exists(_root), Is.False);
+            }
+        }
+
+        /// <summary>Verifies immediate provider rebinding across host startup and replacement and no callbacks after disable.</summary>
+        /// <returns>The isolated Play Mode lifecycle checks.</returns>
+        [UnityTest, Category("AudioHeadless")]
+        public IEnumerator PreferencesBindingFollowsRegistryWithoutAFrameTick()
+        {
+            bool previousEnabled = EditorSettings.enterPlayModeOptionsEnabled;
+            var previousOptions = EditorSettings.enterPlayModeOptions;
+            EditorSettings.enterPlayModeOptionsEnabled = true;
+            EditorSettings.enterPlayModeOptions = EnterPlayModeOptions.DisableDomainReload;
+            try
+            {
+                yield return new EnterPlayMode(expectDomainReload: false);
+                BrickHost.Shutdown();
+                var consumer = new GameObject("CTRL_AudioPreferencesBindingProbe");
+                consumer.SetActive(false);
+                try
+                {
+                    var binding = consumer.AddComponent<AudioPreferencesBinding>();
+                    var availability = new List<bool>();
+                    int hydrations = 0;
+                    binding.AvailabilityChanged.AddListener(availability.Add);
+                    binding.CurrentVolume.AddListener(_ => hydrations++);
+                    consumer.SetActive(true);
+                    Assert.That(binding.Available, Is.False);
+                    Assert.That(availability, Is.Empty);
+
+                    BrickHost.Initialize();
+                    var initialRegistry = BrickHost.Current;
+                    Assert.That(binding.Available, Is.True);
+                    CollectionAssert.AreEqual(new[] { true }, availability);
+                    Assert.That(hydrations, Is.EqualTo(1));
+
+                    initialRegistry.Unregister(AudioBrick.PackageId);
+                    Assert.That(binding.Available, Is.False);
+                    initialRegistry.Register(new AudioBrick());
+                    Assert.That(binding.Available, Is.True);
+                    CollectionAssert.AreEqual(new[] { true, false, true }, availability);
+
+                    BrickHost.Initialize();
+                    Assert.That(BrickHost.Current, Is.Not.SameAs(initialRegistry));
+                    Assert.That(binding.Available, Is.True);
+                    CollectionAssert.AreEqual(new[] { true, false, true, false, true }, availability);
+                    Assert.That(hydrations, Is.EqualTo(3));
+
+                    consumer.SetActive(false);
+                    Assert.That(binding.Available, Is.False);
+                    BrickHost.Initialize();
+                    Assert.That(availability, Has.Count.EqualTo(5));
+                    Assert.That(hydrations, Is.EqualTo(3));
+                    Assert.That(binding.Available, Is.False);
+                }
+                finally { UnityEngine.Object.Destroy(consumer); }
+                yield return new ExitPlayMode();
+            }
+            finally
+            {
+                EditorSettings.enterPlayModeOptions = previousOptions;
+                EditorSettings.enterPlayModeOptionsEnabled = previousEnabled;
             }
         }
 
