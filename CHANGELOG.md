@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.9.18] - 2026-12-03
+
+- Compare preserved Audio fixture assets with their private original bytes.
+- Bind install and migration polling to a marked Editor session and check at most four times per second while active.
+
 ## 0.9.17 — 2026-12-03
 
 - Refresh only the affected built-in voice category when its gain changes. Master gain still refreshes every voice.
