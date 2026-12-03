@@ -1,20 +1,20 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.audio",
-  "packageVersion": "0.9.12",
+  "packageVersion": "0.9.13",
   "publicationReady": true,
-  "recordedUtc": "2026-12-02T23:22:57.961123+00:00",
-  "documentationAuthorityCommit": "e6b1f52e303ae4f40d9092a2cfc9e14f5a6a27bd",
-  "fixtureCommandmentsVersion": "0.81.41",
+  "recordedUtc": "2026-12-03T00:48:00.812661+00:00",
+  "documentationAuthorityCommit": "c54ca63bad331ad543207066f7c627b1526821ac",
+  "fixtureCommandmentsVersion": "0.81.72",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "39c77fd6d0d5806dbac948b8de7a97e2b45a0304",
+  "testedSourceCommit": "c4cbd9d7fa5af500154bd0d8c7e97092a2a2f106",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.audio",
-      "version": "0.9.12",
+      "version": "0.9.13",
       "source": "git",
-      "commit": "39c77fd6d0d5806dbac948b8de7a97e2b45a0304",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#39c77fd6d0d5806dbac948b8de7a97e2b45a0304"
+      "commit": "c4cbd9d7fa5af500154bd0d8c7e97092a2a2f106",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#c4cbd9d7fa5af500154bd0d8c7e97092a2a2f106"
     },
     {
       "packageId": "com.geurts.gameforge.compatibility",
@@ -49,12 +49,16 @@
       "source": "local prepared fixture input"
     }
   },
-  "passed": 3,
+  "passed": 7,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
+    "Geurts.GameForge.Audio.Tests.AudioAuthoringTests.ClosedSectionsExposeSharedErrorsAndRebuildRetainsDefaultsDraft",
     "Geurts.GameForge.Audio.Tests.AudioAuthoringTests.CollectedSourceRulesRetainFailFirstContractsWithoutRepairOrPlayback",
     "Geurts.GameForge.Audio.Tests.AudioAuthoringTests.OffscreenPanelKeepsHeaderCalloutsTabsAndActionsSeparate",
+    "Geurts.GameForge.Audio.Tests.AudioSettingsTests.ProviderWorksInEitherOrderAndWithdrawsBeforeBackendStops(True)",
+    "Geurts.GameForge.Audio.Tests.AudioSettingsTests.ProviderWorksInEitherOrderAndWithdrawsBeforeBackendStops(False)",
+    "Geurts.GameForge.Audio.Tests.AudioSettingsTests.SettingsOwnershipLeavesStandaloneFilesDormantAndHydrationInert",
     "Geurts.GameForge.Examples.Tests.AudioIntegrationRecipeTests.BuiltInVoiceOwnsOnlyItsHandle"
   ],
   "examplesCompiled": true,
@@ -74,7 +78,7 @@
     "profile": "Windows batch-mode Editor test fixture",
     "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "39c77fd6d0d5806dbac948b8de7a97e2b45a0304",
+    "testedSourceCommit": "c4cbd9d7fa5af500154bd0d8c7e97092a2a2f106",
     "diagnostics": 0,
     "inputsUnchanged": true,
     "verifiedInputCount": 1947,
@@ -455,7 +459,7 @@
   ],
   "windowsPlayer": {
     "unityVersion": "6000.6.10f1",
-    "testedSourceCommit": "39c77fd6d0d5806dbac948b8de7a97e2b45a0304",
+    "testedSourceCommit": "c4cbd9d7fa5af500154bd0d8c7e97092a2a2f106",
     "platform": "Windows x64 Mono",
     "succeeded": true,
     "warnings": 0,
@@ -478,7 +482,7 @@
       "profile": "Windows x64 Mono release player",
       "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
       "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-      "testedSourceCommit": "39c77fd6d0d5806dbac948b8de7a97e2b45a0304",
+      "testedSourceCommit": "c4cbd9d7fa5af500154bd0d8c7e97092a2a2f106",
       "diagnostics": 0,
       "inputsUnchanged": true,
       "verifiedInputCount": 1212,
@@ -674,5 +678,47 @@
         }
       ]
     }
+  },
+  "editorRefreshAllocations": {
+    "scope": "Warmed steady-state AudioWindow.Refresh execution with an attached registry service, no active playback and the Setup tab selected. Counts GC.Alloc events on the Unity Editor thread across three matched 512-refresh samples. The common probe also checks header updates, current mixer values on Runtime selection, and external defaults invalidation without resetting the draft.",
+    "baselineCommit": "4a7dc40bdb2e3ef593504b469ed17ddd7f3187bc",
+    "probeSha256": "5e4ad9980704f9ebae7a4723f0bcb93cec91119153821b95ead6eb65333f34fe",
+    "baseline": {
+      "packageVersion": "0.9.12",
+      "iterations": 512,
+      "allocationEventsPerSample": [
+        22016,
+        22016,
+        22016
+      ],
+      "positiveControlEvents": 1,
+      "unchangedHeaderText": true,
+      "skippedHiddenMix": false,
+      "currentMixOnSelect": true,
+      "externalDefaultsInvalidated": true,
+      "draftRetained": true,
+      "medianEvents": 22016
+    },
+    "candidate": {
+      "packageVersion": "0.9.13",
+      "iterations": 512,
+      "allocationEventsPerSample": [
+        5632,
+        5632,
+        5632
+      ],
+      "positiveControlEvents": 1,
+      "unchangedHeaderText": true,
+      "skippedHiddenMix": true,
+      "currentMixOnSelect": true,
+      "externalDefaultsInvalidated": true,
+      "draftRetained": true,
+      "medianEvents": 5632
+    }
+  },
+  "summaryAudit": {
+    "files": 37,
+    "missingSummaries": 0,
+    "syntaxErrors": 0
   }
 }

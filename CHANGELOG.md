@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.13
+
+- Reuse the Audio Editor's shared-default path and update status text and control state when the displayed values change.
+- Refresh player mix values on the Runtime tab and show current values immediately on selection.
+
 ## 0.9.12
 
 - Remove GPU pixel readback and PNG output from the offscreen Audio authoring test while retaining panel geometry, service and scene assertions.

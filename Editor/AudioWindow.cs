@@ -62,6 +62,10 @@ namespace Geurts.GameForge.Audio.Editor
         private FORGE_AUDIO_STATE _observedState;
         private bool _observedPlaying, _observedSettings;
         private long _observedDefaultsStamp;
+        private string _defaultsSettingsPath;
+        private (string Backend, FORGE_AUDIO_STATE State, int Voices, string Error)? _displayedRuntimeStatus;
+        private const int RuntimeTab = 2;
+        private const string RuntimeUnavailable = "Audio " + AudioBrick.PackageVersion + " · runtime unavailable";
         private bool _released, _lifetimeEnded;
         private bool _navigationDirty = true;
         public static string BankFolder { get => EditorPrefs.GetString("Geurts.Audio.BankFolder." + Application.dataPath, string.Empty); set => EditorPrefs.SetString("Geurts.Audio.BankFolder." + Application.dataPath, value); }
@@ -73,6 +77,7 @@ namespace Geurts.GameForge.Audio.Editor
         {
             if (_lifetimeEnded) return;
             ReleaseView(false); _released = false; _navigationDirty = true;
+            _defaultsSettingsPath = AudioProjectDefaults.SettingsPath;
             var root = rootVisualElement; root.Clear(); ForgeEditorTheme.ApplyToolkit(root);
             var header = Card(root, "Audio", "Set up one playback backend, then manage shared sound levels.", "audio_header");
             header.AddToClassList("forge-header"); header.style.flexShrink = 0;
@@ -80,7 +85,7 @@ namespace Geurts.GameForge.Audio.Editor
             var navigation = new VisualElement { name = "audio_tabs" }; navigation.style.flexDirection = FlexDirection.Row; navigation.style.flexWrap = Wrap.Wrap; navigation.style.flexShrink = 0; root.Add(navigation);
             for (int i = 0; i < 3; i++)
             {
-                int selected = i; var button = new Button(() => { _activeTab = selected; SessionState.SetInt("Geurts.Audio.WorkflowTab", selected); NavigationChanged(); RefreshTabs(); }); button.style.flexGrow = 1; button.style.minWidth = 136; button.style.whiteSpace = WhiteSpace.Normal; button.name = "audio_tab_" + i;
+                int selected = i; var button = new Button(() => SelectTab(selected)); button.style.flexGrow = 1; button.style.minWidth = 136; button.style.whiteSpace = WhiteSpace.Normal; button.name = "audio_tab_" + i;
                 button.style.minHeight = 36; button.style.paddingLeft = 36;
                 var icon = new Image(); icon.style.position = Position.Absolute; icon.style.left = 8; icon.style.top = 8; icon.style.width = 20; icon.style.height = 20; button.Add(icon); _tabs[i] = button; _tabIcons[i] = icon; navigation.Add(button);
             }
@@ -216,27 +221,93 @@ namespace Geurts.GameForge.Audio.Editor
             catch (Exception error) { _defaultsExpected = null; _defaultsReadError = error.Message; if (!(error is InvalidDataException || error is JsonException || error is ArgumentException || error is InvalidCastException)) ForgeLog.Exception(error, null, "Editor"); }
             Invalidate();
         }
-        /// <summary>Updates runtime status, control availability and validation when observed context changes.</summary>
+        /// <summary>Observes live status, edit gates and shared-default changes without repainting stable values.</summary>
         private void Refresh()
         {
             if (_released || _status == null) return;
+
             var service = AudioService.Current;
-            _status.text = service == null ? "Audio " + AudioBrick.PackageVersion + " · runtime unavailable" : service.BackendId + " · " + service.State + " · " + service.ActiveCount + " owned voices · " + service.LastError;
+            var state = service?.State ?? FORGE_AUDIO_STATE.UNCONFIGURED;
+            RefreshRuntimeStatus(service, state);
+
             bool playing = EditorApplication.isPlayingOrWillChangePlaymode;
             bool compiling = EditorApplication.isCompiling;
             bool importing = EditorApplication.isUpdating;
             bool busy = PackageOperations.instance.Busy;
-            _editable.SetEnabled(!playing && !compiling && !importing && !busy);
-            _editState.text = playing ? "Unavailable · Setup requires Edit Mode. Exit Play Mode to edit the configuration." : compiling || importing ? "Unavailable · Unity is compiling or importing. Wait for it to finish before editing setup." : busy ? "Unavailable · A God package operation is running. Wait for its result before editing setup." : "Setup is editable. Opening this window does not install packages or start playback.";
+            SetEnabledIfChanged(_editable, !playing && !compiling && !importing && !busy);
+            SetTextIfChanged(_editState, playing ? "Unavailable · Setup requires Edit Mode. Exit Play Mode to edit the configuration."
+                : compiling || importing ? "Unavailable · Unity is compiling or importing. Wait for it to finish before editing setup."
+                : busy ? "Unavailable · A God package operation is running. Wait for its result before editing setup."
+                : "Setup is editable. Opening this window does not install packages or start playback.");
+
             bool settings = BrickHost.Current != null && BrickHost.Current.TryGet<IForgeSettingsProviderRegistry>(out _);
-            long stamp = File.GetLastWriteTimeUtc(Path.GetFullPath(Path.Combine(Application.dataPath, "../ProjectSettings/GeurtsGameForge/" + AudioBrick.PackageId + ".json"))).Ticks;
-            if (_observedService != service || _observedState != (service?.State ?? FORGE_AUDIO_STATE.UNCONFIGURED) || _observedPlaying != playing || _observedSettings != settings || _observedDefaultsStamp != stamp)
-            { _observedService = service; _observedState = service?.State ?? FORGE_AUDIO_STATE.UNCONFIGURED; _observedPlaying = playing; _observedSettings = settings; _observedDefaultsStamp = stamp; Invalidate(); }
-            _mixOwnership.text = settings ? "The Settings System controls sound levels. Use its Sound settings and Apply." : "Player mix changes apply immediately and save to this player's data. Controls require Play Mode and a Ready Audio service.";
-            _mix.SetEnabled(Application.isPlaying && service != null && service.State == FORGE_AUDIO_STATE.READY && !settings);
-            _playerSave.SetEnabled(Application.isPlaying && service != null && service.State == FORGE_AUDIO_STATE.READY && !settings);
-            if (service != null) for (int i = 0; i < 6; i++) { _sliders[i].SetValueWithoutNotify(service.Preferences.GetVolume((FORGE_AUDIO_CATEGORY)i)); _mutes[i].SetValueWithoutNotify(service.Preferences.GetMuted((FORGE_AUDIO_CATEGORY)i)); }
+            long stamp = File.GetLastWriteTimeUtc(_defaultsSettingsPath).Ticks;
+            if (_observedService != service || _observedState != state || _observedPlaying != playing || _observedSettings != settings || _observedDefaultsStamp != stamp)
+            {
+                _observedService = service;
+                _observedState = state;
+                _observedPlaying = playing;
+                _observedSettings = settings;
+                _observedDefaultsStamp = stamp;
+                Invalidate();
+            }
+
+            SetTextIfChanged(_mixOwnership, settings ? "The Settings System controls sound levels. Use its Sound settings and Apply."
+                : "Player mix changes apply immediately and save to this player's data. Controls require Play Mode and a Ready Audio service.");
+            bool canChangeMix = Application.isPlaying && service != null && state == FORGE_AUDIO_STATE.READY && !settings;
+            SetEnabledIfChanged(_mix, canChangeMix);
+            SetEnabledIfChanged(_playerSave, canChangeMix);
+            if (_activeTab == RuntimeTab && service != null) RefreshRuntimeMix(service.Preferences);
             RefreshTabs();
+        }
+
+        /// <summary>Formats the live header only when a displayed Audio value changes.</summary>
+        /// <param name="service">The currently observed runtime service, if available.</param>
+        /// <param name="state">The observed service lifecycle state.</param>
+        private void RefreshRuntimeStatus(AudioService service, FORGE_AUDIO_STATE state)
+        {
+            if (service == null)
+            {
+                _displayedRuntimeStatus = null;
+                SetTextIfChanged(_status, RuntimeUnavailable);
+                return;
+            }
+
+            var snapshot = (Backend: service.BackendId, State: state, Voices: service.ActiveCount, Error: service.LastError);
+            if (_displayedRuntimeStatus.HasValue && _displayedRuntimeStatus.Value == snapshot) return;
+
+            _status.text = snapshot.Backend + " · " + snapshot.State + " · " + snapshot.Voices + " owned voices · " + snapshot.Error;
+            _displayedRuntimeStatus = snapshot;
+        }
+
+        /// <summary>Mirrors changed preference values when the Runtime tab is visible without firing edit callbacks.</summary>
+        /// <param name="preferences">Player preferences owned by the observed Audio service.</param>
+        private void RefreshRuntimeMix(AudioPreferences preferences)
+        {
+            for (int i = 0; i < _sliders.Length; i++)
+            {
+                var category = (FORGE_AUDIO_CATEGORY)i;
+                float volume = preferences.GetVolume(category);
+                bool muted = preferences.GetMuted(category);
+                if (_sliders[i].value != volume) _sliders[i].SetValueWithoutNotify(volume);
+                if (_mutes[i].value != muted) _mutes[i].SetValueWithoutNotify(muted);
+            }
+        }
+
+        /// <summary>Updates the local enabled flag only when the owned control changes state.</summary>
+        /// <param name="element">The owned UI Toolkit control.</param>
+        /// <param name="enabled">Whether the control should accept input locally.</param>
+        private static void SetEnabledIfChanged(VisualElement element, bool enabled)
+        {
+            if (element.enabledSelf != enabled) element.SetEnabled(enabled);
+        }
+
+        /// <summary>Applies the next label value only when the visible text changes.</summary>
+        /// <param name="label">The owned label to update.</param>
+        /// <param name="text">The status to display.</param>
+        private static void SetTextIfChanged(Label label, string text)
+        {
+            if (label.text != text) label.text = text;
         }
         /// <summary>Updates the action result and its severity in the current window.</summary>
         /// <param name="text">The action message to display.</param>
@@ -320,6 +391,16 @@ namespace Geurts.GameForge.Audio.Editor
             }
             yield return new ForgeAuthoringObjectResult("Live audio", FORGE_AUTHORING_STATE.NOT_CHECKED, detail: "These controls expose actual runtime ownership. They do not start a health check or certify physical listening/device acceptance.");
         }
+        /// <summary>Opens a workflow and applies its current values before the next scheduled refresh.</summary>
+        /// <param name="tab">The Audio workflow tab selected by the user.</param>
+        private void SelectTab(int tab)
+        {
+            _activeTab = tab;
+            SessionState.SetInt("Geurts.Audio.WorkflowTab", tab);
+            NavigationChanged();
+            Refresh();
+        }
+
         /// <summary>Marks tab findings stale without rebuilding navigation during the live-status poll.</summary>
         private void NavigationChanged() { _navigationDirty = true; }
         /// <summary>Invalidates owned source findings and the dependent navigation summaries.</summary>
@@ -329,7 +410,7 @@ namespace Geurts.GameForge.Audio.Editor
         {
             if (_released || _setupView == null || !_navigationDirty) return;
             _navigationDirty = false;
-            _setupView.style.display = _activeTab == 0 ? DisplayStyle.Flex : DisplayStyle.None; _defaultsView.style.display = _activeTab == 1 ? DisplayStyle.Flex : DisplayStyle.None; _runtimeView.style.display = _activeTab == 2 ? DisplayStyle.Flex : DisplayStyle.None;
+            _setupView.style.display = _activeTab == 0 ? DisplayStyle.Flex : DisplayStyle.None; _defaultsView.style.display = _activeTab == 1 ? DisplayStyle.Flex : DisplayStyle.None; _runtimeView.style.display = _activeTab == RuntimeTab ? DisplayStyle.Flex : DisplayStyle.None;
             var names = new[] { new[] { "audio_binding", "audio_unity_integration", "audio_fmod_integration", "audio_pooling" }, new[] { "audio_defaults" }, new[] { "audio_live_mix" } }; var titles = new[] { "Setup", "Defaults", "Runtime" };
             for (int i = 0; i < 3; i++)
             {
@@ -369,6 +450,8 @@ namespace Geurts.GameForge.Audio.Editor
         private void ReleaseView(bool releasePanel = true)
         {
             _released = true; _refresh?.Pause(); _refresh = null;
+            _defaultsSettingsPath = null;
+            _displayedRuntimeStatus = null;
             if (_panel is IAudioEditorPanelFeedback feedback) feedback.FindingsChanged -= Invalidate;
             if (releasePanel || !(_panel is IAudioEditorPanelFeedback)) { _panel?.Dispose(); _panel = null; }
             foreach (var section in _sections) section.Dispose(); _sections.Clear();
