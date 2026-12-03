@@ -1,0 +1,134 @@
+{
+  "baselineCommit": "995d957d7a2180c1dc570e222de7dfea3ad7fbef",
+  "candidateCommit": "87fd1174e20ebfcb3f8fccbf98fc5e9c07303c0b",
+  "runOrder": [
+    "baseline",
+    "candidate",
+    "candidate",
+    "baseline"
+  ],
+  "voicesPerPass": 64,
+  "passesPerSample": 512,
+  "samplesPerRun": 7,
+  "pairedSamples": {
+    "1": {
+      "version": "baseline",
+      "stationaryMilliseconds": [
+        6.7978,
+        6.5604,
+        7.4981,
+        6.8826,
+        7.5441,
+        6.8489,
+        6.6245
+      ],
+      "movingMilliseconds": [
+        6.7255,
+        6.8871,
+        6.6317,
+        7.5492,
+        7.4034,
+        7.0386,
+        6.7655
+      ]
+    },
+    "2": {
+      "version": "candidate",
+      "stationaryMilliseconds": [
+        5.6227,
+        5.462,
+        5.9348,
+        5.5176,
+        5.7777,
+        7.1333,
+        5.7575
+      ],
+      "movingMilliseconds": [
+        6.2691,
+        6.3132,
+        6.1619,
+        6.2689,
+        6.0751,
+        6.2674,
+        5.9747
+      ]
+    },
+    "3": {
+      "version": "candidate",
+      "stationaryMilliseconds": [
+        5.7277,
+        7.0576,
+        5.7705,
+        5.9978,
+        5.4787,
+        5.5698,
+        6.238
+      ],
+      "movingMilliseconds": [
+        7.0972,
+        8.1964,
+        7.4854,
+        7.2032,
+        6.2751,
+        6.5976,
+        6.817
+      ]
+    },
+    "4": {
+      "version": "baseline",
+      "stationaryMilliseconds": [
+        6.5595,
+        6.7256,
+        6.5418,
+        7.1614,
+        6.8202,
+        7.2112,
+        6.747
+      ],
+      "movingMilliseconds": [
+        6.5931,
+        7.0508,
+        6.5911,
+        7.5993,
+        6.6965,
+        7.3629,
+        6.7896
+      ]
+    }
+  },
+  "measurements": {
+    "stationary": {
+      "baseline": {
+        "medianMilliseconds": 6.808999999999999,
+        "runMediansMilliseconds": [
+          6.8489,
+          6.747
+        ]
+      },
+      "candidate": {
+        "medianMilliseconds": 5.764,
+        "runMediansMilliseconds": [
+          5.7575,
+          5.7705
+        ]
+      }
+    },
+    "moving": {
+      "baseline": {
+        "medianMilliseconds": 6.83835,
+        "runMediansMilliseconds": [
+          6.8871,
+          6.7896
+        ]
+      },
+      "candidate": {
+        "medianMilliseconds": 6.29415,
+        "runMediansMilliseconds": [
+          6.2674,
+          7.0972
+        ]
+      }
+    }
+  },
+  "scope": "Sequential silent Windows x64 Mono players with matched fixture inputs. Times cover 512 actual due Audio maintenance passes with 64 attached voices. Moving runs alternate the shared attachment world position each pass."
+}

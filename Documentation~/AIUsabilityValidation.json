@@ -1,20 +1,20 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.audio",
-  "packageVersion": "0.9.20",
+  "packageVersion": "0.9.21",
   "publicationReady": true,
-  "recordedUtc": "2026-12-03T17:39:40.468577+00:00",
-  "documentationAuthorityCommit": "dae53e586593ff6869644d7766b723af41255c72",
-  "fixtureCommandmentsVersion": "0.81.137",
+  "recordedUtc": "2026-12-03T20:44:47.197805+00:00",
+  "documentationAuthorityCommit": "e1f12f7cfce1970b70c88e65e673d9354dd69ec3",
+  "fixtureCommandmentsVersion": "0.81.147",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "fc5877d2ed9fdbe11a48c5234d1ea55ca603bee7",
+  "testedSourceCommit": "87fd1174e20ebfcb3f8fccbf98fc5e9c07303c0b",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.audio",
-      "version": "0.9.20",
+      "version": "0.9.21",
       "source": "git",
-      "commit": "fc5877d2ed9fdbe11a48c5234d1ea55ca603bee7",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#fc5877d2ed9fdbe11a48c5234d1ea55ca603bee7"
+      "commit": "87fd1174e20ebfcb3f8fccbf98fc5e9c07303c0b",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#87fd1174e20ebfcb3f8fccbf98fc5e9c07303c0b"
     },
     {
       "packageId": "com.geurts.gameforge.compatibility",
@@ -25,10 +25,10 @@
     },
     {
       "packageId": "com.geurts.gameforge.god",
-      "version": "0.50.1",
+      "version": "0.50.2",
       "source": "git",
-      "commit": "a88642380e1c3cfe98f0849f9f0a095d8d93f116",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#a88642380e1c3cfe98f0849f9f0a095d8d93f116"
+      "commit": "b8cc552833eb930524597c73eaef25c050c409e8",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#b8cc552833eb930524597c73eaef25c050c409e8"
     }
   ],
   "localDependencyProfile": {
@@ -68,13 +68,13 @@
       "skipped": 0
     }
   ],
-  "editModeReport": "Documentation~/Validation/SpatialMaintenance0920/editor.xml",
+  "editModeReport": "Documentation~/Validation/AttachmentMaintenance0921/editor.xml",
   "compilerQualification": {
     "unityVersion": "6000.6.10f1",
     "profile": "Windows batch-mode Editor test fixture",
     "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "fc5877d2ed9fdbe11a48c5234d1ea55ca603bee7",
+    "testedSourceCommit": "87fd1174e20ebfcb3f8fccbf98fc5e9c07303c0b",
     "diagnostics": 0,
     "inputsUnchanged": true,
     "verifiedInputCount": 1952,
@@ -448,9 +448,9 @@
     ]
   },
   "editorPreservation": {
-    "testedSourceCommit": "fc5877d2ed9fdbe11a48c5234d1ea55ca603bee7",
-    "report": "Documentation~/Validation/SpatialMaintenance0920/fixture.json",
-    "probeSource": "Documentation~/Validation/SpatialMaintenance0920/AudioFixtureProbe.cs.txt",
+    "testedSourceCommit": "87fd1174e20ebfcb3f8fccbf98fc5e9c07303c0b",
+    "report": "Documentation~/Validation/AttachmentMaintenance0921/fixture.json",
+    "probeSource": "Documentation~/Validation/AttachmentMaintenance0921/AudioFixtureProbe.cs.txt",
     "pollIntervalMilliseconds": 250,
     "comparisonBufferBytes": [
       65536,
@@ -460,13 +460,13 @@
   },
   "windowsPlayer": {
     "unityVersion": "6000.6.10f1",
-    "testedSourceCommit": "fc5877d2ed9fdbe11a48c5234d1ea55ca603bee7",
+    "testedSourceCommit": "87fd1174e20ebfcb3f8fccbf98fc5e9c07303c0b",
     "platform": "Windows x64 Mono",
     "succeeded": true,
     "warnings": 0,
     "errors": 0,
     "exitCode": 0,
-    "passedChecks": 15,
+    "passedChecks": 16,
     "checks": [
       "ready",
       "retained handle",
@@ -482,14 +482,15 @@
       "silent focus envelope",
       "owner release",
       "ambience start and cleanup",
-      "spatial maintenance listener changes and completion invalidation"
+      "spatial maintenance listener changes and completion invalidation",
+      "stationary and moving attachment maintenance"
     ],
     "compiler": {
       "unityVersion": "6000.6.10f1",
       "profile": "Windows x64 Mono release player",
       "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
       "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-      "testedSourceCommit": "fc5877d2ed9fdbe11a48c5234d1ea55ca603bee7",
+      "testedSourceCommit": "87fd1174e20ebfcb3f8fccbf98fc5e9c07303c0b",
       "diagnostics": 0,
       "inputsUnchanged": true,
       "verifiedInputCount": 1212,
@@ -685,68 +686,37 @@
         }
       ]
     },
-    "buildReport": "Documentation~/Validation/SpatialMaintenance0920/player-build.json",
-    "playerResult": "Documentation~/Validation/SpatialMaintenance0920/player-result.txt"
+    "buildReport": "Documentation~/Validation/AttachmentMaintenance0921/player-build.json",
+    "playerResult": "Documentation~/Validation/AttachmentMaintenance0921/player-result.txt"
   },
-  "spatialMaintenance": {
-    "baselineCommit": "0271d925648ee509afdf2c3b5b81694db56330fa",
-    "playerProbeSource": "Documentation~/Validation/SpatialMaintenance0920/AudioAdmissionPlayerProbe.cs.txt",
+  "attachmentMaintenance": {
+    "baselineCommit": "995d957d7a2180c1dc570e222de7dfea3ad7fbef",
+    "playerProbeSource": "Documentation~/Validation/AttachmentMaintenance0921/AudioAdmissionPlayerProbe.cs.txt",
+    "report": "Documentation~/Validation/AttachmentMaintenance0921/attachment-benchmark.json",
     "voicesPerPass": 64,
-    "additionalDormantListeners": 16,
     "passesPerSample": 512,
     "warmSamples": 7,
-    "baselineMedianMilliseconds": 15.4063,
-    "candidateMedianMilliseconds": 4.6295,
-    "baselineSamples": [
-      {
-        "milliseconds": 15.3022
-      },
-      {
-        "milliseconds": 13.6824
-      },
-      {
-        "milliseconds": 16.6367
-      },
-      {
-        "milliseconds": 14.6663
-      },
-      {
-        "milliseconds": 20.0041
-      },
-      {
-        "milliseconds": 15.4063
-      },
-      {
-        "milliseconds": 19.3327
-      }
+    "stationaryBaselineMedianMilliseconds": 6.808999999999999,
+    "stationaryCandidateMedianMilliseconds": 5.764,
+    "movingBaselineMedianMilliseconds": 6.83835,
+    "movingCandidateMedianMilliseconds": 6.29415,
+    "verifiedCases": [
+      "exact sub-epsilon movement",
+      "direct source displacement",
+      "parent displacement",
+      "stationary and moving native voice positions"
     ],
-    "candidateSamples": [
-      {
-        "milliseconds": 5.9788
-      },
-      {
-        "milliseconds": 5.0327
-      },
-      {
-        "milliseconds": 4.6661
-      },
-      {
-        "milliseconds": 4.4069
-      },
-      {
-        "milliseconds": 4.6295
-      },
-      {
-        "milliseconds": 4.1473
-      },
-      {
-        "milliseconds": 4.4629
-      }
-    ],
-    "nativeCompletionInvalidationVerified": true,
-    "scope": "Matched Windows x64 Mono players with silent PCM. Measures repeated due maintenance passes over built-in spatial voices, including polling, ownership checks and pause handling."
+    "scope": "Sequential silent Windows x64 Mono players with matched fixture inputs. Times cover 512 actual due Audio maintenance passes with 64 attached voices. Moving runs alternate the shared attachment world position each pass."
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.9.19.json",
+  "runtimeVersionGuard": {
+    "historicalCommit": "995d957d7a2180c1dc570e222de7dfea3ad7fbef",
+    "historicalDeclaredPackageVersion": "0.9.20",
+    "historicalRuntimeVersion": "0.9.17",
+    "historicalSourceRejected": true,
+    "candidateVersion": "0.9.21",
+    "candidatePassed": true
+  },
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.9.20.json",
   "limits": [
     "The built-in player uses silent PCM.",
     "Successful optional FMOD installation, legacy migration, physical focus transitions and audible output are outside this qualification."
