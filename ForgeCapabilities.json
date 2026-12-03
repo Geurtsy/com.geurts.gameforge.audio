@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.audio",
-  "packageVersion": "0.9.18",
+  "packageVersion": "0.9.19",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -122,7 +122,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.10f1",
-    "scope": "Unity 6000.6.10f1 Git-resolved Editor and silent Windows x64 Mono built-in playback, plus native fixture preservation and session-scoped polling. Default compiler diagnostics passed for both profiles.",
+    "scope": "Unity 6000.6.10f1 Git-resolved dormant listener admission, measured built-in preparation allocations, silent Windows x64 Mono playback, and native fixture preservation. Default compiler diagnostics passed for both profiles.",
     "unverified": [
       "Audible output device, mixer tuning, FMOD and new IL2CPP acceptance were outside this follow-up."
     ]

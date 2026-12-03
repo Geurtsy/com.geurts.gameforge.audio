@@ -1,4 +1,4 @@
-# Audio runtime API 0.9.18
+# Audio runtime API 0.9.19
 All playback calls require Unity's main thread. God 0.49.0 is the sole mandatory Geurts brick. Audio starts without acquired backend resources; Running registration does not certify a configured, Ready service. Resolve optional capabilities after registry changes and never retain a stopped provider.
 
 ## Optional consumers
@@ -7,7 +7,7 @@ Use God's IForgeAudioPlayback facade for optional one-shot consumers without an 
 
 ## Binding and preparation
 
-AudioBootstrapBinding.Project accepts AudioProjectConfiguration; Listener accepts the selected backend's compatible Component. Unity configurations use an enabled AudioListener and AudioClips. Spatial playback requires a ready selected listener and exactly one active listener in the loaded inventory. Readiness checks use the listeners' current enabled state and stop when a duplicate is found. Optional native configurations and listeners remain in BackendConfigurations and BackendListeners, resolved only for the selected backend.
+AudioBootstrapBinding.Project accepts AudioProjectConfiguration; Listener accepts the selected backend's compatible Component. Unity configurations use an enabled AudioListener and AudioClips. Spatial playback requires a ready selected listener and exactly one active listener in the loaded inventory. The inventory refreshes on scene load and unload and includes inactive listeners. Readiness reflects an authored listener's current enabled state and stops when a duplicate is found. Optional native configurations and listeners remain in BackendConfigurations and BackendListeners, resolved only for the selected backend.
 
 The binding owner must be in the loaded ordinary bootstrap returned by ForgeBootstrap.RequireOwnershipScene(). Content-scene owners reject before backend acquisition or runtime-host creation. Audio's controller and voice objects stay in that bootstrap without first-party DontDestroyOnLoad. Asset/scene identities and saves remain explicit. Unloading the bootstrap releases owned playback.
 
@@ -77,7 +77,7 @@ See [current implementation status](ImplementationStatus.md), [authoring evidenc
 ```json
 {
   "packageId": "com.geurts.gameforge.audio",
-  "packageVersion": "0.9.18",
+  "packageVersion": "0.9.19",
   "dependencies": {
     "com.unity.nuget.newtonsoft-json": "3.2.2",
     "com.geurts.gameforge.god": "0.49.0",

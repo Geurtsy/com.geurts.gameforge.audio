@@ -30,16 +30,15 @@ namespace Geurts.GameForge.Audio
                     return false;
 
                 // Read live state so enablement changes take effect even when the loaded scene inventory is stable.
-                bool foundActiveListener = false;
+                bool foundSelectedListener = false;
                 foreach (var listener in _listeners)
                 {
-                    if (!listener || !listener.isActiveAndEnabled)
-                        continue;
-                    if (foundActiveListener)
+                    if (listener == _listener)
+                        foundSelectedListener = true;
+                    else if (listener && listener.isActiveAndEnabled)
                         return false;
-                    foundActiveListener = true;
                 }
-                return foundActiveListener;
+                return foundSelectedListener;
             }
         }
         /// <summary>Selects the authored Unity listener from the preferred and alternate bindings.</summary>
@@ -60,8 +59,8 @@ namespace Geurts.GameForge.Audio
         /// <returns>The completed task after synchronous initialization.</returns>
         public Task Initialize(AudioProjectConfiguration configuration, Component listener, Transform root, CancellationToken cancellation)
         { cancellation.ThrowIfCancellationRequested(); _root = root; _preparationTimeout = configuration.PreparationTimeout; _listener = listener as AudioListener; RefreshListeners(); UnityEngine.SceneManagement.SceneManager.sceneLoaded += SceneLoaded; UnityEngine.SceneManagement.SceneManager.sceneUnloaded += SceneUnloaded; return Task.CompletedTask; }
-        /// <summary>Refreshes the loaded active listener inventory used for spatial readiness.</summary>
-        private void RefreshListeners() => _listeners = UnityEngine.Object.FindObjectsByType<AudioListener>(FindObjectsInactive.Exclude);
+        /// <summary>Includes dormant scene listeners so later activation participates in spatial readiness.</summary>
+        private void RefreshListeners() => _listeners = UnityEngine.Object.FindObjectsByType<AudioListener>(FindObjectsInactive.Include);
         /// <summary>Refreshes listener inventory after a scene adds AudioListeners.</summary>
         /// <param name="scene">The loaded scene.</param>
         /// <param name="mode">The mode used to load the scene.</param>
@@ -80,11 +79,16 @@ namespace Geurts.GameForge.Audio
             double deadline = Time.realtimeSinceStartupAsDouble + _preparationTimeout;
             while (sound.Clip.loadState == AudioDataLoadState.Loading) { cancellation.ThrowIfCancellationRequested(); if (Time.realtimeSinceStartupAsDouble > deadline) throw new TimeoutException("Unity clip preparation timed out: " + sound.Id); await Task.Yield(); }
             cancellation.ThrowIfCancellationRequested(); if (sound.Clip.loadState != AudioDataLoadState.Loaded) throw new InvalidOperationException("Unity audio data failed to prepare: " + sound.Id);
-            return new NoResources();
+            return NoResources.Instance;
         }
         /// <summary>Represents a completed Unity clip preparation that acquires no releasable native bank.</summary>
         private sealed class NoResources : IDisposable
         {
+            internal static readonly NoResources Instance = new NoResources();
+
+            /// <summary>Creates the shared completion token for preparations without native resources.</summary>
+            private NoResources() { }
+
             /// <summary>Ends a preparation interest with no native bank to release.</summary>
             public void Dispose() { }
         }

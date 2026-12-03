@@ -1,0 +1,100 @@
+// IMPORTANT: Follow Commandments documentation for Unity, Audio and Folder Structure.
+using System;
+using System.IO;
+using System.Threading;
+using Geurts.GameForge.Audio;
+using NUnit.Framework;
+using Unity.Profiling;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace Geurts.GameForge.Validation
+{
+    /// <summary>Checks built-in listener readiness and clip preparation without playing audio.</summary>
+    public sealed class BuiltInAudioAdmissionProbe
+    {
+        /// <summary>Records how the built-in backend responds to an authored dormant listener.</summary>
+        [Test]
+        public void AuthoredListenerActivationAffectsReadiness()
+        {
+            RequireFixture();
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var primaryObject = new GameObject("AUD_PrimaryListener");
+            var dormantObject = new GameObject("AUD_DormantListener");
+            var config = ScriptableObject.CreateInstance<AudioProjectConfiguration>();
+            dormantObject.SetActive(false);
+            try
+            {
+                var primary = primaryObject.AddComponent<AudioListener>();
+                dormantObject.AddComponent<AudioListener>();
+                using var backend = AudioBackends.Create(AudioBackends.UnityId);
+                backend.Initialize(config, primary, primaryObject.transform, CancellationToken.None).GetAwaiter().GetResult();
+                Assert.That(backend.ListenerReady, Is.True);
+                dormantObject.SetActive(true);
+                bool duplicateAllowed = backend.ListenerReady;
+                primary.enabled = false;
+                Assert.That(backend.ListenerReady, Is.False, "A replacement may not silently become the selected listener.");
+                primary.enabled = true;
+                dormantObject.SetActive(false);
+                Assert.That(backend.ListenerReady, Is.True);
+                Console.WriteLine(FormattableString.Invariant($"forge-listener,duplicate-allowed,{duplicateAllowed}"));
+            }
+            finally
+            {
+                Object.DestroyImmediate(dormantObject);
+                Object.DestroyImmediate(primaryObject);
+                Object.DestroyImmediate(config);
+            }
+        }
+
+        /// <summary>Measures a repeated successful preparation of the same silent clip.</summary>
+        [Test]
+        public void MeasureRepeatedBuiltInPreparation()
+        {
+            RequireFixture();
+            var sound = ScriptableObject.CreateInstance<AudioSoundDefinition>();
+            var clip = AudioClip.Create("validation_silence", 4410, 1, 44100, false);
+            try
+            {
+                Assert.That(clip.SetData(new float[4410], 0), Is.True);
+                sound.Id = "validation_silence";
+                sound.Clip = clip;
+                using var backend = AudioBackends.Create(AudioBackends.UnityId);
+                using (var recorder = StartRecording())
+                {
+                    var positive = new byte[4096];
+                    recorder.Stop();
+                    GC.KeepAlive(positive);
+                    Assert.That(recorder.Valid, Is.True);
+                    Assert.That(recorder.Count, Is.GreaterThan(0));
+                }
+                for (int warmup = 0; warmup < 16; warmup++)
+                    backend.PrepareSound(sound, CancellationToken.None).GetAwaiter().GetResult().Dispose();
+                for (int sample = 0; sample < 5; sample++)
+                {
+                    using var recorder = StartRecording();
+                    for (int operation = 0; operation < 64; operation++)
+                        backend.PrepareSound(sound, CancellationToken.None).GetAwaiter().GetResult().Dispose();
+                    recorder.Stop();
+                    Assert.That(recorder.Count, Is.InRange(1, 2047));
+                    Console.WriteLine(FormattableString.Invariant($"forge-audio-prepare,{sample},{recorder.Count},64"));
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(clip);
+                Object.DestroyImmediate(sound);
+            }
+        }
+
+        /// <summary>Prevents the validation actions from running in an ordinary Editor session.</summary>
+        private static void RequireFixture() =>
+            Assert.That(Application.isBatchMode && File.Exists("AUDIO_BACKEND_VALIDATION_ONLY.txt"), Is.True);
+
+        /// <summary>Starts the current-thread allocation event recorder without wrapping.</summary>
+        /// <returns>The configured Unity allocation recorder.</returns>
+        private static ProfilerRecorder StartRecording() =>
+            ProfilerRecorder.StartNew(ProfilerCategory.Internal, "GC.Alloc", 2048, ProfilerRecorderOptions.CollectOnlyOnCurrentThread);
+    }
+}
