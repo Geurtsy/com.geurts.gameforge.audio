@@ -1,0 +1,273 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using Geurts.GameForge.Audio;
+using Geurts.GameForge.God;
+using UnityEngine;
+
+namespace Geurts.GameForge.Audio.Validation
+{
+    /// <summary>Exercises owned Unity Audio admission and handle reuse in a dedicated standalone validation scene.</summary>
+    public sealed class AudioAdmissionPlayerProbe : MonoBehaviour
+    {
+        private AudioBootstrapBinding _binding;
+        private AudioProjectConfiguration _configuration;
+        private SoundLibrary _library;
+        private AudioSoundDefinition _sound;
+        private AudioClip _clip;
+
+        /// <summary>Creates silent fixture data and checks the built-in playback service after Unity registers the bootstrap scene.</summary>
+        /// <returns>The coroutine owning the smoke test lifetime.</returns>
+        private IEnumerator Start()
+        {
+            yield return null;
+            AudioService service;
+            try
+            {
+                _clip = AudioClip.Create("validation_clip", 44100, 1, 44100, false);
+                var samples = new float[_clip.samples];
+                Require(_clip.SetData(samples, 0) && _clip.GetData(samples, 0) && samples.All(sample => sample == 0), "isolated silent PCM");
+                _sound = ScriptableObject.CreateInstance<AudioSoundDefinition>();
+                _sound.Gain = 0;
+                _sound.Id = "validation_sound";
+                _sound.Clip = _clip;
+                _sound.Mode = AUDIO_PLAYBACK_MODE.LOOP_2D;
+                _library = ScriptableObject.CreateInstance<SoundLibrary>();
+                _library.Sounds = new[] { _sound };
+                _configuration = ScriptableObject.CreateInstance<AudioProjectConfiguration>();
+                _configuration.Library = _library;
+                _configuration.MuteWhenUnfocused = false;
+                var alternateOwner = new GameObject("CTRL_Audio_AlternateListener");
+                alternateOwner.SetActive(false);
+                var alternate = alternateOwner.AddComponent<AudioListener>();
+                alternate.enabled = false;
+                var owner = new GameObject("CTRL_Audio_ValidationBinding");
+                owner.SetActive(false);
+                _binding = owner.AddComponent<AudioBootstrapBinding>();
+                _binding.Project = _configuration;
+                _binding.Listener = owner.AddComponent<AudioListener>();
+                owner.SetActive(true);
+                service = AudioService.Current;
+                Require(service != null && service.State == FORGE_AUDIO_STATE.READY, "built-in Audio ready");
+                Require(service.BackendId == AudioBackends.UnityId, "built-in selected");
+                VerifyAdmission(service);
+                VerifySpatialAdmission(service, (AudioListener)_binding.Listener, alternate);
+                VerifySparseVoiceOwnership(service);
+                VerifyCategoryMix(service);
+            }
+            catch (Exception error)
+            {
+                Fail(error);
+                yield break;
+            }
+
+            yield return null;
+            var maintenance = VerifyIdleMaintenance(service);
+            while (true)
+            {
+                bool next;
+                try { next = maintenance.MoveNext(); }
+                catch (Exception error) { Fail(error); yield break; }
+                if (!next) break;
+                yield return maintenance.Current;
+            }
+            File.WriteAllText("audio-admission-result.txt", "PASS: ready, retained handle, three limits, slot reuse, stale generation, exact cleanup, spatial admission, disabled listener rejection, duplicate listener recovery, sparse cross-slot cleanup and callback reuse, category and master volume routing, silent focus envelope, owner release, ambience start and cleanup");
+            Application.Quit(0);
+        }
+
+        /// <summary>Checks category and master gains on two real AudioSources carrying silent PCM.</summary>
+        /// <param name="service">The ready built-in Audio service.</param>
+        private void VerifyCategoryMix(AudioService service)
+        {
+            var music = Instantiate(_sound);
+            music.Id = "validation_music_mix";
+            music.Category = FORGE_AUDIO_CATEGORY.MUSIC;
+            music.Gain = 1;
+            var effects = Instantiate(_sound);
+            effects.Id = "validation_effects_mix";
+            effects.Category = FORGE_AUDIO_CATEGORY.SOUND_EFFECTS;
+            effects.Gain = 1;
+            var mixOwner = new GameObject("CTRL_Audio_MixOwner");
+            var preferences = service.Preferences;
+            float savedMaster = preferences.GetVolume(FORGE_AUDIO_CATEGORY.MASTER);
+            float savedMusic = preferences.GetVolume(FORGE_AUDIO_CATEGORY.MUSIC);
+            float savedEffects = preferences.GetVolume(FORGE_AUDIO_CATEGORY.SOUND_EFFECTS);
+            try
+            {
+                var request = new AudioPlayRequest { Owner = mixOwner, HasPosition = true, Position = new Vector3(17, 0, 0) };
+                Require(service.TryPlay(music, request, out var musicHandle).Accepted, "silent music voice starts");
+                request.Position = new Vector3(19, 0, 0);
+                Require(service.TryPlay(effects, request, out var effectsHandle).Accepted, "silent effects voice starts");
+                var sources = _binding.GetComponentsInChildren<AudioSource>();
+                var musicSource = sources.Single(source => source.transform.position.x == 17);
+                var effectsSource = sources.Single(source => source.transform.position.x == 19);
+                Require(preferences.SetVolume(FORGE_AUDIO_CATEGORY.MASTER, .8f).Accepted, "master mix is writable");
+                Require(preferences.SetVolume(FORGE_AUDIO_CATEGORY.SOUND_EFFECTS, .5f).Accepted, "effects mix is writable");
+                Require(preferences.SetVolume(FORGE_AUDIO_CATEGORY.MUSIC, .25f).Accepted, "music mix is writable");
+                Require(Mathf.Abs(musicSource.volume - .2f) < .001f && Mathf.Abs(effectsSource.volume - .4f) < .001f,
+                    "category gain reaches the matching voice");
+                Require(preferences.SetVolume(FORGE_AUDIO_CATEGORY.MASTER, .4f).Accepted, "master mix changes");
+                Require(Mathf.Abs(musicSource.volume - .1f) < .001f && Mathf.Abs(effectsSource.volume - .2f) < .001f,
+                    "master gain reaches both categories");
+                Require(service.TryStop(musicHandle, true).Accepted && service.TryStop(effectsHandle, true).Accepted,
+                    "both category voices release");
+            }
+            finally
+            {
+                service.StopOwner(mixOwner, true);
+                preferences.SetVolume(FORGE_AUDIO_CATEGORY.MASTER, savedMaster);
+                preferences.SetVolume(FORGE_AUDIO_CATEGORY.MUSIC, savedMusic);
+                preferences.SetVolume(FORGE_AUDIO_CATEGORY.SOUND_EFFECTS, savedEffects);
+                Destroy(mixOwner);
+                Destroy(music);
+                Destroy(effects);
+            }
+        }
+
+        /// <summary>Records the first failed standalone assertion with the actual stack.</summary>
+        private static void Fail(Exception error)
+        {
+            File.WriteAllText("audio-admission-result.txt", "FAIL: " + error);
+            Application.Quit(3);
+        }
+
+        /// <summary>Checks the real Audio driver after silence and keeps all playback PCM silent.</summary>
+        private IEnumerator VerifyIdleMaintenance(AudioService service)
+        {
+            Require(service.ActiveCount == 0, "all earlier voices must be released before idle verification");
+            _configuration.MuteWhenUnfocused = true;
+            var focus = typeof(AudioService).GetMethod("Focus", BindingFlags.Instance | BindingFlags.NonPublic);
+            focus.Invoke(service, new object[] { false });
+            yield return new WaitForSecondsRealtime(.35f);
+            _sound.Mode = AUDIO_PLAYBACK_MODE.LOOP_2D;
+            _sound.Gain = 1;
+            var voiceOwner = new GameObject("CTRL_Audio_ValidationVoiceOwner");
+            AUDIO_COMPLETION_REASON? completed = null;
+            var request = new AudioPlayRequest { Owner = voiceOwner, Completed = (_, reason) => completed = reason };
+            Require(service.TryPlay(_sound, request, out var handle).Accepted, "first voice after a silent focus transition");
+            var voice = _binding.GetComponentsInChildren<AudioSource>().Single(source => source.clip == _clip);
+            Require(voice.volume <= .01f, "first voice inherits the silent focus gain");
+            focus.Invoke(service, new object[] { true });
+            yield return new WaitForSecondsRealtime(.35f);
+            Require(voice && voice.volume > .1f, "active voice follows the restored focus envelope");
+            Destroy(voiceOwner);
+            float deadline = Time.realtimeSinceStartup + 2;
+            while (service.ActiveCount != 0 && Time.realtimeSinceStartup < deadline) yield return null;
+            Require(service.ActiveCount == 0 && !service.IsActive(handle) && completed == AUDIO_COMPLETION_REASON.OWNER_RELEASED,
+                "maintenance releases the ownerless voice and settles the handle");
+
+            var ambience = ScriptableObject.CreateInstance<AudioSoundDefinition>();
+            ambience.Id = "validation_ambience";
+            ambience.Clip = _clip;
+            ambience.Mode = AUDIO_PLAYBACK_MODE.LOOP_2D;
+            ambience.Category = FORGE_AUDIO_CATEGORY.AMBIENCE;
+            ambience.Gain = 0;
+            _configuration.DefaultAmbience = ambience;
+            deadline = Time.realtimeSinceStartup + 2;
+            while (service.ActiveCount == 0 && Time.realtimeSinceStartup < deadline) yield return null;
+            Require(service.ActiveCount == 1, "maintenance starts explicitly configured default ambience while silent");
+            _configuration.DefaultAmbience = null;
+            deadline = Time.realtimeSinceStartup + 3;
+            while (service.ActiveCount != 0 && Time.realtimeSinceStartup < deadline) yield return null;
+            Require(service.ActiveCount == 0, "removing the test ambience returns the voice table to idle");
+            Destroy(ambience);
+        }
+
+        /// <summary>Checks admission limits independently and verifies reusable ownership after release.</summary>
+        /// <param name="service">The ready built-in audio service.</param>
+        private void VerifyAdmission(AudioService service)
+        {
+            var request = new AudioPlayRequest { Owner = this, OwnerLimit = 256 };
+            Require(service.TryPlay(_sound, request, out var first).Accepted && service.IsActive(first), "first voice accepted");
+
+            _sound.ConcurrentLimit = 1;
+            Require(Rejected(service, request), "definition limit");
+            _sound.ConcurrentLimit = 16;
+            request.OwnerLimit = 1;
+            Require(Rejected(service, request), "owner limit");
+            request.OwnerLimit = 256;
+            _configuration.ManagedCapacity = 1;
+            Require(Rejected(service, request), "capacity limit");
+            Require(service.CountOwner(this) == 1, "limits retain the first voice");
+
+            Require(service.TryStop(first, true).Accepted && !service.IsActive(first), "first voice released");
+            Require(service.TryPlay(_sound, request, out var second).Accepted && service.IsActive(second), "replacement accepted");
+            Require(first.Slot == second.Slot && first.SlotGeneration != second.SlotGeneration && !service.IsActive(first), "stale handle rejected");
+            Require(service.TryStop(second, true).Accepted && service.CountOwner(this) == 0, "owned playback released");
+        }
+
+        /// <summary>Checks cross-word traversal and a completion callback that reuses an earlier slot.</summary>
+        /// <param name="service">The ready built-in Audio service.</param>
+        private void VerifySparseVoiceOwnership(AudioService service)
+        {
+            _configuration.ManagedCapacity = 96;
+            _sound.ConcurrentLimit = 96;
+            _sound.Mode = AUDIO_PLAYBACK_MODE.LOOP_2D;
+            var handles = new AudioHandle[66];
+            var order = new List<int>();
+            AudioHandle replacement = default;
+            bool replayed = false;
+            var request = new AudioPlayRequest { Owner = this, OwnerLimit = 256 };
+            request.Completed = (handle, reason) =>
+            {
+                order.Add(handle.Slot);
+                if (handle.Slot == 0)
+                    replayed = service.TryPlay(_sound, new AudioPlayRequest { Owner = this, OwnerLimit = 256 }, out replacement).Accepted;
+            };
+            for (int index = 0; index < handles.Length; index++)
+                Require(service.TryPlay(_sound, request, out handles[index]).Accepted && handles[index].Slot == index, "sequential silent slot admission");
+            for (int index = 1; index < handles.Length - 1; index++)
+                if (index != 32) Require(service.TryStop(handles[index], true).Accepted, "clear intervening voice slot");
+            order.Clear();
+            Require(service.CountOwner(this) == 3, "sparse owner count");
+            service.PauseOwner(this, true);
+            service.PauseOwner(this, false);
+            service.StopOwner(this, true);
+            Require(order.SequenceEqual(new[] { 0, 32, 65 }), "sparse completion keeps slot order");
+            Require(replayed && replacement.Slot == 0 && service.IsActive(replacement) && !service.IsActive(handles[0]),
+                "earlier replacement survives the current owner pass and rejects the older generation");
+            Require(service.CountOwner(this) == 1 && service.TryStop(replacement, true).Accepted && service.ActiveCount == 0,
+                "sparse cleanup and replacement release settle all voices");
+        }
+
+        /// <summary>Checks real built-in 3D voice admission as the listener state changes in one loaded scene.</summary>
+        private void VerifySpatialAdmission(AudioService service, AudioListener primary, AudioListener alternate)
+        {
+            _sound.Mode = AUDIO_PLAYBACK_MODE.LOOP_3D;
+            var request = new AudioPlayRequest { Owner = this, HasPosition = true, Position = Vector3.forward };
+            Require(service.TryPlay(_sound, request, out var initial).Accepted && service.IsActive(initial), "one listener enables 3D playback");
+            Require(service.TryStop(initial, true).Accepted, "first spatial voice released");
+            primary.enabled = false;
+            Require(service.TryPlay(_sound, request, out var disabled).Status == FORGE_AUDIO_STATUS.LISTENER_UNAVAILABLE && !disabled.IsValid,
+                "disabled primary rejects spatial playback");
+            primary.enabled = true;
+            alternate.gameObject.SetActive(true);
+            alternate.enabled = true;
+            Require(service.TryPlay(_sound, request, out var duplicate).Status == FORGE_AUDIO_STATUS.LISTENER_UNAVAILABLE && !duplicate.IsValid,
+                "duplicate listeners reject spatial playback");
+            alternate.enabled = false;
+            alternate.gameObject.SetActive(false);
+            Require(service.TryPlay(_sound, request, out var recovered).Accepted && service.IsActive(recovered), "restored listener admits spatial playback again");
+            Require(service.TryStop(recovered, true).Accepted && service.CountOwner(this) == 0, "restored spatial voice released");
+        }
+
+        /// <summary>Checks that a conclusive voice limit returns no handle.</summary>
+        /// <param name="service">The current owning service.</param>
+        /// <param name="request">The repeated voice request.</param>
+        /// <returns>Whether the request was denied before creating a voice.</returns>
+        private bool Rejected(AudioService service, AudioPlayRequest request) =>
+            service.TryPlay(_sound, request, out var handle).Status == FORGE_AUDIO_STATUS.VOICE_LIMIT_REACHED && !handle.IsValid;
+
+        /// <summary>Fails the smoke test when the supported API result violates a required playback invariant.</summary>
+        /// <param name="passed">Whether the invariant was satisfied.</param>
+        /// <param name="check">The name of the tested invariant.</param>
+        private static void Require(bool passed, string check)
+        {
+            if (!passed) throw new InvalidOperationException(check);
+        }
+    }
+}

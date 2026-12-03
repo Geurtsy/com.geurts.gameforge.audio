@@ -1,20 +1,20 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.audio",
-  "packageVersion": "0.9.18",
+  "packageVersion": "0.9.19",
   "publicationReady": true,
-  "recordedUtc": "2026-12-03T11:24:05.154703+00:00",
-  "documentationAuthorityCommit": "2a10873920ab3b17a9a33b135fe9db7f19f142b8",
-  "fixtureCommandmentsVersion": "0.81.114",
+  "recordedUtc": "2026-12-03T14:42:06.362808+00:00",
+  "documentationAuthorityCommit": "6f761c6460bf19aea79f28d783389a642cf56836",
+  "fixtureCommandmentsVersion": "0.81.127",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "06928b0e3d15ff8860d9f484df1b68f691d4c5b6",
+  "testedSourceCommit": "566a3ea708bfeb9c3b17ebf08bb7662687a175a9",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.audio",
-      "version": "0.9.18",
+      "version": "0.9.19",
       "source": "git",
-      "commit": "06928b0e3d15ff8860d9f484df1b68f691d4c5b6",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#06928b0e3d15ff8860d9f484df1b68f691d4c5b6"
+      "commit": "566a3ea708bfeb9c3b17ebf08bb7662687a175a9",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#566a3ea708bfeb9c3b17ebf08bb7662687a175a9"
     },
     {
       "packageId": "com.geurts.gameforge.compatibility",
@@ -49,28 +49,13 @@
       "source": "local prepared fixture input"
     }
   },
-  "passed": 18,
+  "passed": 3,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
-    "Geurts.GameForge.Audio.Tests.AudioBackendTests.CoreHasNoFmodAssemblyReferenceAndNewConfigurationDefaultsToUnity",
-    "Geurts.GameForge.Audio.Tests.AudioBackendTests.IntegrationSectionsAreReadOnlyAndKeepTheSelectedBackend(False)",
-    "Geurts.GameForge.Audio.Tests.AudioBackendTests.IntegrationSectionsAreReadOnlyAndKeepTheSelectedBackend(True)",
-    "Geurts.GameForge.Audio.Tests.AudioBackendTests.UnityRejectsMissingClipAndSnapshotWithoutDiscardingReferences",
-    "Geurts.GameForge.Audio.Tests.AudioBackendTests.UnityReportsUnsupportedNativeOperations",
-    "Geurts.GameForge.Audio.Tests.AudioRuntimeContractTests.DefaultResultRejectsAndGodHasNoBackendReference",
-    "Geurts.GameForge.Audio.Tests.AudioRuntimeContractTests.DeniedPreferenceWriteRetainsExistingBytes",
-    "Geurts.GameForge.Audio.Tests.AudioRuntimeContractTests.DisabledProviderRejectsStaleReferenceWithoutStartingFmod",
-    "Geurts.GameForge.Audio.Tests.AudioRuntimeContractTests.InvalidPreferenceNeverChangesAcceptedValueOrNotifies",
-    "Geurts.GameForge.Audio.Tests.AudioRuntimeContractTests.LibraryRejectsDuplicateOrdinalIdsButPreservesCase",
-    "Geurts.GameForge.Audio.Tests.AudioRuntimeContractTests.MalformedLaterCategoryDoesNotPartiallyApplyEarlierValues",
-    "Geurts.GameForge.Audio.Tests.AudioRuntimeContractTests.MalformedPayloadIsNeverReplacedAndShutdownDoesNotClaimSaved",
-    "Geurts.GameForge.Audio.Tests.AudioRuntimeContractTests.PreferencesKeepForeignPayloadAndLatestEnabledState",
-    "Geurts.GameForge.Audio.Tests.AudioSettingsTests.PreferencesBindingFollowsRegistryWithoutAFrameTick",
-    "Geurts.GameForge.Audio.Tests.AudioSettingsTests.ProviderWorksInEitherOrderAndWithdrawsBeforeBackendStops(False)",
-    "Geurts.GameForge.Audio.Tests.AudioSettingsTests.ProviderWorksInEitherOrderAndWithdrawsBeforeBackendStops(True)",
-    "Geurts.GameForge.Audio.Tests.AudioSettingsTests.SettingsOwnershipLeavesStandaloneFilesDormantAndHydrationInert",
-    "Geurts.GameForge.Examples.Tests.AudioIntegrationRecipeTests.BuiltInVoiceOwnsOnlyItsHandle"
+    "Geurts.GameForge.Examples.Tests.AudioIntegrationRecipeTests.BuiltInVoiceOwnsOnlyItsHandle",
+    "Geurts.GameForge.Validation.BuiltInAudioAdmissionProbe.AuthoredListenerActivationAffectsReadiness",
+    "Geurts.GameForge.Validation.BuiltInAudioAdmissionProbe.MeasureRepeatedBuiltInPreparation"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [
@@ -84,13 +69,13 @@
       "skipped": 0
     }
   ],
-  "editModeReport": "Documentation~/Validation/FixturePreservation0918/editor.xml",
+  "editModeReport": "Documentation~/Validation/BuiltInListener0919/editor.xml",
   "compilerQualification": {
     "unityVersion": "6000.6.10f1",
     "profile": "Windows batch-mode Editor test fixture",
     "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "06928b0e3d15ff8860d9f484df1b68f691d4c5b6",
+    "testedSourceCommit": "566a3ea708bfeb9c3b17ebf08bb7662687a175a9",
     "diagnostics": 0,
     "inputsUnchanged": true,
     "verifiedInputCount": 1949,
@@ -455,9 +440,9 @@
     ]
   },
   "editorPreservation": {
-    "testedSourceCommit": "06928b0e3d15ff8860d9f484df1b68f691d4c5b6",
-    "report": "Documentation~/Validation/FixturePreservation0918/fixture.json",
-    "probeSource": "Documentation~/Validation/FixturePreservation0918/AudioFixtureProbe.cs.txt",
+    "testedSourceCommit": "566a3ea708bfeb9c3b17ebf08bb7662687a175a9",
+    "report": "Documentation~/Validation/BuiltInListener0919/fixture.json",
+    "probeSource": "Documentation~/Validation/BuiltInListener0919/AudioFixtureProbe.cs.txt",
     "pollIntervalMilliseconds": 250,
     "comparisonBufferBytes": [
       65536,
@@ -467,7 +452,7 @@
   },
   "windowsPlayer": {
     "unityVersion": "6000.6.10f1",
-    "testedSourceCommit": "06928b0e3d15ff8860d9f484df1b68f691d4c5b6",
+    "testedSourceCommit": "566a3ea708bfeb9c3b17ebf08bb7662687a175a9",
     "platform": "Windows x64 Mono",
     "succeeded": true,
     "warnings": 0,
@@ -495,7 +480,7 @@
       "profile": "Windows x64 Mono release player",
       "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
       "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-      "testedSourceCommit": "06928b0e3d15ff8860d9f484df1b68f691d4c5b6",
+      "testedSourceCommit": "566a3ea708bfeb9c3b17ebf08bb7662687a175a9",
       "diagnostics": 0,
       "inputsUnchanged": true,
       "verifiedInputCount": 1212,
@@ -691,10 +676,34 @@
         }
       ]
     },
-    "buildReport": "Documentation~/Validation/FixturePreservation0918/player-build.json",
-    "playerResult": "Documentation~/Validation/FixturePreservation0918/player-result.txt"
+    "buildReport": "Documentation~/Validation/BuiltInListener0919/player-build.json",
+    "playerResult": "Documentation~/Validation/BuiltInListener0919/player-result.txt"
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.9.17.json",
+  "builtInAdmission": {
+    "baselineCommit": "c73ad8a4f925c878b19522af81716c21ffead7e5",
+    "probeSource": "Documentation~/Validation/BuiltInListener0919/BuiltInAudioAdmissionProbe.cs.txt",
+    "playerProbeSource": "Documentation~/Validation/BuiltInListener0919/AudioAdmissionPlayerProbe.cs.txt",
+    "dormantDuplicateRejected": true,
+    "preparation": {
+      "callsPerSample": 64,
+      "baselineAllocationEvents": [
+        192,
+        192,
+        192,
+        192,
+        192
+      ],
+      "candidateAllocationEvents": [
+        128,
+        128,
+        128,
+        128,
+        128
+      ],
+      "scope": "Calibrated current-thread GC.Alloc samples after 16 warmup preparations of the same loaded silent clip. Disposing interests acquires or releases no native resource."
+    }
+  },
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.9.18.json",
   "limits": [
     "The built-in player uses silent PCM.",
     "Successful optional FMOD installation, legacy migration, physical focus transitions and audible output are outside this qualification."
