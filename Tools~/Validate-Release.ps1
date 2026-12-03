@@ -17,6 +17,9 @@ function Resolve-Owned([string]$Relative) {
 Require (Test-Path -LiteralPath (Resolve-Owned 'AGENTS.md.meta') -PathType Leaf) 'AGENTS.md lacks its Unity metadata; immutable Git packages cannot generate it.'
 Require ([IO.File]::ReadAllText((Resolve-Owned 'AGENTS.md.meta')) -match '(?m)^guid: [0-9a-f]{32}\r?$') 'AGENTS.md has invalid Unity asset metadata.'
 $package = Read-Json 'package.json'
+$brick = [IO.File]::ReadAllText((Resolve-Owned 'Runtime/AudioBrick.cs'))
+$declaredVersion = [regex]::Match($brick, '(?m)^[ \t]*public const string PackageVersion = "([^"\r\n]+)";[ \t]*\r?$')
+Require ($declaredVersion.Success -and $declaredVersion.Groups[1].Value -ceq [string]$package.version) 'Audio runtime brick version must match package.json.'
 $capability = Read-Json 'ForgeCapabilities.json'
 $documents = Read-Json 'ReleaseDocumentation.json'
 Require ($capability.schemaVersion -eq '1.0.0' -and $documents.schemaVersion -eq '1.0.0') 'Unsupported release metadata schema.'
