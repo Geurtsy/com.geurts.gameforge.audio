@@ -25,7 +25,14 @@ public static class AudioMigrationAcceptance
     private static string Root => AudioValidationFixture.Root;
     private static Type ListenerType => Type.GetType("FMODUnity.StudioListener, FMODUnity", true);
     private static string RecordPath => Path.Combine(Root, "Evidence/migration.json");
-    [Serializable] private sealed class Record { public string stage, coreCommit, addonCommit, failure, originals; public string[] checks; public long startedUtcTicks; }
+    [Serializable]
+    private sealed class Record
+    {
+        public string stage, failure, originals;
+        public string coreCommit = "", addonCommit = "";
+        public string[] checks;
+        public long startedUtcTicks;
+    }
     static AudioMigrationAcceptance() { Fixture.Resume(Poll); }
     /// <summary>Creates legacy assets through supported Unity APIs, then queues related installs in God.</summary>
     public static void Begin()
@@ -95,12 +102,12 @@ public static class AudioMigrationAcceptance
             if (!AudioValidationFixture.Preserved(record.originals, PreservedPaths)) throw new InvalidOperationException("Authored asset or settings bytes changed during migration.");
             var sound = AssetDatabase.LoadMainAssetAtPath(Folder + "/sound.asset"); var project = AssetDatabase.LoadMainAssetAtPath(Folder + "/project.asset"); var group = AssetDatabase.LoadMainAssetAtPath(Folder + "/bank.asset"); var library = AssetDatabase.LoadMainAssetAtPath(Folder + "/library.asset");
             if (!sound || !project || sound.GetType().Assembly.GetName().Name != "Geurts.GameForge.Audio.FMOD") throw new InvalidOperationException("Legacy script identity did not restore in the optional assembly.");
-            if ((string)Get(sound, "Id") != "legacy_sound" || (float)Get(sound, "Gain") != .42f || (int)Get(sound, "ConcurrentLimit") != 7 || Get(sound, "BankGroup") != group || Get(project, "Library") != library || (int)Get(project, "ManagedCapacity") != 12 || (float)Get(project, "PreparationTimeout") != 4.5f) throw new InvalidOperationException("Authored inherited fields or references changed.");
+            if ((string)Get(sound, "Id") != "legacy_sound" || (float)Get(sound, "Gain") != .42f || (int)Get(sound, "ConcurrentLimit") != 7 || (UnityEngine.Object)Get(sound, "BankGroup") != group || (UnityEngine.Object)Get(project, "Library") != library || (int)Get(project, "ManagedCapacity") != 12 || (float)Get(project, "PreparationTimeout") != 4.5f) throw new InvalidOperationException("Authored inherited fields or references changed.");
             if ((string)project.GetType().GetProperty("BackendId").GetValue(project) != "fmod") throw new InvalidOperationException("Legacy backend selection changed.");
             var nativeEvent = new SerializedObject(sound);
             if (nativeEvent.FindProperty("Event.Guid.Data1").intValue != 19 || nativeEvent.FindProperty("Event.Guid.Data4").intValue != 47)
                 throw new InvalidOperationException("Native event GUID changed.");
-            var binding = UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include).Single(item => item && item.GetType().Name == "AudioBootstrapBinding"); if (Get(binding, "Project") != project || !ListenerType.IsInstanceOfType(Get(binding, "Listener"))) throw new InvalidOperationException("Bootstrap references were lost.");
+            var binding = UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include).Single(item => item && item.GetType().Name == "AudioBootstrapBinding"); if ((UnityEngine.Object)Get(binding, "Project") != project || !ListenerType.IsInstanceOfType(Get(binding, "Listener"))) throw new InvalidOperationException("Bootstrap references were lost.");
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Folder + "/legacy.prefab"); if (!prefab.GetComponents<MonoBehaviour>().Any(item => item && item.GetType().FullName == "Geurts.GameForge.ObjectPooling.FMOD.ObjectPoolFmodCompletion")) throw new InvalidOperationException("Legacy pooled component script identity was lost.");
             record.checks = new[] { "God BeginTogether completed the actual Unity AddAndRemove request", "Core and optional integration resolved at exact requested Git commits", "Every authored asset and saved settings byte retained", "Legacy native script identities resolve in the optional assembly", "Shared inherited fields and library/bank references retained", "FMOD event GUID retained", "Legacy missing backend field retains FMOD", "Bootstrap project/listener references retained", "Original pooled completion script identity retained" }; record.stage = "complete";
         }
