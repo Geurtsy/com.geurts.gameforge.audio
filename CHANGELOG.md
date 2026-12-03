@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.19 — 2026-12-03
+
+- Include inactive scene listeners in the Unity backend's inventory so enabling an authored listener updates spatial readiness.
+- Reuse the built-in clip preparation's stateless disposable when no native resource was acquired.
+
 ## [0.9.18] - 2026-12-03
 
 - Compare preserved Audio fixture assets with their private original bytes.
