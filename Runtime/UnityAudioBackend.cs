@@ -187,7 +187,7 @@ namespace Geurts.GameForge.Audio
             /// <summary>Applies or releases an owned AudioSource pause when the requested state changes.</summary>
             /// <param name="paused">Whether playback should be paused.</param>
             /// <returns>The successful pause update result.</returns>
-            public ForgeAudioResult Pause(bool paused) { if (_source && paused != _paused) { if (paused) _source.Pause(); else _source.UnPause(); } _paused = paused; return new ForgeAudioResult(FORGE_AUDIO_STATUS.ACCEPTED); }
+            public ForgeAudioResult Pause(bool paused) { if (paused != _paused && _source) { if (paused) _source.Pause(); else _source.UnPause(); } _paused = paused; return new ForgeAudioResult(FORGE_AUDIO_STATUS.ACCEPTED); }
             /// <summary>Applies the current voice gain and backend mix to the owned AudioSource.</summary>
             internal void RefreshGain() { if (_source && _backend != null) _source.volume = Mathf.Clamp01(_gain * _backend.Mix(Category)); }
             /// <summary>Updates the temporary voice gain and refreshes the mixed source volume.</summary>

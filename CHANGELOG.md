@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.20 — 2026-12-04
+
+- Reuse listener readiness across built-in spatial voices within a maintenance pass and refresh it after a completion callback.
+- Skip native AudioSource validity checks when its pause state is unchanged.
+
 ## 0.9.19 — 2026-12-03
 
 - Include inactive scene listeners in the Unity backend's inventory so enabling an authored listener updates spatial readiness.
