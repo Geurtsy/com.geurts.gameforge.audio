@@ -12,11 +12,16 @@ namespace Geurts.GameForge.Audio.Editor
     /// <summary>Explicit shared defaults in God's project envelope, separate from current player persistence.</summary>
     public static class AudioProjectDefaults
     {
+        private static string SettingsDirectory => Path.GetFullPath(Path.Combine(Application.dataPath, "../ProjectSettings/GeurtsGameForge"));
+
+        /// <summary>Resolves the shared Audio envelope used for passive change detection and explicit settings operations.</summary>
+        internal static string SettingsPath => Path.Combine(SettingsDirectory, AudioBrick.PackageId + ".json");
+
         private static BrickSettingsStore Store
         {
             get
             {
-                var store = new BrickSettingsStore(Path.GetFullPath(Path.Combine(Application.dataPath, "../ProjectSettings/GeurtsGameForge")));
+                var store = new BrickSettingsStore(SettingsDirectory);
                 store.RegisterValidation(AudioBrick.PackageId, AudioPreferences.ValidateSavedPayload);
                 return store;
             }
