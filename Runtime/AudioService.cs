@@ -415,14 +415,34 @@ namespace Geurts.GameForge.Audio
             _nextMaintenance = now + .05;
             AudioAmbienceZone.RefreshDesired();
             if (ActiveCount == 0) return;
+            bool? unityListenerReady = null;
             for (int i = NextActiveVoice(0); i < _slots.Length; i = NextActiveVoice(i + 1))
             {
                 var slot = _slots[i];
                 bool dead = !slot.Owner || (slot.Owner is Behaviour behaviour && !behaviour.isActiveAndEnabled) || (slot.Owner is GameObject gameObject && !gameObject.activeInHierarchy);
-                if (!slot.Persistent && dead) { Complete(i, AUDIO_COMPLETION_REASON.OWNER_RELEASED); continue; }
-                if (!slot.Voice.Poll(out bool completed).Accepted) { Complete(i, AUDIO_COMPLETION_REASON.NATIVE_FAILURE); continue; }
-                if (completed) { Complete(i, slot.Reason); continue; }
-                slot.Voice.Pause(slot.Paused || _pauseCounts[(int)slot.Sound.Category] > 0 || (slot.Sound.Spatial && !ListenerReady()));
+                AUDIO_COMPLETION_REASON? completion = null;
+                if (!slot.Persistent && dead) completion = AUDIO_COMPLETION_REASON.OWNER_RELEASED;
+                else if (!slot.Voice.Poll(out bool completed).Accepted) completion = AUDIO_COMPLETION_REASON.NATIVE_FAILURE;
+                else if (completed) completion = slot.Reason;
+
+                if (completion.HasValue)
+                {
+                    Complete(i, completion.Value);
+                    // A completion observer can change listener enablement or replace the backend.
+                    unityListenerReady = null;
+                    continue;
+                }
+
+                bool paused = slot.Paused || _pauseCounts[(int)slot.Sound.Category] > 0;
+                if (!paused && slot.Sound.Spatial)
+                {
+                    // The built-in listener observation is shared only within this synchronous pass.
+                    // Other backends retain their own per-voice readiness calls.
+                    paused = _backend is UnityAudioBackend
+                        ? !(unityListenerReady ??= ListenerReady())
+                        : !ListenerReady();
+                }
+                slot.Voice.Pause(paused);
             }
         }
 

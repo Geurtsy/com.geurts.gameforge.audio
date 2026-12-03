@@ -1,34 +1,34 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.audio",
-  "packageVersion": "0.9.19",
+  "packageVersion": "0.9.20",
   "publicationReady": true,
-  "recordedUtc": "2026-12-03T14:42:06.362808+00:00",
-  "documentationAuthorityCommit": "6f761c6460bf19aea79f28d783389a642cf56836",
-  "fixtureCommandmentsVersion": "0.81.127",
+  "recordedUtc": "2026-12-03T17:39:40.468577+00:00",
+  "documentationAuthorityCommit": "dae53e586593ff6869644d7766b723af41255c72",
+  "fixtureCommandmentsVersion": "0.81.137",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "566a3ea708bfeb9c3b17ebf08bb7662687a175a9",
+  "testedSourceCommit": "fc5877d2ed9fdbe11a48c5234d1ea55ca603bee7",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.audio",
-      "version": "0.9.19",
+      "version": "0.9.20",
       "source": "git",
-      "commit": "566a3ea708bfeb9c3b17ebf08bb7662687a175a9",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#566a3ea708bfeb9c3b17ebf08bb7662687a175a9"
+      "commit": "fc5877d2ed9fdbe11a48c5234d1ea55ca603bee7",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#fc5877d2ed9fdbe11a48c5234d1ea55ca603bee7"
     },
     {
       "packageId": "com.geurts.gameforge.compatibility",
-      "version": "0.6.3",
+      "version": "0.6.5",
       "source": "git",
-      "commit": "dae019cbc10071ccc4228791b0c1c754a0190eeb",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#dae019cbc10071ccc4228791b0c1c754a0190eeb"
+      "commit": "b71b492ec1c7299789014e7c4c99c6cdbfd40d28",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#b71b492ec1c7299789014e7c4c99c6cdbfd40d28"
     },
     {
       "packageId": "com.geurts.gameforge.god",
-      "version": "0.50.0",
+      "version": "0.50.1",
       "source": "git",
-      "commit": "75acf7bded1e21749c9d7c2cf7c5bcfb96f58937",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#75acf7bded1e21749c9d7c2cf7c5bcfb96f58937"
+      "commit": "a88642380e1c3cfe98f0849f9f0a095d8d93f116",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#a88642380e1c3cfe98f0849f9f0a095d8d93f116"
     }
   ],
   "localDependencyProfile": {
@@ -49,13 +49,12 @@
       "source": "local prepared fixture input"
     }
   },
-  "passed": 3,
+  "passed": 2,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
     "Geurts.GameForge.Examples.Tests.AudioIntegrationRecipeTests.BuiltInVoiceOwnsOnlyItsHandle",
-    "Geurts.GameForge.Validation.BuiltInAudioAdmissionProbe.AuthoredListenerActivationAffectsReadiness",
-    "Geurts.GameForge.Validation.BuiltInAudioAdmissionProbe.MeasureRepeatedBuiltInPreparation"
+    "Geurts.GameForge.Validation.BuiltInAudioAdmissionProbe.AuthoredListenerActivationAffectsReadiness"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [
@@ -69,17 +68,17 @@
       "skipped": 0
     }
   ],
-  "editModeReport": "Documentation~/Validation/BuiltInListener0919/editor.xml",
+  "editModeReport": "Documentation~/Validation/SpatialMaintenance0920/editor.xml",
   "compilerQualification": {
     "unityVersion": "6000.6.10f1",
     "profile": "Windows batch-mode Editor test fixture",
     "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "566a3ea708bfeb9c3b17ebf08bb7662687a175a9",
+    "testedSourceCommit": "fc5877d2ed9fdbe11a48c5234d1ea55ca603bee7",
     "diagnostics": 0,
     "inputsUnchanged": true,
-    "verifiedInputCount": 1949,
-    "sourceCount": 1570,
+    "verifiedInputCount": 1952,
+    "sourceCount": 1571,
     "assemblies": [
       {
         "assembly": "UnityEngine.TestRunner",
@@ -407,13 +406,9 @@
         "diagnostics": 0
       },
       {
-        "assembly": "Assembly-CSharp-Editor",
-        "sourceCount": 4,
-        "ownerSources": [
-          "Tools~/Validation/Editor/AudioMigrationAcceptance.cs",
-          "Tools~/Validation/Editor/AudioOptionalInstallAcceptance.cs",
-          "Tools~/Validation/Editor/AudioValidationFixture.cs"
-        ],
+        "assembly": "Assembly-CSharp",
+        "sourceCount": 1,
+        "ownerSources": [],
         "nativeWarningOverridesOmitted": [
           "-warnaserror+"
         ],
@@ -436,13 +431,26 @@
           "-warn:0"
         ],
         "diagnostics": 0
+      },
+      {
+        "assembly": "Assembly-CSharp-Editor",
+        "sourceCount": 4,
+        "ownerSources": [
+          "Tools~/Validation/Editor/AudioMigrationAcceptance.cs",
+          "Tools~/Validation/Editor/AudioOptionalInstallAcceptance.cs",
+          "Tools~/Validation/Editor/AudioValidationFixture.cs"
+        ],
+        "nativeWarningOverridesOmitted": [
+          "-warnaserror+"
+        ],
+        "diagnostics": 0
       }
     ]
   },
   "editorPreservation": {
-    "testedSourceCommit": "566a3ea708bfeb9c3b17ebf08bb7662687a175a9",
-    "report": "Documentation~/Validation/BuiltInListener0919/fixture.json",
-    "probeSource": "Documentation~/Validation/BuiltInListener0919/AudioFixtureProbe.cs.txt",
+    "testedSourceCommit": "fc5877d2ed9fdbe11a48c5234d1ea55ca603bee7",
+    "report": "Documentation~/Validation/SpatialMaintenance0920/fixture.json",
+    "probeSource": "Documentation~/Validation/SpatialMaintenance0920/AudioFixtureProbe.cs.txt",
     "pollIntervalMilliseconds": 250,
     "comparisonBufferBytes": [
       65536,
@@ -452,13 +460,13 @@
   },
   "windowsPlayer": {
     "unityVersion": "6000.6.10f1",
-    "testedSourceCommit": "566a3ea708bfeb9c3b17ebf08bb7662687a175a9",
+    "testedSourceCommit": "fc5877d2ed9fdbe11a48c5234d1ea55ca603bee7",
     "platform": "Windows x64 Mono",
     "succeeded": true,
     "warnings": 0,
     "errors": 0,
     "exitCode": 0,
-    "passedChecks": 14,
+    "passedChecks": 15,
     "checks": [
       "ready",
       "retained handle",
@@ -473,14 +481,15 @@
       "category and master volume routing",
       "silent focus envelope",
       "owner release",
-      "ambience start and cleanup"
+      "ambience start and cleanup",
+      "spatial maintenance listener changes and completion invalidation"
     ],
     "compiler": {
       "unityVersion": "6000.6.10f1",
       "profile": "Windows x64 Mono release player",
       "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
       "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-      "testedSourceCommit": "566a3ea708bfeb9c3b17ebf08bb7662687a175a9",
+      "testedSourceCommit": "fc5877d2ed9fdbe11a48c5234d1ea55ca603bee7",
       "diagnostics": 0,
       "inputsUnchanged": true,
       "verifiedInputCount": 1212,
@@ -676,34 +685,68 @@
         }
       ]
     },
-    "buildReport": "Documentation~/Validation/BuiltInListener0919/player-build.json",
-    "playerResult": "Documentation~/Validation/BuiltInListener0919/player-result.txt"
+    "buildReport": "Documentation~/Validation/SpatialMaintenance0920/player-build.json",
+    "playerResult": "Documentation~/Validation/SpatialMaintenance0920/player-result.txt"
   },
-  "builtInAdmission": {
-    "baselineCommit": "c73ad8a4f925c878b19522af81716c21ffead7e5",
-    "probeSource": "Documentation~/Validation/BuiltInListener0919/BuiltInAudioAdmissionProbe.cs.txt",
-    "playerProbeSource": "Documentation~/Validation/BuiltInListener0919/AudioAdmissionPlayerProbe.cs.txt",
-    "dormantDuplicateRejected": true,
-    "preparation": {
-      "callsPerSample": 64,
-      "baselineAllocationEvents": [
-        192,
-        192,
-        192,
-        192,
-        192
-      ],
-      "candidateAllocationEvents": [
-        128,
-        128,
-        128,
-        128,
-        128
-      ],
-      "scope": "Calibrated current-thread GC.Alloc samples after 16 warmup preparations of the same loaded silent clip. Disposing interests acquires or releases no native resource."
-    }
+  "spatialMaintenance": {
+    "baselineCommit": "0271d925648ee509afdf2c3b5b81694db56330fa",
+    "playerProbeSource": "Documentation~/Validation/SpatialMaintenance0920/AudioAdmissionPlayerProbe.cs.txt",
+    "voicesPerPass": 64,
+    "additionalDormantListeners": 16,
+    "passesPerSample": 512,
+    "warmSamples": 7,
+    "baselineMedianMilliseconds": 15.4063,
+    "candidateMedianMilliseconds": 4.6295,
+    "baselineSamples": [
+      {
+        "milliseconds": 15.3022
+      },
+      {
+        "milliseconds": 13.6824
+      },
+      {
+        "milliseconds": 16.6367
+      },
+      {
+        "milliseconds": 14.6663
+      },
+      {
+        "milliseconds": 20.0041
+      },
+      {
+        "milliseconds": 15.4063
+      },
+      {
+        "milliseconds": 19.3327
+      }
+    ],
+    "candidateSamples": [
+      {
+        "milliseconds": 5.9788
+      },
+      {
+        "milliseconds": 5.0327
+      },
+      {
+        "milliseconds": 4.6661
+      },
+      {
+        "milliseconds": 4.4069
+      },
+      {
+        "milliseconds": 4.6295
+      },
+      {
+        "milliseconds": 4.1473
+      },
+      {
+        "milliseconds": 4.4629
+      }
+    ],
+    "nativeCompletionInvalidationVerified": true,
+    "scope": "Matched Windows x64 Mono players with silent PCM. Measures repeated due maintenance passes over built-in spatial voices, including polling, ownership checks and pause handling."
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.9.18.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.9.19.json",
   "limits": [
     "The built-in player uses silent PCM.",
     "Successful optional FMOD installation, legacy migration, physical focus transitions and audible output are outside this qualification."
