@@ -1,4 +1,4 @@
-# Audio runtime API 0.9.20
+# Audio runtime API 0.9.21
 All playback calls require Unity's main thread. God 0.49.0 is the sole mandatory Geurts brick. Audio starts without acquired backend resources; Running registration does not certify a configured, Ready service. Resolve optional capabilities after registry changes and never retain a stopped provider.
 
 ## Optional consumers
@@ -11,7 +11,7 @@ AudioBootstrapBinding.Project accepts AudioProjectConfiguration; Listener accept
 
 The binding owner must be in the loaded ordinary bootstrap returned by ForgeBootstrap.RequireOwnershipScene(). Content-scene owners reject before backend acquisition or runtime-host creation. Audio's controller and voice objects stay in that bootstrap without first-party DontDestroyOnLoad. Asset/scene identities and saves remain explicit. Unloading the bootstrap releases owned playback.
 
-Use AudioService.Current.PrepareSoundAsync(AudioSoundDefinition, cancellation) and retain its disposable preparation interest while needed. Call TryPlay(sound, new AudioPlayRequest { Owner = owner, Attachment = owner.transform, Gain = 1, OwnerLimit = 4 }, out AudioHandle handle). Accepted voices retain their own resource interests after the caller's preparation lease closes. TryPlay never implicitly prepares missing content. Native IO may occur synchronously at explicit preparation; awaiting readiness does not promise nonblocking native IO. Cancellation releases only the caller's interest.
+Use AudioService.Current.PrepareSoundAsync(AudioSoundDefinition, cancellation) and retain its disposable preparation interest while needed. Call TryPlay(sound, new AudioPlayRequest { Owner = owner, Attachment = owner.transform, Gain = 1, OwnerLimit = 4 }, out AudioHandle handle). Accepted voices retain their own resource interests after the caller's preparation lease closes. TryPlay never implicitly prepares missing content. Native IO may occur synchronously at explicit preparation; awaiting readiness does not promise nonblocking native IO. Cancellation releases only the caller's interest. The built-in backend follows attached voices at the maintenance cadence and skips writing an unchanged world position. It corrects the voice if its transform or parent moved.
 
 TryStop, TryPause, TrySetVolume, numeric/exact-label TrySetParameter and IsActive validate service and slot generations. Stale handles cannot control replacement voices. TryStop(handle, true) requests immediate owned release; authored fade behavior depends on the backend. Owner/scene release, binding loss, backend replacement and shutdown release owned resources. Completion observers cannot prevent cleanup.
 
@@ -79,7 +79,7 @@ See [current implementation status](ImplementationStatus.md), [authoring evidenc
 ```json
 {
   "packageId": "com.geurts.gameforge.audio",
-  "packageVersion": "0.9.20",
+  "packageVersion": "0.9.21",
   "dependencies": {
     "com.unity.nuget.newtonsoft-json": "3.2.2",
     "com.geurts.gameforge.god": "0.49.0",

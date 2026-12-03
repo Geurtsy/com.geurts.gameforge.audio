@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.21 — 2026-12-04
+
+- Cache the owned Unity source transform and skip unchanged attachment-position writes.
+- Keep the runtime brick version aligned with its package manifest through the release gate.
+
 ## 0.9.20 — 2026-12-04
 
 - Reuse listener readiness across built-in spatial voices within a maintenance pass and refresh it after a completion callback.

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.audio",
-  "packageVersion": "0.9.20",
+  "packageVersion": "0.9.21",
   "maturity": "pre_release",
   "prerequisites": [
     {

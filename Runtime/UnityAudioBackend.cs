@@ -110,13 +110,15 @@ namespace Geurts.GameForge.Audio
             try
             {
                 host = new GameObject("AUD_Audio_Voice") { hideFlags = HideFlags.DontSave };
-                host.transform.SetParent(_root, false);
+                Transform voiceTransform = host.transform;
+                voiceTransform.SetParent(_root, false);
                 var source = host.AddComponent<AudioSource>(); source.playOnAwake = false;
                 source.clip = sound.Clip; source.loop = sound.Loop; source.outputAudioMixerGroup = sound.Output;
                 source.spatialBlend = sound.Spatial ? 1 : 0; source.minDistance = sound.MinimumDistance; source.maxDistance = sound.MaximumDistance;
                 source.dopplerLevel = 0; source.volume = Mathf.Clamp01(gain * Mix(sound.Category));
-                host.transform.position = request.Attachment ? request.Attachment.position : request.Position;
-                var owned = new Voice(this, source, sound.Category, request.Attachment, gain);
+                Vector3 position = request.Attachment ? request.Attachment.position : request.Position;
+                voiceTransform.position = position;
+                var owned = new Voice(this, source, voiceTransform, sound.Category, request.Attachment, position, gain);
                 _voices.Add(owned); source.Play(); owned.Pause(paused); voice = owned;
                 return new ForgeAudioResult(FORGE_AUDIO_STATUS.ACCEPTED);
             }
@@ -164,22 +166,43 @@ namespace Geurts.GameForge.Audio
             private AudioSource _source;
             /// <summary>The category used by this voice's mix.</summary>
             internal FORGE_AUDIO_CATEGORY Category { get; }
+            private readonly Transform _voiceTransform;
             private readonly Transform _attachment;
+            private Vector3 _lastAttachmentPosition;
             private float _gain;
             private bool _paused, _stopped;
             /// <summary>Retains the AudioSource, mix category, attachment and gain for one owned voice.</summary>
             /// <param name="backend">The backend that tracks this voice.</param>
             /// <param name="source">The Unity AudioSource owned by the voice.</param>
+            /// <param name="voiceTransform">The owned source transform cached at admission.</param>
             /// <param name="category">The content category used to compute its mix gain.</param>
             /// <param name="attachment">The optional transform the voice follows.</param>
+            /// <param name="position">The world position assigned at admission.</param>
             /// <param name="gain">The temporary voice gain before mixing.</param>
-            internal Voice(UnityAudioBackend backend, AudioSource source, FORGE_AUDIO_CATEGORY category, Transform attachment, float gain)
-            { _backend = backend; _source = source; Category = category; _attachment = attachment; _gain = gain; }
+            internal Voice(UnityAudioBackend backend, AudioSource source, Transform voiceTransform, FORGE_AUDIO_CATEGORY category,
+                Transform attachment, Vector3 position, float gain)
+            {
+                _backend = backend; _source = source; _voiceTransform = voiceTransform;
+                Category = category; _attachment = attachment; _lastAttachmentPosition = position; _gain = gain;
+            }
             /// <summary>Updates the voice attachment position and reports whether the source finished or stopped.</summary>
             /// <param name="completed">Receives whether playback is finished.</param>
             /// <returns>The successful polling result.</returns>
             public ForgeAudioResult Poll(out bool completed)
-            { if (_source && _attachment) _source.transform.position = _attachment.position; completed = _stopped || !_source || (!_paused && !_source.isPlaying && _source.clip.loadState == AudioDataLoadState.Loaded); return new ForgeAudioResult(FORGE_AUDIO_STATUS.ACCEPTED); }
+            {
+                if (_source && _attachment)
+                {
+                    Vector3 position = _attachment.position;
+                    // A stationary attachment may still need correction if the voice or its parent moved.
+                    if (!_lastAttachmentPosition.Equals(position) || !_voiceTransform.position.Equals(position))
+                    {
+                        _voiceTransform.position = position;
+                        _lastAttachmentPosition = position;
+                    }
+                }
+                completed = _stopped || !_source || (!_paused && !_source.isPlaying && _source.clip.loadState == AudioDataLoadState.Loaded);
+                return new ForgeAudioResult(FORGE_AUDIO_STATUS.ACCEPTED);
+            }
             /// <summary>Stops the owned AudioSource and marks the voice finished.</summary>
             /// <param name="immediate">The common backend stop flag. Unity stops immediately either way.</param>
             /// <returns>The successful stop result.</returns>
