@@ -1,0 +1,743 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.audio",
+  "packageVersion": "0.9.17",
+  "publicationReady": true,
+  "recordedUtc": "2026-12-03T08:27:54.861561+00:00",
+  "documentationAuthorityCommit": "3a443f58952103a2f95023f999145e7dbbcfb999",
+  "fixtureCommandmentsVersion": "0.81.103",
+  "unityVersion": "6000.6.10f1",
+  "testedSourceCommit": "665f7b3d4aae5b1e688e52f8e1b2bbbb3d0e76a2",
+  "testedPackageSources": [
+    {
+      "packageId": "com.geurts.gameforge.audio",
+      "version": "0.9.17",
+      "source": "git",
+      "commit": "665f7b3d4aae5b1e688e52f8e1b2bbbb3d0e76a2",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#665f7b3d4aae5b1e688e52f8e1b2bbbb3d0e76a2"
+    },
+    {
+      "packageId": "com.geurts.gameforge.compatibility",
+      "version": "0.6.3",
+      "source": "git",
+      "commit": "dae019cbc10071ccc4228791b0c1c754a0190eeb",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#dae019cbc10071ccc4228791b0c1c754a0190eeb"
+    },
+    {
+      "packageId": "com.geurts.gameforge.god",
+      "version": "0.50.0",
+      "source": "git",
+      "commit": "75acf7bded1e21749c9d7c2cf7c5bcfb96f58937",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#75acf7bded1e21749c9d7c2cf7c5bcfb96f58937"
+    }
+  ],
+  "localDependencyProfile": {
+    "com.rlabrecque.steamworks.net": {
+      "version": "2025.165.1-geurts.1",
+      "source": "local prepared fixture input"
+    },
+    "com.unity.inputsystem": {
+      "version": "1.20.3-geurts.1",
+      "source": "local prepared fixture input"
+    },
+    "com.unity.test-framework": {
+      "version": "1.8.1-geurts.1",
+      "source": "local prepared fixture input"
+    },
+    "com.unity.ugui": {
+      "version": "2.6.3-geurts.1",
+      "source": "local prepared fixture input"
+    }
+  },
+  "passed": 19,
+  "failed": 0,
+  "skipped": 0,
+  "passedTests": [
+    "Geurts.GameForge.Audio.Tests.AudioBackendTests.CoreHasNoFmodAssemblyReferenceAndNewConfigurationDefaultsToUnity",
+    "Geurts.GameForge.Audio.Tests.AudioBackendTests.IntegrationSectionsAreReadOnlyAndKeepTheSelectedBackend(False)",
+    "Geurts.GameForge.Audio.Tests.AudioBackendTests.IntegrationSectionsAreReadOnlyAndKeepTheSelectedBackend(True)",
+    "Geurts.GameForge.Audio.Tests.AudioBackendTests.UnityRejectsMissingClipAndSnapshotWithoutDiscardingReferences",
+    "Geurts.GameForge.Audio.Tests.AudioBackendTests.UnityReportsUnsupportedNativeOperations",
+    "Geurts.GameForge.Audio.Tests.AudioRuntimeContractTests.DefaultResultRejectsAndGodHasNoBackendReference",
+    "Geurts.GameForge.Audio.Tests.AudioRuntimeContractTests.DeniedPreferenceWriteRetainsExistingBytes",
+    "Geurts.GameForge.Audio.Tests.AudioRuntimeContractTests.DisabledProviderRejectsStaleReferenceWithoutStartingFmod",
+    "Geurts.GameForge.Audio.Tests.AudioRuntimeContractTests.InvalidPreferenceNeverChangesAcceptedValueOrNotifies",
+    "Geurts.GameForge.Audio.Tests.AudioRuntimeContractTests.LibraryRejectsDuplicateOrdinalIdsButPreservesCase",
+    "Geurts.GameForge.Audio.Tests.AudioRuntimeContractTests.MalformedLaterCategoryDoesNotPartiallyApplyEarlierValues",
+    "Geurts.GameForge.Audio.Tests.AudioRuntimeContractTests.MalformedPayloadIsNeverReplacedAndShutdownDoesNotClaimSaved",
+    "Geurts.GameForge.Audio.Tests.AudioRuntimeContractTests.PreferencesKeepForeignPayloadAndLatestEnabledState",
+    "Geurts.GameForge.Audio.Tests.AudioSettingsTests.PreferencesBindingFollowsRegistryWithoutAFrameTick",
+    "Geurts.GameForge.Audio.Tests.AudioSettingsTests.ProviderWorksInEitherOrderAndWithdrawsBeforeBackendStops(True)",
+    "Geurts.GameForge.Audio.Tests.AudioSettingsTests.ProviderWorksInEitherOrderAndWithdrawsBeforeBackendStops(False)",
+    "Geurts.GameForge.Audio.Tests.AudioSettingsTests.SettingsOwnershipLeavesStandaloneFilesDormantAndHydrationInert",
+    "Geurts.GameForge.Examples.Tests.AudioIntegrationRecipeTests.BuiltInVoiceOwnsOnlyItsHandle",
+    "Geurts.GameForge.Validation.AudioMixProbe.ChangesCategoryAndMasterGainsForSilentVoices"
+  ],
+  "examplesCompiled": true,
+  "integrationRecipes": [
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "compiled": true,
+      "passedTests": [
+        "Geurts.GameForge.Examples.Tests.AudioIntegrationRecipeTests.BuiltInVoiceOwnsOnlyItsHandle"
+      ],
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "compilerQualification": {
+    "unityVersion": "6000.6.10f1",
+    "profile": "Windows batch-mode Editor test fixture",
+    "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
+    "diagnosticPolicyVersion": "native-default-diagnostics-v1",
+    "testedSourceCommit": "665f7b3d4aae5b1e688e52f8e1b2bbbb3d0e76a2",
+    "diagnostics": 0,
+    "inputsUnchanged": true,
+    "verifiedInputCount": 1944,
+    "sourceCount": 1567,
+    "assemblies": [
+      {
+        "assembly": "UnityEngine.TestRunner",
+        "sourceCount": 148,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warnaserror+"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "UnityEngine.UI",
+        "sourceCount": 89,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warnaserror+"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "UnityEditor.TestRunner",
+        "sourceCount": 247,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warnaserror+"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "UnityEditor.UI",
+        "sourceCount": 42,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warnaserror+"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "com.rlabrecque.steamworks.net",
+        "sourceCount": 108,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warnaserror+"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Geurts.GameForge.Compatibility.Editor",
+        "sourceCount": 7,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warnaserror+",
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Editor.Tools",
+        "sourceCount": 1,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warnaserror+"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.QGUI",
+        "sourceCount": 3,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warnaserror+"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.InputSystem",
+        "sourceCount": 428,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warnaserror+"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.InternalAPIEngineBridge.004",
+        "sourceCount": 3,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warnaserror+"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "com.rlabrecque.steamworks.net.editor",
+        "sourceCount": 5,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warnaserror+"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.InputSystem.DocCodeSamples",
+        "sourceCount": 3,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warnaserror+"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.InputSystem.ForUI",
+        "sourceCount": 2,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warnaserror+"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.InputSystem.TestFramework",
+        "sourceCount": 7,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warnaserror+"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.TextMeshPro",
+        "sourceCount": 59,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warnaserror+"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC",
+        "sourceCount": 114,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warnaserror+"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.InputSystem.ForUI.Editor",
+        "sourceCount": 2,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warnaserror+"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.TextMeshPro.Editor",
+        "sourceCount": 55,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warnaserror+"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "UnityEditor.UI.Analytics",
+        "sourceCount": 3,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warnaserror+"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Geurts.GameForge.God",
+        "sourceCount": 27,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warnaserror+",
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Demo",
+        "sourceCount": 4,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warnaserror+"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Editor",
+        "sourceCount": 8,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warnaserror+"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Extras",
+        "sourceCount": 19,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warnaserror+"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Grammar",
+        "sourceCount": 15,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warnaserror+"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Parsers",
+        "sourceCount": 19,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warnaserror+"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.ScanRules",
+        "sourceCount": 2,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warnaserror+"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Serializers",
+        "sourceCount": 13,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warnaserror+"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Suggestors",
+        "sourceCount": 11,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warnaserror+"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.UI",
+        "sourceCount": 5,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warnaserror+"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Geurts.GameForge.Audio",
+        "sourceCount": 23,
+        "ownerSources": [
+          "Runtime/AssemblyInfo.cs",
+          "Runtime/AudioAmbienceZone.cs",
+          "Runtime/AudioBackends.cs",
+          "Runtime/AudioBootstrapBinding.cs",
+          "Runtime/AudioBrick.cs",
+          "Runtime/AudioCommands.cs",
+          "Runtime/AudioDriver.cs",
+          "Runtime/AudioEmitter.cs",
+          "Runtime/AudioInterfaceBinding.cs",
+          "Runtime/AudioLayerController.cs",
+          "Runtime/AudioPoolCompletion.cs",
+          "Runtime/AudioPreferences.cs",
+          "Runtime/AudioPreferencesBinding.cs",
+          "Runtime/AudioProjectConfiguration.cs",
+          "Runtime/AudioService.cs",
+          "Runtime/AudioSettingsProvider.cs",
+          "Runtime/AudioSoundDefinition.cs",
+          "Runtime/AudioSourceRules.cs",
+          "Runtime/AudioTypes.cs",
+          "Runtime/DialogueController.cs",
+          "Runtime/DialogueLineDefinition.cs",
+          "Runtime/SoundLibrary.cs",
+          "Runtime/UnityAudioBackend.cs"
+        ],
+        "nativeWarningOverridesOmitted": [
+          "-warnaserror+",
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Geurts.GameForge.God.Editor",
+        "sourceCount": 79,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warnaserror+",
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Geurts.GameForge.Audio.Editor",
+        "sourceCount": 7,
+        "ownerSources": [
+          "Editor/AssemblyInfo.cs",
+          "Editor/AudioAuthoringRules.cs",
+          "Editor/AudioAutomationProvider.cs",
+          "Editor/AudioInspectors.cs",
+          "Editor/AudioProjectDefaults.cs",
+          "Editor/AudioSetup.cs",
+          "Editor/AudioWindow.cs"
+        ],
+        "nativeWarningOverridesOmitted": [
+          "-warnaserror+",
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Geurts.GameForge.Audio.Editor.Tests",
+        "sourceCount": 9,
+        "ownerSources": [
+          "Tools~/Examples/AutomationExample.cs",
+          "Tools~/Examples/GameIntegrationRecipe.cs",
+          "Tools~/Examples/GameIntegrationRecipeTests.cs",
+          "Tests/Editor/AudioAuthoringTests.cs",
+          "Tests/Editor/AudioBackendTests.cs",
+          "Tests/Editor/AudioRuntimeContractTests.cs",
+          "Tests/Editor/AudioSettingsTests.cs"
+        ],
+        "nativeWarningOverridesOmitted": [
+          "-warnaserror+",
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      }
+    ]
+  },
+  "windowsPlayer": {
+    "unityVersion": "6000.6.10f1",
+    "testedSourceCommit": "665f7b3d4aae5b1e688e52f8e1b2bbbb3d0e76a2",
+    "platform": "Windows x64 Mono",
+    "succeeded": true,
+    "warnings": 0,
+    "errors": 0,
+    "exitCode": 0,
+    "passedChecks": 14,
+    "checks": [
+      "ready",
+      "retained handle",
+      "three limits",
+      "slot reuse",
+      "stale generation",
+      "exact cleanup",
+      "spatial admission",
+      "disabled listener rejection",
+      "duplicate listener recovery",
+      "sparse cross-slot cleanup and callback reuse",
+      "category and master volume routing",
+      "silent focus envelope",
+      "owner release",
+      "ambience start and cleanup"
+    ],
+    "compiler": {
+      "unityVersion": "6000.6.10f1",
+      "profile": "Windows x64 Mono release player",
+      "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
+      "diagnosticPolicyVersion": "native-default-diagnostics-v1",
+      "testedSourceCommit": "665f7b3d4aae5b1e688e52f8e1b2bbbb3d0e76a2",
+      "diagnostics": 0,
+      "inputsUnchanged": true,
+      "verifiedInputCount": 1212,
+      "sourceCount": 942,
+      "assemblies": [
+        {
+          "assembly": "UnityEngine.UI",
+          "sourceCount": 89,
+          "ownerSources": [],
+          "nativeWarningOverridesOmitted": [
+            "-warnaserror+"
+          ],
+          "diagnostics": 0
+        },
+        {
+          "assembly": "com.rlabrecque.steamworks.net",
+          "sourceCount": 108,
+          "ownerSources": [],
+          "nativeWarningOverridesOmitted": [
+            "-warnaserror+"
+          ],
+          "diagnostics": 0
+        },
+        {
+          "assembly": "Unity.InputSystem",
+          "sourceCount": 428,
+          "ownerSources": [],
+          "nativeWarningOverridesOmitted": [
+            "-warnaserror+"
+          ],
+          "diagnostics": 0
+        },
+        {
+          "assembly": "Unity.InternalAPIEngineBridge.004",
+          "sourceCount": 3,
+          "ownerSources": [],
+          "nativeWarningOverridesOmitted": [
+            "-warnaserror+"
+          ],
+          "diagnostics": 0
+        },
+        {
+          "assembly": "Unity.InputSystem.ForUI",
+          "sourceCount": 2,
+          "ownerSources": [],
+          "nativeWarningOverridesOmitted": [
+            "-warnaserror+"
+          ],
+          "diagnostics": 0
+        },
+        {
+          "assembly": "Unity.TextMeshPro",
+          "sourceCount": 59,
+          "ownerSources": [],
+          "nativeWarningOverridesOmitted": [
+            "-warnaserror+"
+          ],
+          "diagnostics": 0
+        },
+        {
+          "assembly": "QFSW.QC",
+          "sourceCount": 114,
+          "ownerSources": [],
+          "nativeWarningOverridesOmitted": [
+            "-warnaserror+"
+          ],
+          "diagnostics": 0
+        },
+        {
+          "assembly": "Geurts.GameForge.God",
+          "sourceCount": 27,
+          "ownerSources": [],
+          "nativeWarningOverridesOmitted": [
+            "-warnaserror+",
+            "-warn:0"
+          ],
+          "diagnostics": 0
+        },
+        {
+          "assembly": "QFSW.QC.Demo",
+          "sourceCount": 4,
+          "ownerSources": [],
+          "nativeWarningOverridesOmitted": [
+            "-warnaserror+"
+          ],
+          "diagnostics": 0
+        },
+        {
+          "assembly": "QFSW.QC.Extras",
+          "sourceCount": 19,
+          "ownerSources": [],
+          "nativeWarningOverridesOmitted": [
+            "-warnaserror+"
+          ],
+          "diagnostics": 0
+        },
+        {
+          "assembly": "QFSW.QC.Grammar",
+          "sourceCount": 15,
+          "ownerSources": [],
+          "nativeWarningOverridesOmitted": [
+            "-warnaserror+"
+          ],
+          "diagnostics": 0
+        },
+        {
+          "assembly": "QFSW.QC.Parsers",
+          "sourceCount": 19,
+          "ownerSources": [],
+          "nativeWarningOverridesOmitted": [
+            "-warnaserror+"
+          ],
+          "diagnostics": 0
+        },
+        {
+          "assembly": "QFSW.QC.ScanRules",
+          "sourceCount": 2,
+          "ownerSources": [],
+          "nativeWarningOverridesOmitted": [
+            "-warnaserror+"
+          ],
+          "diagnostics": 0
+        },
+        {
+          "assembly": "QFSW.QC.Serializers",
+          "sourceCount": 13,
+          "ownerSources": [],
+          "nativeWarningOverridesOmitted": [
+            "-warnaserror+"
+          ],
+          "diagnostics": 0
+        },
+        {
+          "assembly": "QFSW.QC.Suggestors",
+          "sourceCount": 11,
+          "ownerSources": [],
+          "nativeWarningOverridesOmitted": [
+            "-warnaserror+"
+          ],
+          "diagnostics": 0
+        },
+        {
+          "assembly": "QFSW.QC.UI",
+          "sourceCount": 5,
+          "ownerSources": [],
+          "nativeWarningOverridesOmitted": [
+            "-warnaserror+"
+          ],
+          "diagnostics": 0
+        },
+        {
+          "assembly": "Geurts.GameForge.Audio",
+          "sourceCount": 23,
+          "ownerSources": [
+            "Runtime/AssemblyInfo.cs",
+            "Runtime/AudioAmbienceZone.cs",
+            "Runtime/AudioBackends.cs",
+            "Runtime/AudioBootstrapBinding.cs",
+            "Runtime/AudioBrick.cs",
+            "Runtime/AudioCommands.cs",
+            "Runtime/AudioDriver.cs",
+            "Runtime/AudioEmitter.cs",
+            "Runtime/AudioInterfaceBinding.cs",
+            "Runtime/AudioLayerController.cs",
+            "Runtime/AudioPoolCompletion.cs",
+            "Runtime/AudioPreferences.cs",
+            "Runtime/AudioPreferencesBinding.cs",
+            "Runtime/AudioProjectConfiguration.cs",
+            "Runtime/AudioService.cs",
+            "Runtime/AudioSettingsProvider.cs",
+            "Runtime/AudioSoundDefinition.cs",
+            "Runtime/AudioSourceRules.cs",
+            "Runtime/AudioTypes.cs",
+            "Runtime/DialogueController.cs",
+            "Runtime/DialogueLineDefinition.cs",
+            "Runtime/SoundLibrary.cs",
+            "Runtime/UnityAudioBackend.cs"
+          ],
+          "nativeWarningOverridesOmitted": [
+            "-warnaserror+",
+            "-warn:0"
+          ],
+          "diagnostics": 0
+        },
+        {
+          "assembly": "Assembly-CSharp",
+          "sourceCount": 1,
+          "ownerSources": [],
+          "nativeWarningOverridesOmitted": [
+            "-warnaserror+"
+          ],
+          "diagnostics": 0
+        }
+      ]
+    }
+  },
+  "summaryAudit": {
+    "files": 37,
+    "missingSummaries": 0,
+    "syntaxErrors": 0
+  },
+  "categoryMixBenchmark": {
+    "baselineCommit": "246f6104555f1d0d73bf6e029920ea74ee7cdf25",
+    "candidateCommit": "665f7b3d4aae5b1e688e52f8e1b2bbbb3d0e76a2",
+    "probeSha256": "66c7e096a399eef931967144c3333f9bfd1c4b9680dc1aa1df6e31fbc5e58b40",
+    "scope": "Sequential matched Unity Editor Play Mode sessions with silent built-in voices. The timed preference API changes gains in a matched 72-voice mix with eight music voices and 64 effects voices. Source-write counts are derived from the backend loops and checked against the exact voice inventory.",
+    "timingLimit": "The master workload had identical source-write counts and its elapsed samples shifted between sessions. Report source-write counts as the performance result.",
+    "callsPerSample": 2048,
+    "warmupCalls": 256,
+    "workloads": [
+      {
+        "workload": "category",
+        "activeVoices": 72,
+        "baselineSourceWritesPerChange": 72,
+        "candidateSourceWritesPerChange": 8,
+        "baselineMicroseconds": [
+          50.647509765625,
+          49.264404296875,
+          46.2845703125,
+          48.830322265625,
+          47.187939453125,
+          49.03740234375,
+          41.906689453125
+        ],
+        "candidateMicroseconds": [
+          22.554541015625,
+          22.653369140625,
+          23.040576171875,
+          22.220751953125,
+          22.99052734375,
+          25.679443359375,
+          21.9658203125
+        ],
+        "baselineMedianMicroseconds": 48.830322265625,
+        "candidateMedianMicroseconds": 22.653369140625
+      },
+      {
+        "workload": "master",
+        "activeVoices": 72,
+        "baselineSourceWritesPerChange": 72,
+        "candidateSourceWritesPerChange": 72,
+        "baselineMicroseconds": [
+          46.791650390625,
+          41.153857421875,
+          44.49619140625,
+          46.3470703125,
+          45.0646484375,
+          39.81611328125,
+          42.826025390625
+        ],
+        "candidateMicroseconds": [
+          25.3076171875,
+          26.018603515625,
+          23.659423828125,
+          24.15556640625,
+          24.6677734375,
+          23.826220703125,
+          25.8373046875
+        ],
+        "baselineMedianMicroseconds": 44.49619140625,
+        "candidateMedianMicroseconds": 24.6677734375
+      }
+    ]
+  },
+  "limits": [
+    "Native playback used silent PCM and a scripted focus notification with the built-in backend.",
+    "Audible output, physical focus transitions, device behavior, FMOD and consumer frame time were outside this qualification."
+  ]
+}

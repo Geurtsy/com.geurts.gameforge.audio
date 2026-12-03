@@ -150,6 +150,13 @@ if ($RequireUnityEvidence) {
     foreach ($assembly in @('Geurts.GameForge.Audio', 'Geurts.GameForge.Audio.Editor', 'Geurts.GameForge.Audio.Editor.Tests')) {
         Require (@($compiler.assemblies | Where-Object { $_.assembly -ceq $assembly }).Count -eq 1) "Missing compiler assembly result: $assembly"
     }
+    $fixture = $evidence.editorPreservation
+    $fixtureReport = [IO.File]::ReadAllText((Resolve-Owned $fixture.report)) | ConvertFrom-Json
+    Require ($fixture.testedSourceCommit -ceq $commit -and $fixtureReport.unityVersion -ceq $evidence.unityVersion -and
+        $fixtureReport.passed -and $fixtureReport.rejectedUnmarked -and $fixtureReport.ignoredStaleReports -and
+        $fixtureReport.refusedMissingVendor -and $fixtureReport.operationUnchanged -and $fixtureReport.configurationPreserved -and
+        $fixtureReport.resumedAfterReload -and $fixtureReport.consecutivePollThrottled -and
+        $fixtureReport.sameSizeEditRejected -and $fixtureReport.stoppedSession) 'Missing native Audio fixture preservation evidence.'
     $player = $evidence.windowsPlayer
     Require ($player.unityVersion -ceq $evidence.unityVersion -and $player.testedSourceCommit -ceq $commit -and
         $player.platform -ceq 'Windows x64 Mono' -and $player.succeeded -and $player.errors -eq 0 -and
