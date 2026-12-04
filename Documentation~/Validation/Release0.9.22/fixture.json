@@ -1,0 +1,15 @@
+{
+    "unityVersion": "6000.6.10f1",
+    "failure": "",
+    "passed": true,
+    "rejectedUnmarked": true,
+    "ignoredStaleReports": true,
+    "refusedMissingVendor": true,
+    "operationUnchanged": true,
+    "configurationPreserved": true,
+    "resumedAfterReload": true,
+    "consecutivePollThrottled": true,
+    "sameSizeEditRejected": true,
+    "stoppedSession": true,
+    "admittedChecks": 2
+}
