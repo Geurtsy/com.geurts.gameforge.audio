@@ -1,0 +1,136 @@
+{
+  "unityVersion": "6000.6.10f1",
+  "platform": "Windows x64 Mono",
+  "operationsPerSample": 1024,
+  "samplesPerProcessPerWorkload": 7,
+  "baselineCommit": "44bda2f25142ac186513dde1f81e8347e993999a",
+  "candidateCommit": "7b236f92d4d3a5f4048e28c488cebb51dbe3cc1a",
+  "checks": [
+    "ready",
+    "retained handle",
+    "three limits",
+    "slot reuse",
+    "stale generation",
+    "exact cleanup",
+    "spatial admission",
+    "disabled listener rejection",
+    "duplicate listener recovery",
+    "sparse cross-slot cleanup and callback reuse",
+    "category and master volume routing",
+    "silent focus envelope",
+    "owner release",
+    "ambience start and cleanup",
+    "spatial maintenance listener changes and completion invalidation",
+    "stationary and moving attachment maintenance",
+    "ambience zone occupancy and deterministic default fallback",
+    "persistent voices survive inactive and destroyed owners while ordinary voices release"
+  ],
+  "medianMicrosecondsPerMaintenance": {
+    "96_ordinary": {
+      "baseline": 19.89931640625,
+      "candidate": 18.919726562500003
+    },
+    "96_persistent": {
+      "baseline": 19.43984375,
+      "candidate": 17.2447265625
+    }
+  },
+  "processes": [
+    {
+      "role": "baseline",
+      "commit": "44bda2f25142ac186513dde1f81e8347e993999a",
+      "sampleMicrosecondsPerRefresh": {
+        "96_ordinary": [
+          17.36279296875,
+          16.66240234375,
+          17.03896484375,
+          16.2263671875,
+          25.14765625,
+          37.1455078125,
+          22.01474609375
+        ],
+        "96_persistent": [
+          211.54462890625,
+          18.6748046875,
+          23.25283203125,
+          21.46357421875,
+          17.71611328125,
+          17.8359375,
+          16.89150390625
+        ]
+      }
+    },
+    {
+      "role": "candidate",
+      "commit": "7b236f92d4d3a5f4048e28c488cebb51dbe3cc1a",
+      "sampleMicrosecondsPerRefresh": {
+        "96_ordinary": [
+          16.19130859375,
+          15.93720703125,
+          16.23544921875,
+          16.35869140625,
+          15.90546875,
+          13.96953125,
+          18.372265625
+        ],
+        "96_persistent": [
+          15.52724609375,
+          17.3123046875,
+          14.86728515625,
+          14.53310546875,
+          15.87255859375,
+          13.7224609375,
+          12.717578125
+        ]
+      }
+    },
+    {
+      "role": "candidate",
+      "commit": "7b236f92d4d3a5f4048e28c488cebb51dbe3cc1a",
+      "sampleMicrosecondsPerRefresh": {
+        "96_ordinary": [
+          23.94609375,
+          19.4671875,
+          21.37158203125,
+          20.93515625,
+          23.79150390625,
+          20.61337890625,
+          19.941796875
+        ],
+        "96_persistent": [
+          29.2974609375,
+          29.57734375,
+          226.335546875,
+          86.54150390625,
+          20.16728515625,
+          17.85302734375,
+          17.1771484375
+        ]
+      }
+    },
+    {
+      "role": "baseline",
+      "commit": "44bda2f25142ac186513dde1f81e8347e993999a",
+      "sampleMicrosecondsPerRefresh": {
+        "96_ordinary": [
+          24.57880859375,
+          18.69248046875,
+          21.1966796875,
+          19.32392578125,
+          21.59931640625,
+          19.80927734375,
+          19.98935546875
+        ],
+        "96_persistent": [
+          17.11474609375,
+          31.33955078125,
+          18.81767578125,
+          19.94521484375,
+          19.2443359375,
+          19.6353515625,
+          76.8701171875
+        ]
+      }
+    }
+  ]
+}

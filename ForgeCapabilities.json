@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.audio",
-  "packageVersion": "0.9.23",
+  "packageVersion": "0.9.24",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -122,7 +122,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.10f1",
-    "scope": "Exact Git Unity 6000.6.10f1 Editor checks, isolated Windows x64 Mono runtime validation and strict compiler replay. Includes native fixture preservation and matched silent built-in ambience maintenance.",
+    "scope": "Exact Git Unity 6000.6.10f1 Editor checks, isolated Windows x64 Mono runtime validation and strict compiler replay. Includes native fixture preservation, persistent voice lifetime and matched built-in maintenance.",
     "unverified": [
       "Audible output device, mixer tuning, FMOD and new IL2CPP acceptance were outside this follow-up."
     ]

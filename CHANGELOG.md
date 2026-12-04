@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.24 — 2026-12-04
+
+- Skip owner-liveness checks for persistent voices during playback maintenance.
+
 ## 0.9.23 — 2026-12-04
 
 - Skip enablement checks for ambience zones with no contacts and a settled count.
