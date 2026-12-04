@@ -47,7 +47,7 @@ AudioInterfaceBinding supplies Click, Confirm, Back and optional Hover. Hover st
 
 ## Mixing, pause and persistence
 
-During each built-in spatial maintenance pass, eligible Unity voices share the current listener check. A completion callback invalidates that check before later voices are processed. Persistent voices skip owner-liveness checks during maintenance. Nonpersistent voices release when their owner is destroyed, its Behaviour is disabled, or its GameObject becomes inactive.
+During each built-in spatial maintenance pass, eligible Unity voices share the current listener check. A completion callback invalidates that check before later voices are processed. Persistent voices skip owner-liveness checks during maintenance. Nonpersistent voices release when their owner is destroyed, a Behaviour owner is no longer active and enabled, or a GameObject owner becomes inactive in the hierarchy.
 
 Master defaults to 0.8, all five content categories to one and mute false. IForgeAudioPreferences accepts finite normalized values from zero to one. Mute retains volume. Changes apply immediately; saves coalesce for 500 ms. SaveState and SaveStateChanged distinguish Pending, Saved and Failed. Save failure retains the in-memory mix without retrying every frame; Flush explicitly retries.
 

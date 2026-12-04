@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="2" result="Passed" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-04 05:24:26Z" end-time="2026-12-04 05:24:27Z" duration="0.7447593">
+  <test-suite type="TestSuite" id="1000" name="AudioMaintenanceProbe_GFAF923" fullname="AudioMaintenanceProbe_GFAF923" runstate="Runnable" testcasecount="29" result="Passed" start-time="2026-12-04 05:24:26Z" end-time="2026-12-04 05:24:27Z" duration="0.744759" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1038" name="Geurts.GameForge.Audio.Editor.Tests.dll" fullname="F:/Projects/GFAF924/Library/ScriptAssemblies/Geurts.GameForge.Audio.Editor.Tests.dll" runstate="Runnable" testcasecount="29" result="Passed" start-time="2026-12-04 05:24:26Z" end-time="2026-12-04 05:24:27Z" duration="0.567285" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="134368" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1039" name="Geurts" fullname="Geurts" runstate="Runnable" testcasecount="29" result="Passed" start-time="2026-12-04 05:24:26Z" end-time="2026-12-04 05:24:27Z" duration="0.564403" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1040" name="GameForge" fullname="Geurts.GameForge" runstate="Runnable" testcasecount="29" result="Passed" start-time="2026-12-04 05:24:26Z" end-time="2026-12-04 05:24:27Z" duration="0.562308" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1043" name="Examples" fullname="Geurts.GameForge.Examples" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-04 05:24:26Z" end-time="2026-12-04 05:24:26Z" duration="0.525414" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="1044" name="Tests" fullname="Geurts.GameForge.Examples.Tests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-04 05:24:26Z" end-time="2026-12-04 05:24:26Z" duration="0.524652" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1033" name="AudioIntegrationRecipeTests" fullname="Geurts.GameForge.Examples.Tests.AudioIntegrationRecipeTests" classname="Geurts.GameForge.Examples.Tests.AudioIntegrationRecipeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-04 05:24:26Z" end-time="2026-12-04 05:24:26Z" duration="0.522733" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1034" name="BuiltInVoiceOwnsOnlyItsHandle" fullname="Geurts.GameForge.Examples.Tests.AudioIntegrationRecipeTests.BuiltInVoiceOwnsOnlyItsHandle" methodname="BuiltInVoiceOwnsOnlyItsHandle" classname="Geurts.GameForge.Examples.Tests.AudioIntegrationRecipeTests" runstate="Runnable" seed="1523412984" result="Passed" start-time="2026-12-04 05:24:22Z" end-time="2026-12-04 05:24:26Z" duration="4.250579" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+          <test-suite type="TestSuite" id="1045" name="Validation" fullname="Geurts.GameForge.Validation" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-04 05:24:26Z" end-time="2026-12-04 05:24:27Z" duration="0.032426" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1035" name="BuiltInAudioAdmissionProbe" fullname="Geurts.GameForge.Validation.BuiltInAudioAdmissionProbe" classname="Geurts.GameForge.Validation.BuiltInAudioAdmissionProbe" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-04 05:24:27Z" end-time="2026-12-04 05:24:27Z" duration="0.031333" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1036" name="AuthoredListenerActivationAffectsReadiness" fullname="Geurts.GameForge.Validation.BuiltInAudioAdmissionProbe.AuthoredListenerActivationAffectsReadiness" methodname="AuthoredListenerActivationAffectsReadiness" classname="Geurts.GameForge.Validation.BuiltInAudioAdmissionProbe" runstate="Runnable" seed="1400677142" result="Passed" start-time="2026-12-04 05:24:27Z" end-time="2026-12-04 05:24:27Z" duration="0.029402" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: F:\Projects\GFAE924\audio-unity.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -1,33 +1,33 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.audio",
-  "packageVersion": "0.9.23",
+  "packageVersion": "0.9.24",
   "publicationReady": true,
-  "recordedUtc": "2026-12-04T03:06:01.826612+00:00",
-  "documentationAuthorityCommit": "d291977f69a12e567395481c4b8ed8c896416840",
-  "fixtureCommandmentsVersion": "0.81.173",
+  "recordedUtc": "2026-12-04T05:31:04.778002+00:00",
+  "documentationAuthorityCommit": "9cc0e618c3c8e84c275a6de0302c44a82038dba2",
+  "fixtureCommandmentsVersion": "0.81.181",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "5efc671cff157cc33ddfc36c6f278b963154b27a",
+  "testedSourceCommit": "7b236f92d4d3a5f4048e28c488cebb51dbe3cc1a",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.audio",
-      "version": "0.9.23",
-      "commit": "5efc671cff157cc33ddfc36c6f278b963154b27a",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#5efc671cff157cc33ddfc36c6f278b963154b27a",
+      "version": "0.9.24",
+      "commit": "7b236f92d4d3a5f4048e28c488cebb51dbe3cc1a",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#7b236f92d4d3a5f4048e28c488cebb51dbe3cc1a",
       "source": "git"
     },
     {
       "packageId": "com.geurts.gameforge.compatibility",
-      "version": "0.6.6",
-      "commit": "131fa849f3e670d3be4af294632be193534df047",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#131fa849f3e670d3be4af294632be193534df047",
+      "version": "0.6.7",
+      "commit": "74bd89d3558e3c0097e391abbddeba9ef27074d8",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#74bd89d3558e3c0097e391abbddeba9ef27074d8",
       "source": "git"
     },
     {
       "packageId": "com.geurts.gameforge.god",
-      "version": "0.50.6",
-      "commit": "b9a82da8134626de44ed0f131fe5ec94449003f4",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#b9a82da8134626de44ed0f131fe5ec94449003f4",
+      "version": "0.50.7",
+      "commit": "27efff6c822d5fce8ac2b02b5ef26cca14473fc0",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#27efff6c822d5fce8ac2b02b5ef26cca14473fc0",
       "source": "git"
     }
   ],
@@ -68,13 +68,13 @@
       "skipped": 0
     }
   ],
-  "editModeReport": "Documentation~/Validation/Release0.9.23/editor.xml",
+  "editModeReport": "Documentation~/Validation/Release0.9.24/editor.xml",
   "compilerQualification": {
     "unityVersion": "6000.6.10f1",
     "profile": "Windows batch-mode Editor test fixture",
     "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "5efc671cff157cc33ddfc36c6f278b963154b27a",
+    "testedSourceCommit": "7b236f92d4d3a5f4048e28c488cebb51dbe3cc1a",
     "diagnostics": 0,
     "inputsUnchanged": true,
     "verifiedInputCount": 1953,
@@ -447,16 +447,16 @@
       }
     ]
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.9.22.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.9.23.json",
   "windowsPlayer": {
     "unityVersion": "6000.6.10f1",
-    "testedSourceCommit": "5efc671cff157cc33ddfc36c6f278b963154b27a",
+    "testedSourceCommit": "7b236f92d4d3a5f4048e28c488cebb51dbe3cc1a",
     "platform": "Windows x64 Mono",
     "succeeded": true,
     "warnings": 0,
     "errors": 0,
     "exitCode": 0,
-    "passedChecks": 17,
+    "passedChecks": 18,
     "checks": [
       "ready",
       "retained handle",
@@ -474,14 +474,15 @@
       "ambience start and cleanup",
       "spatial maintenance listener changes and completion invalidation",
       "stationary and moving attachment maintenance",
-      "ambience zone occupancy and deterministic default fallback"
+      "ambience zone occupancy and deterministic default fallback",
+      "persistent voices survive inactive and destroyed owners while ordinary voices release"
     ],
     "compiler": {
       "unityVersion": "6000.6.10f1",
       "profile": "Windows x64 Mono release player",
       "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
       "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-      "testedSourceCommit": "5efc671cff157cc33ddfc36c6f278b963154b27a",
+      "testedSourceCommit": "7b236f92d4d3a5f4048e28c488cebb51dbe3cc1a",
       "diagnostics": 0,
       "inputsUnchanged": true,
       "verifiedInputCount": 1213,
@@ -677,35 +678,31 @@
         }
       ]
     },
-    "buildReport": "Documentation~/Validation/Release0.9.23/player-build.json",
-    "playerResult": "Documentation~/Validation/Release0.9.23/player-result.txt"
+    "buildReport": "Documentation~/Validation/Release0.9.24/player-build.json",
+    "playerResult": "Documentation~/Validation/Release0.9.24/player-result.txt"
   },
   "editorPreservation": {
-    "testedSourceCommit": "5efc671cff157cc33ddfc36c6f278b963154b27a",
-    "report": "Documentation~/Validation/Release0.9.23/fixture.json",
+    "testedSourceCommit": "7b236f92d4d3a5f4048e28c488cebb51dbe3cc1a",
+    "report": "Documentation~/Validation/Release0.9.24/fixture.json",
     "scope": "Native fixture ownership, missing optional FMOD refusal, original-byte preservation and poll admission."
   },
-  "ambienceZoneBenchmark": {
-    "report": "Documentation~/Validation/Release0.9.23/AmbienceZoneBenchmark.json",
+  "persistentOwnerBenchmark": {
+    "report": "Documentation~/Validation/Release0.9.24/PersistentOwnerBenchmark.json",
     "workloads": {
-      "no_zones": {
-        "baseline": 0.1211181640625,
-        "candidate": 0.08603515625
+      "96_ordinary": {
+        "baseline": 19.89931640625,
+        "candidate": 18.919726562500003
       },
-      "256_empty": {
-        "baseline": 13.956323242187501,
-        "candidate": 3.5416259765625
-      },
-      "256_occupied": {
-        "baseline": 43.5828369140625,
-        "candidate": 43.78974609375
+      "96_persistent": {
+        "baseline": 19.43984375,
+        "candidate": 17.2447265625
       }
     },
     "pairedRuns": 2,
-    "operationsPerSample": 2048
+    "operationsPerSample": 1024
   },
   "limits": [
     "The built-in Windows player uses verified zero-valued PCM.",
-    "The timings cover direct ambience refresh in matched fixtures. The fixture delivers contact events through the component callbacks and checks real zone activation and playback."
+    "The benchmark measures forced synchronous Audio maintenance with 96 silent looping Unity voices. It includes the test timer reset and excludes whole-frame and consumer-game workloads."
   ]
 }
