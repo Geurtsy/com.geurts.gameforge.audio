@@ -419,9 +419,11 @@ namespace Geurts.GameForge.Audio
             for (int i = NextActiveVoice(0); i < _slots.Length; i = NextActiveVoice(i + 1))
             {
                 var slot = _slots[i];
-                bool dead = !slot.Owner || (slot.Owner is Behaviour behaviour && !behaviour.isActiveAndEnabled) || (slot.Owner is GameObject gameObject && !gameObject.activeInHierarchy);
                 AUDIO_COMPLETION_REASON? completion = null;
-                if (!slot.Persistent && dead) completion = AUDIO_COMPLETION_REASON.OWNER_RELEASED;
+                if (!slot.Persistent && (!slot.Owner ||
+                    (slot.Owner is Behaviour behaviour && !behaviour.isActiveAndEnabled) ||
+                    (slot.Owner is GameObject gameObject && !gameObject.activeInHierarchy)))
+                    completion = AUDIO_COMPLETION_REASON.OWNER_RELEASED;
                 else if (!slot.Voice.Poll(out bool completed).Accepted) completion = AUDIO_COMPLETION_REASON.NATIVE_FAILURE;
                 else if (completed) completion = slot.Reason;
 

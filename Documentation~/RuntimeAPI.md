@@ -1,4 +1,4 @@
-# Audio runtime API 0.9.23
+# Audio runtime API 0.9.24
 All playback calls require Unity's main thread. God 0.49.0 is the sole mandatory Geurts brick. Audio starts without acquired backend resources; Running registration does not certify a configured, Ready service. Resolve optional capabilities after registry changes and never retain a stopped provider.
 
 ## Optional consumers
@@ -47,7 +47,7 @@ AudioInterfaceBinding supplies Click, Confirm, Back and optional Hover. Hover st
 
 ## Mixing, pause and persistence
 
-During each built-in spatial maintenance pass, eligible Unity voices share the current listener check. A completion callback invalidates that check before later voices are processed.
+During each built-in spatial maintenance pass, eligible Unity voices share the current listener check. A completion callback invalidates that check before later voices are processed. Persistent voices skip owner-liveness checks during maintenance. Nonpersistent voices release when their owner is destroyed, its Behaviour is disabled, or its GameObject becomes inactive.
 
 Master defaults to 0.8, all five content categories to one and mute false. IForgeAudioPreferences accepts finite normalized values from zero to one. Mute retains volume. Changes apply immediately; saves coalesce for 500 ms. SaveState and SaveStateChanged distinguish Pending, Saved and Failed. Save failure retains the in-memory mix without retrying every frame; Flush explicitly retries.
 
@@ -79,7 +79,7 @@ See [current implementation status](ImplementationStatus.md), [authoring evidenc
 ```json
 {
   "packageId": "com.geurts.gameforge.audio",
-  "packageVersion": "0.9.23",
+  "packageVersion": "0.9.24",
   "dependencies": {
     "com.unity.nuget.newtonsoft-json": "3.2.2",
     "com.geurts.gameforge.god": "0.49.0",
