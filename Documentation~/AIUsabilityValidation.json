@@ -1,34 +1,34 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.audio",
-  "packageVersion": "0.9.21",
+  "packageVersion": "0.9.22",
   "publicationReady": true,
-  "recordedUtc": "2026-12-03T20:44:47.197805+00:00",
-  "documentationAuthorityCommit": "e1f12f7cfce1970b70c88e65e673d9354dd69ec3",
-  "fixtureCommandmentsVersion": "0.81.147",
+  "recordedUtc": "2026-12-04T01:00:49.350578+00:00",
+  "documentationAuthorityCommit": "0723e85ed47a4c4658358d4aeb1e029f15f23ec2",
+  "fixtureCommandmentsVersion": "0.81.165",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "87fd1174e20ebfcb3f8fccbf98fc5e9c07303c0b",
+  "testedSourceCommit": "34423dba5d7f2de02f60d343f0df4e2869a0fb79",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.audio",
-      "version": "0.9.21",
-      "source": "git",
-      "commit": "87fd1174e20ebfcb3f8fccbf98fc5e9c07303c0b",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#87fd1174e20ebfcb3f8fccbf98fc5e9c07303c0b"
+      "version": "0.9.22",
+      "commit": "34423dba5d7f2de02f60d343f0df4e2869a0fb79",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#34423dba5d7f2de02f60d343f0df4e2869a0fb79",
+      "source": "git"
     },
     {
       "packageId": "com.geurts.gameforge.compatibility",
-      "version": "0.6.5",
-      "source": "git",
-      "commit": "b71b492ec1c7299789014e7c4c99c6cdbfd40d28",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#b71b492ec1c7299789014e7c4c99c6cdbfd40d28"
+      "version": "0.6.6",
+      "commit": "131fa849f3e670d3be4af294632be193534df047",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#131fa849f3e670d3be4af294632be193534df047",
+      "source": "git"
     },
     {
       "packageId": "com.geurts.gameforge.god",
-      "version": "0.50.2",
-      "source": "git",
-      "commit": "b8cc552833eb930524597c73eaef25c050c409e8",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#b8cc552833eb930524597c73eaef25c050c409e8"
+      "version": "0.50.5",
+      "commit": "89d4a4b3a9f788e650a0e6519c9ba24cd3815126",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#89d4a4b3a9f788e650a0e6519c9ba24cd3815126",
+      "source": "git"
     }
   ],
   "localDependencyProfile": {
@@ -68,13 +68,13 @@
       "skipped": 0
     }
   ],
-  "editModeReport": "Documentation~/Validation/AttachmentMaintenance0921/editor.xml",
+  "editModeReport": "Documentation~/Validation/Release0.9.22/editor.xml",
   "compilerQualification": {
     "unityVersion": "6000.6.10f1",
     "profile": "Windows batch-mode Editor test fixture",
     "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "87fd1174e20ebfcb3f8fccbf98fc5e9c07303c0b",
+    "testedSourceCommit": "34423dba5d7f2de02f60d343f0df4e2869a0fb79",
     "diagnostics": 0,
     "inputsUnchanged": true,
     "verifiedInputCount": 1952,
@@ -447,20 +447,10 @@
       }
     ]
   },
-  "editorPreservation": {
-    "testedSourceCommit": "87fd1174e20ebfcb3f8fccbf98fc5e9c07303c0b",
-    "report": "Documentation~/Validation/AttachmentMaintenance0921/fixture.json",
-    "probeSource": "Documentation~/Validation/AttachmentMaintenance0921/AudioFixtureProbe.cs.txt",
-    "pollIntervalMilliseconds": 250,
-    "comparisonBufferBytes": [
-      65536,
-      65536
-    ],
-    "scope": "Both maintenance scripts compile without the vendor. The actual optional install entry refused absent FMOD without starting God package operations. The native fixture checked original bytes, reload, stale reports and active poll admission. A successful optional install and legacy migration still require licensed FMOD."
-  },
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.9.21.json",
   "windowsPlayer": {
     "unityVersion": "6000.6.10f1",
-    "testedSourceCommit": "87fd1174e20ebfcb3f8fccbf98fc5e9c07303c0b",
+    "testedSourceCommit": "34423dba5d7f2de02f60d343f0df4e2869a0fb79",
     "platform": "Windows x64 Mono",
     "succeeded": true,
     "warnings": 0,
@@ -490,7 +480,7 @@
       "profile": "Windows x64 Mono release player",
       "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
       "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-      "testedSourceCommit": "87fd1174e20ebfcb3f8fccbf98fc5e9c07303c0b",
+      "testedSourceCommit": "34423dba5d7f2de02f60d343f0df4e2869a0fb79",
       "diagnostics": 0,
       "inputsUnchanged": true,
       "verifiedInputCount": 1212,
@@ -686,39 +676,15 @@
         }
       ]
     },
-    "buildReport": "Documentation~/Validation/AttachmentMaintenance0921/player-build.json",
-    "playerResult": "Documentation~/Validation/AttachmentMaintenance0921/player-result.txt"
+    "buildReport": "Documentation~/Validation/Release0.9.22/player-build.json",
+    "playerResult": "Documentation~/Validation/Release0.9.22/player-result.txt"
   },
-  "attachmentMaintenance": {
-    "baselineCommit": "995d957d7a2180c1dc570e222de7dfea3ad7fbef",
-    "playerProbeSource": "Documentation~/Validation/AttachmentMaintenance0921/AudioAdmissionPlayerProbe.cs.txt",
-    "report": "Documentation~/Validation/AttachmentMaintenance0921/attachment-benchmark.json",
-    "voicesPerPass": 64,
-    "passesPerSample": 512,
-    "warmSamples": 7,
-    "stationaryBaselineMedianMilliseconds": 6.808999999999999,
-    "stationaryCandidateMedianMilliseconds": 5.764,
-    "movingBaselineMedianMilliseconds": 6.83835,
-    "movingCandidateMedianMilliseconds": 6.29415,
-    "verifiedCases": [
-      "exact sub-epsilon movement",
-      "direct source displacement",
-      "parent displacement",
-      "stationary and moving native voice positions"
-    ],
-    "scope": "Sequential silent Windows x64 Mono players with matched fixture inputs. Times cover 512 actual due Audio maintenance passes with 64 attached voices. Moving runs alternate the shared attachment world position each pass."
+  "editorPreservation": {
+    "testedSourceCommit": "34423dba5d7f2de02f60d343f0df4e2869a0fb79",
+    "report": "Documentation~/Validation/Release0.9.22/fixture.json",
+    "scope": "Native fixture ownership, missing optional FMOD refusal, original-byte preservation and poll admission."
   },
-  "runtimeVersionGuard": {
-    "historicalCommit": "995d957d7a2180c1dc570e222de7dfea3ad7fbef",
-    "historicalDeclaredPackageVersion": "0.9.20",
-    "historicalRuntimeVersion": "0.9.17",
-    "historicalSourceRejected": true,
-    "candidateVersion": "0.9.21",
-    "candidatePassed": true
-  },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.9.20.json",
   "limits": [
-    "The built-in player uses silent PCM.",
-    "Successful optional FMOD installation, legacy migration, physical focus transitions and audible output are outside this qualification."
+    "The built-in Windows player uses verified zero-valued PCM. Native behavior evidence covers this synthetic route and fixture."
   ]
 }

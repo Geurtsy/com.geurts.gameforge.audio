@@ -16,7 +16,7 @@ namespace Geurts.GameForge.Audio
         /// <summary>The stable Unity Package Manager identity.</summary>
         public const string PackageId = "com.geurts.gameforge.audio";
         /// <summary>The version shared by the package manifest and God registration.</summary>
-        public const string PackageVersion = "0.9.21";
+        public const string PackageVersion = "0.9.22";
         /// <summary>The full name displayed in Game Forge God.</summary>
         public const string PackageName = "Geurts Game Forge Audio";
 

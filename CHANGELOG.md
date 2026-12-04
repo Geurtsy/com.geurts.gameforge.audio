@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.22 — 2026-12-04
+
+- Verify committed Unity metadata in the existing Windows release job.
+
 ## 0.9.21 — 2026-12-04
 
 - Cache the owned Unity source transform and skip unchanged attachment-position writes.
