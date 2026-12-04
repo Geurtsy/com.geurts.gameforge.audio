@@ -1,4 +1,4 @@
-# Audio runtime API 0.9.21
+# Audio runtime API 0.9.22
 All playback calls require Unity's main thread. God 0.49.0 is the sole mandatory Geurts brick. Audio starts without acquired backend resources; Running registration does not certify a configured, Ready service. Resolve optional capabilities after registry changes and never retain a stopped provider.
 
 ## Optional consumers
@@ -79,7 +79,7 @@ See [current implementation status](ImplementationStatus.md), [authoring evidenc
 ```json
 {
   "packageId": "com.geurts.gameforge.audio",
-  "packageVersion": "0.9.21",
+  "packageVersion": "0.9.22",
   "dependencies": {
     "com.unity.nuget.newtonsoft-json": "3.2.2",
     "com.geurts.gameforge.god": "0.49.0",
