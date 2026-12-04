@@ -1,0 +1,175 @@
+{
+  "unityVersion": "6000.6.10f1",
+  "platform": "Windows x64 Mono",
+  "operationsPerSample": 2048,
+  "samplesPerProcessPerWorkload": 7,
+  "baselineCommit": "2519299b903f0dc62b528f1820f2fd1b872d7ce3",
+  "candidateCommit": "5efc671cff157cc33ddfc36c6f278b963154b27a",
+  "checks": [
+    "ready",
+    "retained handle",
+    "three limits",
+    "slot reuse",
+    "stale generation",
+    "exact cleanup",
+    "spatial admission",
+    "disabled listener rejection",
+    "duplicate listener recovery",
+    "sparse cross-slot cleanup and callback reuse",
+    "category and master volume routing",
+    "silent focus envelope",
+    "owner release",
+    "ambience start and cleanup",
+    "spatial maintenance listener changes and completion invalidation",
+    "stationary and moving attachment maintenance",
+    "ambience zone occupancy and deterministic default fallback"
+  ],
+  "medianMicrosecondsPerRefresh": {
+    "no_zones": {
+      "baseline": 0.1211181640625,
+      "candidate": 0.08603515625
+    },
+    "256_empty": {
+      "baseline": 13.956323242187501,
+      "candidate": 3.5416259765625
+    },
+    "256_occupied": {
+      "baseline": 43.5828369140625,
+      "candidate": 43.78974609375
+    }
+  },
+  "processes": [
+    {
+      "role": "baseline",
+      "commit": "2519299b903f0dc62b528f1820f2fd1b872d7ce3",
+      "sampleMicrosecondsPerRefresh": {
+        "no_zones": [
+          0.12060546875,
+          0.118408203125,
+          0.11875,
+          0.12470703125,
+          0.118701171875,
+          0.11884765625,
+          0.118896484375
+        ],
+        "256_empty": [
+          13.00458984375,
+          12.48076171875,
+          13.32451171875,
+          14.02607421875,
+          14.271630859375,
+          13.287939453125,
+          12.426318359375
+        ],
+        "256_occupied": [
+          42.708203125,
+          45.69501953125,
+          48.1087890625,
+          42.956298828125,
+          43.29521484375,
+          41.75390625,
+          43.5041015625
+        ]
+      }
+    },
+    {
+      "role": "candidate",
+      "commit": "5efc671cff157cc33ddfc36c6f278b963154b27a",
+      "sampleMicrosecondsPerRefresh": {
+        "no_zones": [
+          0.07626953125,
+          0.075732421875,
+          0.083349609375,
+          0.075634765625,
+          0.075634765625,
+          0.078662109375,
+          0.07900390625
+        ],
+        "256_empty": [
+          4.6828125,
+          3.845751953125,
+          3.411083984375,
+          3.55703125,
+          3.85009765625,
+          3.526220703125,
+          3.41005859375
+        ],
+        "256_occupied": [
+          42.0814453125,
+          42.367578125,
+          44.974658203125,
+          43.113720703125,
+          43.813525390625,
+          40.549462890625,
+          42.060107421875
+        ]
+      }
+    },
+    {
+      "role": "candidate",
+      "commit": "5efc671cff157cc33ddfc36c6f278b963154b27a",
+      "sampleMicrosecondsPerRefresh": {
+        "no_zones": [
+          0.14326171875,
+          0.142431640625,
+          0.14921875,
+          0.143603515625,
+          0.14384765625,
+          0.143603515625,
+          0.088720703125
+        ],
+        "256_empty": [
+          4.406103515625,
+          3.371875,
+          4.0298828125,
+          3.562451171875,
+          3.311767578125,
+          3.50703125,
+          3.403076171875
+        ],
+        "256_occupied": [
+          43.765966796875,
+          48.7333984375,
+          44.512451171875,
+          43.756494140625,
+          50.56435546875,
+          50.72353515625,
+          52.58759765625
+        ]
+      }
+    },
+    {
+      "role": "baseline",
+      "commit": "2519299b903f0dc62b528f1820f2fd1b872d7ce3",
+      "sampleMicrosecondsPerRefresh": {
+        "no_zones": [
+          0.128564453125,
+          0.135107421875,
+          0.13681640625,
+          0.1353515625,
+          0.137109375,
+          0.121630859375,
+          0.0861328125
+        ],
+        "256_empty": [
+          14.543310546875,
+          14.128759765625,
+          13.137060546875,
+          14.046923828125,
+          14.27080078125,
+          13.886572265625,
+          14.2333984375
+        ],
+        "256_occupied": [
+          43.661572265625,
+          43.07333984375,
+          41.007470703125,
+          45.102685546875,
+          47.25634765625,
+          51.71064453125,
+          44.4080078125
+        ]
+      }
+    }
+  ]
+}

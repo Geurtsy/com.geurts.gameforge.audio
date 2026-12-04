@@ -1,4 +1,4 @@
-# Steam preparation 0.9.22
+# Steam preparation 0.9.23
 
 
 This release is prepared for Steam development on Windows x64. God remains the shared foundation; the Steam provider and concrete peer integrations retain optional lifetimes. BigBang, Angels and the passive compatibility adapter remain Editor-only.
@@ -12,7 +12,7 @@ No game AppID or partner account is available for this delivery. Real native/ove
 <!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
 ```json
 {
-  "packageVersion": "0.9.22",
+  "packageVersion": "0.9.23",
   "dependencies": {
     "com.unity.nuget.newtonsoft-json": "3.2.2",
     "com.geurts.gameforge.god": "0.49.0",

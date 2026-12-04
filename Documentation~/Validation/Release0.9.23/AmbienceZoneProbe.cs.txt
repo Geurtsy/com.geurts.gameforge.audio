@@ -1,0 +1,188 @@
+// IMPORTANT: This script follows the Commandments Technical and Folder Structure techniques.
+using System;
+using System.Collections;
+using System.Diagnostics;
+using System.IO;
+using System.Reflection;
+using Geurts.GameForge.God;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace Geurts.GameForge.Audio.Validation
+{
+    /// <summary>Measures ambience maintenance with real zones and verifies silent listener occupancy and fallback behavior.</summary>
+    internal static class AmbienceZoneProbe
+    {
+        private const BindingFlags InstancePrivate = BindingFlags.Instance | BindingFlags.NonPublic;
+        private const BindingFlags StaticPrivate = BindingFlags.Static | BindingFlags.NonPublic;
+        private static readonly Action Refresh = (Action)typeof(AudioAmbienceZone)
+            .GetMethod("RefreshDesired", StaticPrivate).CreateDelegate(typeof(Action));
+        private static readonly FieldInfo Desired = typeof(AudioAmbienceZone).GetField("_desired", StaticPrivate);
+
+        /// <summary>Compares sparse and occupied inventories and exercises recovery to authored default ambience.</summary>
+        /// <param name="service">The initialized service owning the ambience controller.</param>
+        /// <param name="configuration">The disposable fixture's Audio configuration.</param>
+        /// <param name="listener">The current service's authored listener.</param>
+        /// <param name="clip">The checked silent PCM clip for every test cue.</param>
+        /// <returns>The coroutine that waits for actual playback and cleanup.</returns>
+        internal static IEnumerator Run(AudioService service, AudioProjectConfiguration configuration, Component listener, AudioClip clip)
+        {
+            var inventoryRoot = new GameObject("GRP_Audio_AmbienceDiscoveryValidation");
+            var contactsRoot = new GameObject("PHY_Audio_ListenerContactProbe");
+            contactsRoot.transform.SetParent(listener.transform, false);
+            var listenerContact = contactsRoot.AddComponent<BoxCollider>();
+            var secondContact = contactsRoot.AddComponent<SphereCollider>();
+            var unrelatedObject = new GameObject("PHY_Audio_UnrelatedContactProbe");
+            var unrelatedContact = unrelatedObject.AddComponent<BoxCollider>();
+            var defaultCue = Cue("validation_default_zone", clip);
+            var firstCue = Cue("validation_first_zone", clip);
+            var secondCue = Cue("validation_second_zone", clip);
+            try
+            {
+                using (var results = new StreamWriter("ambience-zone-benchmark.csv", false))
+                {
+                    results.WriteLine("workload,sample,operations,elapsed_ticks,frequency");
+                    Measure(results, "no_zones");
+                    var zones = new AudioAmbienceZone[256];
+                    for (int index = 0; index < zones.Length; index++)
+                        zones[index] = Zone(inventoryRoot.transform, "validation_zone_" + index, null);
+                    Measure(results, "256_empty");
+                    foreach (var zone in zones)
+                        Contact(zone, "OnTriggerEnter", listenerContact);
+                    foreach (var zone in zones)
+                        Check(zone.ListenerColliderCount == 1, "occupied timing workload");
+                    Measure(results, "256_occupied");
+                    foreach (var zone in zones)
+                    {
+                        Contact(zone, "OnTriggerExit", listenerContact);
+                        Check(zone.ListenerColliderCount == 0, "active emptied zones clear their previous count");
+                    }
+                }
+
+                configuration.DefaultAmbience = defaultCue;
+                var first = Zone(inventoryRoot.transform, "validation_alpha_zone", firstCue);
+                var second = Zone(inventoryRoot.transform, "validation_beta_zone", secondCue);
+                Expect(defaultCue, "empty zones keep default ambience");
+                Contact(second, "OnTriggerEnter", listenerContact);
+                Expect(secondCue, "listener contact selects a zone");
+                Contact(first, "OnTriggerEnter", unrelatedContact);
+                Check(first.ListenerColliderCount == 0, "unrelated colliders are excluded");
+                Contact(first, "OnTriggerEnter", listenerContact);
+                Contact(first, "OnTriggerEnter", secondContact);
+                Check(first.ListenerColliderCount == 2, "both authored listener colliders counted");
+                Expect(firstCue, "equal priorities use ordinal zone ID");
+                second.Priority = 1;
+                Refresh();
+                Expect(secondCue, "live priority changes are observed");
+                Contact(first, "OnTriggerExit", secondContact);
+                Check(first.ListenerColliderCount == 1, "removing one contact keeps the other");
+                listenerContact.enabled = false;
+                Refresh();
+                Check(first.ListenerColliderCount == 0 && second.ListenerColliderCount == 0,
+                    "disabled contacts are excluded even without a trigger exit");
+                Expect(defaultCue, "loss of listener contacts returns to default");
+                listenerContact.enabled = true;
+                Refresh();
+                Expect(secondCue, "reactivated contacts are reconsidered");
+                second.gameObject.SetActive(false);
+                Check(second.ListenerColliderCount == 0, "disabled zones release contact counts");
+                Expect(firstCue, "disabled zone yields to the next occupied zone");
+                second.gameObject.SetActive(true);
+                Expect(firstCue, "reactivated zones wait for a new contact");
+                Contact(first, "OnTriggerExit", listenerContact);
+                Check(first.ListenerColliderCount == 0, "last listener departure clears previous count");
+                Expect(defaultCue, "last listener departure restores the default");
+                double deadline = Time.realtimeSinceStartupAsDouble + 7;
+                while (service.Ambience.CurrentCue != defaultCue && Time.realtimeSinceStartupAsDouble < deadline)
+                    yield return null;
+                Check(service.Ambience.CurrentCue == defaultCue, "selected default reaches the silent player");
+                configuration.DefaultAmbience = null;
+                Refresh();
+                deadline = Time.realtimeSinceStartupAsDouble + 7;
+                while (service.ActiveCount != 0 && Time.realtimeSinceStartupAsDouble < deadline)
+                    yield return null;
+                Check(service.ActiveCount == 0, "selected ambience releases its owned voice");
+            }
+            finally
+            {
+                configuration.DefaultAmbience = null;
+                inventoryRoot.SetActive(false);
+                Object.Destroy(inventoryRoot);
+                Object.Destroy(contactsRoot);
+                Object.Destroy(unrelatedObject);
+                Object.Destroy(defaultCue);
+                Object.Destroy(firstCue);
+                Object.Destroy(secondCue);
+            }
+        }
+
+        /// <summary>Runs warmed native maintenance samples over stable registered zones.</summary>
+        /// <param name="results">The fixture-owned timing log.</param>
+        /// <param name="workload">The name identifying the prepared zone inventory.</param>
+        private static void Measure(StreamWriter results, string workload)
+        {
+            const int operations = 2048;
+            for (int step = 0; step < 128; step++) Refresh();
+            for (int sample = 0; sample < 7; sample++)
+            {
+                long start = Stopwatch.GetTimestamp();
+                for (int step = 0; step < operations; step++) Refresh();
+                long elapsed = Stopwatch.GetTimestamp() - start;
+                results.WriteLine(FormattableString.Invariant($"{workload},{sample},{operations},{elapsed},{Stopwatch.Frequency}"));
+            }
+        }
+
+        /// <summary>Registers one correctly authored fixture zone.</summary>
+        /// <param name="parent">The fixture-owned zone inventory.</param>
+        /// <param name="identity">The zone's unique authored ID.</param>
+        /// <param name="cue">The assigned cue, or null for selection-free timings.</param>
+        /// <returns>The active registered zone.</returns>
+        private static AudioAmbienceZone Zone(Transform parent, string identity, AudioSoundDefinition cue)
+        {
+            var owner = new GameObject(FormattableString.Invariant($"AUD_Audio_AmbienceDiscoveryZone_{parent.childCount}"));
+            owner.transform.SetParent(parent, false);
+            owner.SetActive(false);
+            var zone = owner.AddComponent<AudioAmbienceZone>();
+            zone.ZoneId = identity;
+            zone.Ambience = cue;
+            owner.SetActive(true);
+            return zone;
+        }
+
+        /// <summary>Creates a silent two-dimensional ambience loop with a distinct identity.</summary>
+        /// <param name="identity">The cue identity.</param>
+        /// <param name="clip">The checked silent source clip.</param>
+        /// <returns>The authored fixture cue.</returns>
+        private static AudioSoundDefinition Cue(string identity, AudioClip clip)
+        {
+            var sound = ScriptableObject.CreateInstance<AudioSoundDefinition>();
+            sound.Id = identity;
+            sound.Clip = clip;
+            sound.Gain = 0;
+            sound.Mode = AUDIO_PLAYBACK_MODE.LOOP_2D;
+            sound.Category = FORGE_AUDIO_CATEGORY.AMBIENCE;
+            return sound;
+        }
+
+        /// <summary>Delivers the specified Unity contact callback with a real collider without depending on frame scheduling.</summary>
+        /// <param name="zone">The affected registered zone.</param>
+        /// <param name="method">The callback entry point corresponding to the contact event.</param>
+        /// <param name="collider">The entering or leaving collider.</param>
+        private static void Contact(AudioAmbienceZone zone, string method, Collider collider) =>
+            typeof(AudioAmbienceZone).GetMethod(method, InstancePrivate).Invoke(zone, new object[] { collider });
+
+        /// <summary>Checks the latest chosen cue independently of an asynchronous fade.</summary>
+        /// <param name="expected">The expected current selection.</param>
+        /// <param name="scenario">The fixture case being verified.</param>
+        private static void Expect(AudioSoundDefinition expected, string scenario) =>
+            Check((AudioSoundDefinition)Desired.GetValue(null) == expected, scenario);
+
+        /// <summary>Stops the probe at the first failing runtime assertion.</summary>
+        /// <param name="passed">Whether the expected outcome was observed.</param>
+        /// <param name="scenario">The failing case.</param>
+        private static void Check(bool passed, string scenario)
+        {
+            if (!passed) throw new InvalidOperationException(scenario);
+        }
+    }
+}

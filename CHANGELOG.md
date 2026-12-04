@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.23 — 2026-12-04
+
+- Skip enablement checks for ambience zones with no contacts and a settled count.
+
 ## 0.9.22 — 2026-12-04
 
 - Verify committed Unity metadata in the existing Windows release job.

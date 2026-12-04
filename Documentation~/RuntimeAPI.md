@@ -1,4 +1,4 @@
-# Audio runtime API 0.9.22
+# Audio runtime API 0.9.23
 All playback calls require Unity's main thread. God 0.49.0 is the sole mandatory Geurts brick. Audio starts without acquired backend resources; Running registration does not certify a configured, Ready service. Resolve optional capabilities after registry changes and never retain a stopped provider.
 
 ## Optional consumers
@@ -39,7 +39,7 @@ The audited FMOD Unity 2.03.14 RuntimeManager internally uses DontDestroyOnLoad 
 
 Music.PlayCue and Ambience.Play prepare incoming content before replacing a cue, retain at most two active/fading layers and do not restart an identical active cue. New requests replace pending requests. Wrapper transitions are 1.5 seconds for Music and one second for Ambience. Authored native transitions/intensity require a supporting backend.
 
-AudioAmbienceZone counts designated-listener colliders, selects highest priority then ordinal ZoneId and falls back to Project.DefaultAmbience. It does not select arbitrary cameras. Startup discovery restores registrations with reload disabled; subsequent work uses registrations and bounded maintenance.
+AudioAmbienceZone counts designated-listener colliders, selects highest priority then ordinal ZoneId and falls back to Project.DefaultAmbience. It does not select arbitrary cameras. Startup discovery restores registrations with reload disabled; subsequent work uses registrations and bounded maintenance. Empty zones with a settled count skip the Unity enablement check. Enter, exit and maintenance still update tracked contacts.
 
 DialogueLineDefinition.CreateRequest supplies channel, subtitle key and Queue/Reject/Interrupt policy. Dialogue.Enqueue retains order while preparing content. A binding supports 16 channel identities, one playing line and eight queued/preparing lines per channel. Full capacity rejects the newest request. CancelOwner releases owned queued/preparing/active lines. Started/Completed expose subtitle keys without implementing conversations or rendering. Authored ducking snapshots require a supporting native backend; Unity does not acquire an unsupported snapshot.
 
@@ -79,7 +79,7 @@ See [current implementation status](ImplementationStatus.md), [authoring evidenc
 ```json
 {
   "packageId": "com.geurts.gameforge.audio",
-  "packageVersion": "0.9.22",
+  "packageVersion": "0.9.23",
   "dependencies": {
     "com.unity.nuget.newtonsoft-json": "3.2.2",
     "com.geurts.gameforge.god": "0.49.0",

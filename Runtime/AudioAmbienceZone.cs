@@ -56,7 +56,10 @@ namespace Geurts.GameForge.Audio
             AudioAmbienceZone selected = null;
             foreach (var zone in _zones)
             {
-                if (!zone || !zone.isActiveAndEnabled) continue;
+                if (!zone) continue;
+                // Zones with no contacts can skip the engine enablement check when their count is already settled.
+                if (zone.ListenerColliderCount == 0 && zone._colliders.Count == 0) continue;
+                if (!zone.isActiveAndEnabled) continue;
                 zone.ListenerColliderCount = 0;
                 foreach (var collider in zone._colliders) if (collider && collider.enabled && collider.gameObject.activeInHierarchy && service.MatchesListener(collider.transform)) zone.ListenerColliderCount++;
                 if (zone.ListenerColliderCount == 0 || !zone.Ambience) continue;
