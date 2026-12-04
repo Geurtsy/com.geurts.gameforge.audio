@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.audio",
-  "packageVersion": "0.9.22",
+  "packageVersion": "0.9.23",
   "previousVersion": "0.9.21",
   "currentDocuments": [
     "Documentation~/AIUsability.md",
